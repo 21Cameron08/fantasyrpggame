@@ -137,6 +137,7 @@ const UI = (() => {
       else if (e instanceof NPC && !e.hidden) { const mk = Quests.markerFor(e.npcId); dot(e.x, e.y, mk === '!' ? '#ffd34a' : mk === '?' ? '#8ad0ff' : '#c8f0c8', mk ? 3 : 2); }
       else if (e instanceof Spot && e.active() && e.o.kind !== 'glowcap') dot(e.x, e.y, '#ff8ac0', 3);
     }
+    if (Game.waypoint) { const w = Game.waypoint; const wx = (mm.ox + (w.x - w.y) * mm.S) - px, wy = (mm.oy + (w.x + w.y) * mm.S / 2) - py; const f = Math.floor(performance.now() / 300) % 2; ctx.fillStyle = '#170e22'; ctx.fillRect(Math.round(wx) - 3, Math.round(wy) - 3, 6, 6); ctx.fillStyle = f ? '#ffd34a' : '#fff4c0'; ctx.fillRect(Math.round(wx) - 2, Math.round(wy) - 2, 4, 4); }
     ctx.restore();
     // player arrow
     ctx.fillStyle = '#ffffff';

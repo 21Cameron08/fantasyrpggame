@@ -299,7 +299,7 @@ const Quests = (() => {
   function objectives(id) {
     const s = st(id); if (!s || s.state !== 'active') return [];
     const stg = DEFS[id].stages[s.stage];
-    return stg.obj.map((o, k) => ({ label: o.label, prog: s.prog[k], count: o.count || 1, type: o.type, done: s.prog[k] >= (o.count || 1) }));
+    return stg.obj.map((o, k) => ({ label: o.label, prog: s.prog[k], count: o.count || 1, type: o.type, target: o.target, done: s.prog[k] >= (o.count || 1) }));
   }
 
   return { DEFS, status, isActive, isDone, at, stage, start, advance, complete, emit, markerFor, objectives, refreshCollect };

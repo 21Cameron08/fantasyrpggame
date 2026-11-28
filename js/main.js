@@ -784,6 +784,123 @@ const Game = {
     if (env.rays && night < 0.5 && Math.random() < dt * 4) { const P = this.player; FX.P('pix', P.x + U.rand(-8, 8), P.y + U.rand(-8, 8), U.rand(10, 50), { vx: U.rand(0.1, 0.3), vy: U.rand(-0.1, 0.1), vz: U.rand(-2, 2), g: 0, life: U.rand(2, 4), col: '#fff4c0', glow: true }); }
   },
 
+  // ------------------------------------------------------------ WAYPOINTS
+  // Where should the player go next for the tracked quest? Crosses maps by
+  // pointing at the exit that leads one step closer to the objective's map.
+  MAP_LINKS: { emberwick: ['whisperwood', 'tavern'], tavern: ['emberwick'], whisperwood: ['emberwick', 'rotfang_den'], rotfang_den: ['whisperwood'] },
+  NPC_HOME: { grizzlewort: 'tavern', bogwort: 'tavern', snik: 'tavern', fizzwick: 'tavern' },
+  TARGET_MAP: { pib_cage: 'whisperwood', ring_spot: 'whisperwood', mittens: 'whisperwood', totem: 'whisperwood', hearthflame: 'emberwick', slime: 'whisperwood', wolf: 'whisperwood', camp: 'whisperwood', slime_king: 'whisperwood', grubnak: 'rotfang_den', iron_ore: 'whisperwood', glowcap: 'whisperwood', lute_string: 'whisperwood', ember_shard: 'rotfang_den' },
+  nextHop(from, to) {
+    if (from === to) return to;
+    const prev = { [from]: null }, q = [from];
+    while (q.length) { const m = q.shift(); for (const n of this.MAP_LINKS[m] || []) if (!(n in prev)) { prev[n] = m; q.push(n); } }
+    if (!(to in prev)) return null;
+    let cur = to;
+    while (prev[cur] !== from) cur = prev[cur];
+    return cur;
+  },
+  questWaypoint() {
+    const pd = this.pd, m = this.map, P = this.player;
+    const id = pd.tracked && Quests.isActive(pd.tracked) ? pd.tracked : null;
+    if (!id) return null;
+    const o = Quests.objectives(id).find((x) => !x.done);
+    if (!o || o.type === 'flag') return null;
+    let tmap = null, pt = null;
+    const nearest = (list) => { let b = null, bd = 1e9; for (const e of list) { const d = Math.hypot(e.x - P.x, e.y - P.y); if (d < bd) { bd = d; b = e; } } return b; };
+    if (o.type === 'talk') tmap = this.NPC_HOME[o.target] || 'emberwick';
+    else if (o.type === 'enter') tmap = o.target;
+    else tmap = this.TARGET_MAP[o.target] || m.id;
+    if (tmap === m.id) {
+      const ents = m.entities;
+      if (o.type === 'talk') pt = ents.find((e) => e instanceof NPC && e.npcId === o.target && !e.hidden);
+      else if (o.type === 'interact') {
+        if (o.target === 'totem') pt = nearest(m.props.filter((p) => p.totem));
+        else pt = ents.find((e) => e instanceof Spot && e.spotId === o.target && e.active()) || m.props.find((p) => p.id === o.target);
+      } else if (o.type === 'kill') {
+        const match = (e) => e instanceof Enemy && !e.dead && (e.type === o.target || (o.target === 'camp' && e.spawner && e.spawner.camp) || (o.target === 'slime' && e.type.startsWith('slime') && e.type !== 'slime_king') || (o.target === 'wolf' && e.type.startsWith('wolf')));
+        pt = nearest(ents.filter(match));
+        if (!pt) { const sp = (m.spawnerList || []).find((sp) => sp.type === o.target || (o.target === 'camp' && sp.camp) || (o.target === 'slime' && sp.type === 'slime') || (o.target === 'wolf' && sp.type === 'wolf')); if (sp) pt = { x: sp.x, y: sp.y }; }
+        if (!pt && o.target === 'grubnak') pt = { x: 22, y: 9 };
+      } else if (o.type === 'collect') {
+        if (o.target === 'iron_ore') pt = nearest(m.props.filter((p) => p.mine === 'iron_ore'));
+        else if (o.target === 'glowcap') pt = nearest(ents.filter((e) => e instanceof Spot && e.o.item === 'glowcap' && e.active()));
+        else if (o.target === 'lute_string') pt = nearest(ents.filter((e) => e instanceof Enemy && !e.dead && e.type === 'archer'));
+        else pt = nearest(ents.filter((e) => e instanceof Pickup && e.pk === 'item' && e.data.id === o.target)) || (o.target === 'ember_shard' ? { x: 22, y: 9 } : null);
+      }
+      if (!pt) return null;
+      return { x: pt.x, y: pt.y, label: o.label };
+    }
+    const hop = this.nextHop(m.id, tmap);
+    const ex = hop && m.exits.find((e) => e.to === hop);
+    if (!ex) return null;
+    return { x: (ex.x0 + ex.x1) / 2, y: (ex.y0 + ex.y1) / 2, label: 'To ' + (MAPS[hop] ? MAPS[hop].name : hop), exit: true };
+  },
+  drawWaypoint(ctx, cam, time) {
+    const w = this.waypoint;
+    if (!w) return;
+    const P = this.player;
+    if (Math.hypot(w.x - P.x, w.y - P.y) < 1.3 && !w.exit) return;
+    const X = isoX(w.x, w.y) - cam.x, Y = isoY(w.x, w.y, this.map.groundZ(w.x, w.y)) - cam.y - 34;
+    const m = 18;
+    const bob = Math.round(Math.sin(time * 5) * 2);
+    if (X > m && X < cam.w - m && Y > m + 20 && Y < cam.h - m) {
+      // on screen: bouncing marker above the target
+      const y = Y + bob;
+      Px.fillPoly(ctx, [[X - 6, y - 1], [X + 7, y - 1], [X + 0.5, y + 7]], '#170e22');
+      Px.fillPoly(ctx, [[X - 4, y], [X + 5, y], [X + 0.5, y + 5]], '#ffd34a');
+      ctx.fillStyle = '#fff4c0'; ctx.fillRect(X - 2, y, 2, 1);
+      return;
+    }
+    // off screen: arrow on the screen edge pointing toward it
+    const cx = cam.w / 2, cy = cam.h / 2;
+    const ang = Math.atan2(Y - cy, X - cx);
+    const ex = Math.cos(ang), ey = Math.sin(ang);
+    const k = Math.min((cam.w / 2 - m) / Math.abs(ex || 1e-6), (cam.h / 2 - m - 6) / Math.abs(ey || 1e-6));
+    let ax = cx + ex * k, ay = cy + ey * k;
+    // keep clear of the HUD panels (minimap/tracker top-right, bars top-left)
+    const cr = this.canvas.getBoundingClientRect(), sx = this.canvas.width / cr.width, sy = this.canvas.height / cr.height;
+    for (const sel of ['#hud-tr', '#hud-tl', '#topbtns']) {
+      const el = document.querySelector(sel); if (!el) continue;
+      const r = el.getBoundingClientRect(); if (!r.width) continue;
+      const x0 = (r.left - cr.left) * sx - 8, x1 = (r.right - cr.left) * sx + 8, y0 = (r.top - cr.top) * sy - 8, y1 = (r.bottom - cr.top) * sy + 10;
+      if (ax > x0 && ax < x1 && ay > y0 && ay < y1) { if (ey < -0.3 || ay < y1 - 4) { ay = y1 + 2; } else ax = ax > cam.w / 2 ? x0 - 2 : x1 + 2; }
+    }
+    const pulse = 1 + 0.15 * Math.sin(time * 6);
+    const tip = [ax + ex * 8 * pulse, ay + ey * 8 * pulse], l = [ax - ey * 6 - ex * 3, ay + ex * 6 - ey * 3], r = [ax + ey * 6 - ex * 3, ay - ex * 6 - ey * 3];
+    Px.fillPoly(ctx, [[tip[0] + ex * 2, tip[1] + ey * 2], [l[0] - ey * 2 - ex * 2, l[1] + ex * 2 - ey * 2], [r[0] + ey * 2 - ex * 2, r[1] - ex * 2 - ey * 2]], '#170e22');
+    Px.fillPoly(ctx, [tip, l, r], '#ffd34a');
+    if (w.exit) Px.text(ctx, w.label.toUpperCase(), U.clamp(ax - ex * 14, 30, cam.w - 30), U.clamp(ay - ey * 14 - 3, 10, cam.h - 12), '#ffe8a0', { align: 'center', outline: '#170e22' });
+  },
+  drawExits(ctx, cam, time) {
+    const P = this.player;
+    for (const ex of this.map.exits) {
+      if (ex.door) continue;
+      const cx = U.clamp(P.x, ex.x0 + 0.3, ex.x1 - 0.3), cy = U.clamp(P.y, ex.y0 + 0.3, ex.y1 - 0.3);
+      const mx = (ex.x0 + ex.x1) / 2, my = (ex.y0 + ex.y1) / 2;
+      const d = Math.hypot(mx - P.x, my - P.y);
+      if (d > 11) continue;
+      // outward direction = away from map center
+      const ox = mx - this.map.w / 2, oy = my - this.map.h / 2;
+      const outA = Math.abs(ox) > Math.abs(oy) ? (ox > 0 ? 0 : Math.PI) : (oy > 0 ? Math.PI / 2 : -Math.PI / 2);
+      const fx = Math.cos(outA), fy = Math.sin(outA);
+      // chevrons marching outward along the ground
+      const a = U.clamp(1.2 - d / 10, 0.25, 1);
+      for (let k = 0; k < 3; k++) {
+        const t = ((time * 0.8 + k / 3) % 1);
+        const wx = mx - fx * (2.6 - t * 2.2), wy = my - fy * (2.6 - t * 2.2);
+        const X = isoX(wx, wy) - cam.x, Y = isoY(wx, wy, this.map.groundZ(wx, wy)) - cam.y;
+        const sa = screenAngle(outA), c = Math.cos(sa), s = Math.sin(sa);
+        ctx.globalAlpha = a * Math.sin(t * Math.PI);
+        const P1 = [X + c * 5, Y + s * 5], P2 = [X - c * 2 - s * 6, Y - s * 2 + c * 6], P3 = [X - c * 2 + s * 6, Y - s * 2 - c * 6];
+        Px.fillPoly(ctx, [P1, P2, [X, Y], P3], '#ffe8a0');
+      }
+      ctx.globalAlpha = 1;
+      const lx = mx - fx * 2.4, ly = my - fy * 2.4;
+      const LX = isoX(lx, ly) - cam.x, LY = isoY(lx, ly, this.map.groundZ(lx, ly)) - cam.y - 18 + Math.round(Math.sin(time * 3) * 1.5);
+      Px.text(ctx, ex.label.toUpperCase(), LX, LY, '#ffffff', { align: 'center', outline: '#170e22', scale: d < 5 ? 2 : 1 });
+    }
+  },
+
   // ------------------------------------------------------------ RENDER
   render(dt) {
     const ctx = this.ctx, cam = FX.cam, m = this.map, P = this.player;
@@ -1006,6 +1123,10 @@ const Game = {
         if (e.burn > 0 || e.poison > 0 || e.slow > 0) { let x = X - w / 2; if (e.burn > 0) { ctx.fillStyle = '#ff8a2a'; ctx.fillRect(x, Y + 3, 2, 2); x += 3; } if (e.poison > 0) { ctx.fillStyle = '#7ae04a'; ctx.fillRect(x, Y + 3, 2, 2); x += 3; } if (e.slow > 0) { ctx.fillStyle = '#6ad8ff'; ctx.fillRect(x, Y + 3, 2, 2); } }
       }
     }
+    // exits + quest waypoint
+    this.drawExits(ctx, cam, time);
+    this.waypoint = this.questWaypoint();
+    if (!this.uiBlocking()) this.drawWaypoint(ctx, cam, time);
     // interaction prompt
     if (!this.uiBlocking() && P.state !== 'dead') {
       const it = this.nearestInteract();

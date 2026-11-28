@@ -126,7 +126,25 @@ class GameMap {
     for (const e of this.exits) if (x > e.x0 - 1 && x < e.x1 + 1 && y > e.y0 - 1 && y < e.y1 + 1) return true;
     return false;
   }
-  exit(x0, y0, x1, y1, to, spawn, label) { this.exits.push({ x0, y0, x1, y1, to, spawn, label }); }
+  exit(x0, y0, x1, y1, to, spawn, label, fill) {
+    this.exits.push({ x0, y0, x1, y1, to, spawn, label });
+    // Guarantee the exit is reachable on foot: walk inward from the exit area
+    // and turn any void / raised tiles into ground until we hit normal terrain.
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    const dx = this.w / 2 - cx, dy = this.h / 2 - cy;
+    const vertical = Math.abs(dy) >= Math.abs(dx);
+    const sx = vertical ? 0 : Math.sign(dx), sy = vertical ? Math.sign(dy) : 0;
+    const i0 = Math.floor(Math.max(0, x0)), i1 = Math.floor(Math.min(this.w - 0.01, x1));
+    const j0 = Math.floor(Math.max(0, y0)), j1 = Math.floor(Math.min(this.h - 0.01, y1));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      let a = i, b = j;
+      for (let st = 0; st < 10 && this.inb(a, b); st++, a += sx, b += sy) {
+        if (this.type(a, b) !== T.VOID && this.height(a, b) === 0 && this.walkableTile(a, b)) break;
+        this.setT(a, b, fill || T.DIRT, 0);
+        this.sides[this.idx(a, b)] = null;
+      }
+    }
+  }
   spawn(name, x, y, face = 0) { this.spawns[name] = { x, y, face }; }
   light(x, y, z, r, col, a = 1, o = {}) { this.lights.push(Object.assign({ x, y, z, r, col, a }, o)); }
   decal(fn) { this.decals.push(fn); }

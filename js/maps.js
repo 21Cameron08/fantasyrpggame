@@ -50,6 +50,7 @@ MAPS.emberwick = {
     m.rect(19, 19, 26, 26, T.PLAZA);
     m.circle(22.5, 22.5, 5, T.PLAZA, 0, 1.2);
     m.path([[22.5, 18], [22.5, 0]], 1.4, T.COBBLE);               // north road to gate
+    m.path([[22.5, 4], [22.5, 0]], 2.6, T.COBBLE);
     m.path([[27, 22.5], [41, 22.5]], 1.3, T.COBBLE);              // east road
     for (let j = 21; j <= 24; j++) for (let i = 34; i <= 40; i++) if (Terrain.TDEF[m.type(i, j)].liquid || m.type(i, j) === T.SAND) m.setT(i, j, T.BRIDGE);
     m.path([[18, 22.5], [6, 24]], 1.2, T.COBBLE);                 // west road
@@ -112,7 +113,6 @@ MAPS.emberwick = {
     m.prop('hay', 11, 40); m.prop('cart', 17.5, 39.5); m.prop('barrel', 12.2, 39.6);
     // guard post
     m.prop('banner', 20.6, 3.5); m.prop('banner', 24.4, 3.5); m.prop('crate', 16.3, 8.6); m.prop('barrel', 16.4, 9.4);
-    m.prop('sign', 24.3, 7.5, { interact: { label: 'Signpost', verb: 'Read' }, read: 'gatesign' });
     // farm (east bank)
     for (let i = 41; i <= 44; i++) for (let j = 9; j <= 13; j++) if (m.type(i, j) === T.FARM) m.prop((j % 2) ? 'wheat' : 'cabbage', i + 0.5, j + 0.5);
     for (let i = 41; i <= 44; i++) for (let j = 15; j <= 19; j++) if (m.type(i, j) === T.FARM) m.prop((i % 2) ? 'wheat' : 'pumpkin', i + 0.5, j + 0.5);
@@ -123,7 +123,7 @@ MAPS.emberwick = {
     // overlook at the south cliff
     m.prop('bench', 22.5, 42.6); m.prop('lamp', 24.5, 42.4); m.prop('flowerbush', 20.3, 42.2);
     // trees: ring + scattered
-    treeRing(m, 4, ['oak', 'oak', 'birch', 'autumn', 'pine', 'oak'], 0.7, [[20, 0, 25, 4], [40, 20, 45, 25]]);
+    treeRing(m, 4, ['oak', 'oak', 'birch', 'autumn', 'pine', 'oak'], 0.7, [[17, 0, 28, 5], [40, 20, 45, 25]]);
     m.scatter([{ t: 'oak', w: 4 }, { t: 'birch', w: 2 }, { t: 'cherry', w: 1 }, { t: 'bush', w: 3 }, { t: 'flowerbush', w: 3 }, { t: 'berrybush', w: 1 }, { t: 'rock', w: 1.5 }, { t: 'stump', w: 0.6 }], 3, 3, 43, 43, 70, (x, y, i, j) => {
       const t = m.type(i, j);
       if (t !== T.GRASS && t !== T.MEADOW) return false;
@@ -135,7 +135,9 @@ MAPS.emberwick = {
     m.spawn('from_forest', 22.5, 2.6, Math.PI * 0.5);
     m.spawn('door', 28.5, 19.3, Math.PI * 0.5);
     m.spawn('hearth', 22.5, 24.8, -Math.PI / 2);
-    m.exit(20.5, -1, 25, 0.6, 'whisperwood', 'from_village', 'Whisperwood');
+    m.exit(18.6, -1, 26.4, 1.1, 'whisperwood', 'from_village', 'Whisperwood', T.COBBLE);
+    m.prop('pillar', 18.4, 2.2, { v: 0 }); m.prop('pillar', 26.6, 2.2, { v: 1 });
+    m.prop('sign', 25.2, 2.6, { interact: { label: 'Signpost', verb: 'Read' }, read: 'gatesign' });
   },
   populate(m, add) {
     add.npc('maren', 21.4, 25.4, { behavior: 'idle', face: -Math.PI * 0.75 });
@@ -161,7 +163,7 @@ MAPS.emberwick = {
   reads: {
     board: ['NOTICE BOARD', '• WANTED: Brave souls to deal with slimes. See Farmer Hobb.', '• LOST: Grey cat, answers to "Mittens". Grumpy. — Tilly', '• Wolves sighted past the north gate. — Capt. Rowan', '• Iron needed at the forge! Good pay. — Brenna'],
     tavernsign: ['THE GOBLIN TAVERN', '"Best stew in Aethermoor. Goblins welcome. Rotfangs NOT."'],
-    gatesign: ['NORTH GATE', '↑ Whisperwood', 'Beware: wolves, slimes, and worse.'],
+    gatesign: ['NORTH GATE', 'Follow the road through the stone gate to reach the Whisperwood.', 'Beware: wolves, slimes, and worse.'],
   },
 };
 
@@ -200,7 +202,7 @@ MAPS.tavern = {
     m.prop('lamp', 1.4, 11.3);
     m.prop('bed', 2, 9.6, { interact: { label: 'Bed', verb: 'Sleep' } });
     m.spawn('door', 7.5, 11.2, -Math.PI * 0.75);
-    m.exit(6.6, 12.2, 8.4, 13.5, 'emberwick', 'door', 'Emberwick');
+    m.exit(6.6, 12.2, 8.4, 13.5, 'emberwick', 'door', 'Emberwick', T.WOOD);
     m.light(7.5, 12.5, 10, 60, '#ffd8a0', 0.6);
   },
   populate(m, add) {
@@ -311,8 +313,8 @@ MAPS.whisperwood = {
     // spawns/exits
     m.spawn('from_village', 32.5, 62.5, -Math.PI * 0.75);
     m.spawn('from_den', 55.5, 11.8, Math.PI * 0.4);
-    m.exit(30.5, 64, 35, 66.5, 'emberwick', 'from_forest', 'Emberwick');
-    m.exit(54.4, 10, 56.6, 10.9, 'rotfang_den', 'entrance', 'Rotfang Den');
+    m.exit(30.5, 64, 35, 66.5, 'emberwick', 'from_forest', 'Emberwick', T.DIRT);
+    m.exit(54.4, 10, 56.6, 10.9, 'rotfang_den', 'entrance', 'Rotfang Den', T.ROCK);
   },
   populate(m, add) {
     // enemies (spawners respawn over time)
@@ -394,7 +396,7 @@ MAPS.rotfang_den = {
     m.prop('ore', 18, 21, { mine: 'iron_ore' }); m.prop('silverore', 34.5, 31, { mine: 'silver_ore' });
     m.spawn('entrance', 22, 43.5, -Math.PI * 0.75);
     m.spawn('arena', 22, 13, -Math.PI * 0.75);
-    m.exit(20.5, 45.2, 23.5, 47, 'whisperwood', 'from_den', 'Whisperwood');
+    m.exit(20.5, 45.2, 23.5, 47, 'whisperwood', 'from_den', 'Whisperwood', T.CAVE);
     m.trigger({ id: 'boss_arena', x0: 17, y0: 3, x1: 27, y1: 12 });
   },
   populate(m, add) {
