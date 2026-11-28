@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#120a1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Embers of Aethermoor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="hud-tl">
+      <div class="lvbadge" title="Level"><span id="lvl">1</span><i id="pts">+</i></div>
+      <div class="bars">
+        <div class="bar hp"><div id="hplag"></div><div id="hpfill"></div><span id="hptext"></span></div>
+        <div class="bar st" id="stbar"><div id="stfill"></div></div>
+        <div class="bar xp"><div id="xpfill"></div></div>
+        <div class="goldline">● <span id="gold">0</span></div>
+      </div>
+      <div id="buffs"></div>
+    </div>
+    <div id="hud-tr">
+      <div class="minimapwrap"><canvas id="minimap" width="104" height="80"></canvas><div id="clock"></div></div>
+      <div id="tracker"></div>
+    </div>
+    <div id="topbtns">
+      <button data-tab="inventory">Bag<i>I</i></button><button data-tab="quests">Quests<i>L</i></button><button data-tab="character">Hero<i>C</i></button><button data-tab="map">Map<i>M</i></button><button data-tab="system">☰<i>Esc</i></button>
+    </div>
+    <div id="skillbar">
+      <div class="sk potion"><span class="key">1</span><span class="ico">❤</span><b class="potcount">0</b></div>
+      <div class="sk" data-skill="whirlwind"><span class="key">Q</span><span class="ico">🌀</span><div class="cd"></div><small>Lv2</small></div>
+      <div class="sk" data-skill="rush"><span class="key">R</span><span class="ico">⚡</span><div class="cd"></div><small>Lv3</small></div>
+      <div class="sk" data-skill="burst"><span class="key">F</span><span class="ico">🔥</span><div class="cd"></div><small>Lv5</small></div>
+    </div>
+    <div id="bossbar"><div class="bn"></div><div class="bb"><div id="bossfill"></div></div></div>
+    <div id="toasts"></div>
+    <div id="banner"></div>
+    <div id="location"></div>
+    <div id="savedot">✦ saved</div>
+  </div>
+
+  <!-- Touch controls -->
+  <div id="touch">
+    <div id="joyzone"></div>
+    <div id="joybase"><div id="joyknob"></div></div>
+    <div id="tbtns">
+      <button class="tb attack" data-act="attack"><span>⚔</span></button>
+      <button class="tb dash" data-act="dash"><span>»</span></button>
+      <button class="tb interact" id="btn-interact" data-act="interact"><span>Talk</span></button>
+      <button class="tb potion" data-act="potion"><span>❤</span><b class="potcount">0</b></button>
+      <button class="tb skill s1" data-act="skill1" data-skill="whirlwind"><span>🌀</span><div class="cd"></div></button>
+      <button class="tb skill s2" data-act="skill2" data-skill="rush"><span>⚡</span><div class="cd"></div></button>
+      <button class="tb skill s3" data-act="skill3" data-skill="burst"><span>🔥</span><div class="cd"></div></button>
+    </div>
+  </div>
+
+  <!-- Dialogue -->
+  <div id="dialogue">
+    <img id="dlgport" alt="">
+    <div class="dbody"><div id="dlgname"></div><div id="dlgtext"></div><div id="dlgchoices"></div><div id="dlgmore">▼</div></div>
+  </div>
+  <div id="read"></div>
+  <div id="menu"></div>
+  <div id="shop"></div>
+  <div id="intro"></div>
+  <div id="death"></div>
+  <div id="title"></div>
+  <div id="rotate"><div class="rot">⟳</div><div>Rotate your device to landscape</div></div>
+</div>
+
+<script src="js/util.js"></script>
+<script src="js/pixel.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/portraits.js"></script>
+<script src="js/terrain.js"></script>
+<script src="js/props.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/items.js"></script>
+<script src="js/world.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/quests.js"></script>
+<script src="js/npcs.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/input.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

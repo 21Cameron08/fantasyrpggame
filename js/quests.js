@@ -1,0 +1,306 @@
+// ============================================================================
+// quests.js — quest definitions (main story + side quests) and quest engine
+// ============================================================================
+'use strict';
+
+const Quests = (() => {
+  // objective types: talk (label only, advanced by dialogue), kill {target, count}, collect {item, count},
+  // interact {target}, enter {map}, flag {flag}
+  const DEFS = {
+    // ------------------------------------------------------------ MAIN STORY
+    mq1: {
+      type: 'main', title: 'A Warm Welcome', giver: 'maren', level: 1, chapter: 'Act I — The Dimming Flame',
+      desc: 'You have arrived in Emberwick, a quiet village at the edge of the Whisperwood. The village elder wishes to speak with you.',
+      stages: [
+        { text: 'Speak with Elder Maren by the Hearthflame', obj: [{ type: 'talk', target: 'maren', label: 'Talk to Elder Maren' }] },
+        { text: 'Find Grizzlewort at the Goblin Tavern', obj: [{ type: 'talk', target: 'grizzlewort', label: 'Talk to Grizzlewort in the Goblin Tavern' }] },
+      ],
+      rewards: { xp: 60, gold: 25, items: ['potion_red', 'potion_red'] },
+      tree: { col: 0, row: 0 },
+    },
+    mq2: {
+      type: 'main', title: 'Lost in the Whisperwood', giver: 'grizzlewort', level: 2, prereq: ['mq1'], chapter: 'Act I — The Dimming Flame',
+      desc: "Grizzlewort's nephew Pib went into the Whisperwood to pick glowcaps and never came back. Rotfang raiders have been seen in the woods.",
+      stages: [
+        { text: 'Search the Whisperwood for Pib', obj: [{ type: 'enter', target: 'whisperwood', label: 'Enter the Whisperwood (north gate)' }] },
+        { text: 'Find the Rotfang camp and defeat the raiders', obj: [{ type: 'kill', target: 'camp', count: 5, label: 'Defeat raiders at the Rotfang camp' }] },
+        { text: 'Free Pib from his cage', obj: [{ type: 'interact', target: 'pib_cage', label: 'Open the cage' }] },
+        { text: 'Return to Grizzlewort with the news', obj: [{ type: 'talk', target: 'grizzlewort', label: 'Talk to Grizzlewort' }] },
+      ],
+      rewards: { xp: 180, gold: 60, items: ['ladle_of_grizzlewort'] },
+      tree: { col: 0, row: 1 },
+    },
+    mq3: {
+      type: 'main', title: 'The Stolen Ember', giver: 'maren', level: 4, prereq: ['mq2'], chapter: 'Act I — The Dimming Flame',
+      desc: 'The Hearthflame is dying. Pib saw the Rotfangs carry a glowing shard into their Den, deep in the Whisperwood. Without it, the Hollowing will creep into Emberwick.',
+      stages: [
+        { text: 'Tell Elder Maren what Pib saw', obj: [{ type: 'talk', target: 'maren', label: 'Talk to Elder Maren' }] },
+        { text: 'Find the Rotfang Den in the eastern Whisperwood', obj: [{ type: 'enter', target: 'rotfang_den', label: 'Enter the Rotfang Den' }] },
+        { text: 'Defeat Chief Grubnak Rotfang', obj: [{ type: 'kill', target: 'grubnak', count: 1, label: 'Defeat Chief Grubnak' }] },
+        { text: 'Recover the Ember Shard', obj: [{ type: 'collect', target: 'ember_shard', count: 1, label: 'Pick up the Ember Shard' }] },
+        { text: 'Return the shard to the Hearthflame', obj: [{ type: 'interact', target: 'hearthflame', label: 'Rekindle the Hearthflame in Emberwick' }] },
+      ],
+      rewards: { xp: 600, gold: 250, items: ['emberbrand', 'potion_big_red', 'potion_big_red'] },
+      tree: { col: 0, row: 2 },
+    },
+    mq4: {
+      type: 'main', title: 'A Crown of Shadow', giver: 'maren', level: 6, prereq: ['mq3'], chapter: 'Act I — The Dimming Flame',
+      desc: 'When the shard touched the flame, Elder Maren saw a vision: a crowned shadow beyond the Ashen Gate. The Rotfangs were paid by someone — or something.',
+      stages: [
+        { text: 'Speak with Elder Maren about the vision', obj: [{ type: 'talk', target: 'maren', label: 'Talk to Elder Maren' }] },
+        { text: 'The Ashen Road awaits… (to be continued)', obj: [{ type: 'flag', target: 'act2', label: 'Act II is coming soon' }] },
+      ],
+      rewards: { xp: 100, gold: 0, items: [] },
+      tree: { col: 0, row: 3 },
+    },
+    // future (locked teasers shown in the tree)
+    mq5: { type: 'main', title: 'The Ashen Road', locked: true, prereq: ['mq4'], level: 8, desc: 'Coming in Act II.', stages: [], rewards: {}, tree: { col: 0, row: 4 } },
+    mq6: { type: 'main', title: 'Crystal Peaks', locked: true, prereq: ['mq5'], level: 12, desc: 'Coming in Act II.', stages: [], rewards: {}, tree: { col: 0, row: 5 } },
+    mq7: { type: 'main', title: 'The Hollow King', locked: true, prereq: ['mq6'], level: 16, desc: 'Coming in Act III.', stages: [], rewards: {}, tree: { col: 0, row: 6 } },
+
+    // ------------------------------------------------------------ SIDE QUESTS
+    sq_slimes: {
+      type: 'side', title: 'Slime Trouble', giver: 'hobb', level: 1,
+      desc: 'Farmer Hobb says slimes from the Whisperwood keep slurping up his cabbages. Thin their numbers.',
+      stages: [
+        { text: 'Defeat slimes in the Whisperwood', obj: [{ type: 'kill', target: 'slime', count: 6, label: 'Slimes defeated' }] },
+        { text: 'Return to Farmer Hobb', obj: [{ type: 'talk', target: 'hobb', label: 'Talk to Farmer Hobb' }] },
+      ],
+      rewards: { xp: 70, gold: 30, items: ['bread', 'bread', 'bread'] },
+      tree: { col: 1, row: 0 },
+    },
+    sq_kingslime: {
+      type: 'side', title: 'The Slime King', giver: 'hobb', level: 3, prereq: ['sq_slimes'],
+      desc: 'All the slimes come from somewhere. Hobb swears he saw an enormous purple one in a glade to the west of the Whisperwood.',
+      stages: [
+        { text: 'Defeat the Slime King in the western glade', obj: [{ type: 'kill', target: 'slime_king', count: 1, label: 'Defeat the Slime King' }] },
+        { text: 'Return to Farmer Hobb', obj: [{ type: 'talk', target: 'hobb', label: 'Talk to Farmer Hobb' }] },
+      ],
+      rewards: { xp: 220, gold: 80, items: ['@epic_weapon'] },
+      tree: { col: 1, row: 1 },
+    },
+    sq_ore: {
+      type: 'side', title: 'Ore for the Forge', giver: 'brenna', level: 1,
+      desc: 'Brenna the blacksmith is out of iron. Ore veins glitter among the rocks of the Whisperwood — strike them with your weapon.',
+      stages: [
+        { text: 'Mine Iron Ore in the Whisperwood', obj: [{ type: 'collect', target: 'iron_ore', count: 5, label: 'Iron Ore' }] },
+        { text: 'Bring the ore to Brenna', obj: [{ type: 'talk', target: 'brenna', label: 'Talk to Brenna' }] },
+      ],
+      rewards: { xp: 110, gold: 20, items: ['@rare_weapon'], take: { iron_ore: 5 } },
+      tree: { col: 2, row: 0 },
+    },
+    sq_stew: {
+      type: 'side', title: 'Glowcap Stew', giver: 'bogwort', level: 2, prereq: ['mq1'],
+      desc: 'Bogwort the goblin cook needs glowcaps for his famous stew. They glow blue in the dark corners of the Whisperwood.',
+      stages: [
+        { text: 'Gather glowcaps', obj: [{ type: 'collect', target: 'glowcap', count: 6, label: 'Glowcaps' }] },
+        { text: 'Bring them to Bogwort', obj: [{ type: 'talk', target: 'bogwort', label: 'Talk to Bogwort' }] },
+      ],
+      rewards: { xp: 90, gold: 15, items: ['stew', 'stew', 'stew'], take: { glowcap: 6 } },
+      tree: { col: 3, row: 0 },
+    },
+    sq_ring: {
+      type: 'side', title: 'The Lost Ring', giver: 'ada', level: 1,
+      desc: "Widow Ada dropped her wedding ring while washing linens. The river carried it toward the Whisperwood pond.",
+      stages: [
+        { text: 'Search the Whisperwood pond for something shiny', obj: [{ type: 'interact', target: 'ring_spot', label: 'Search the pond shore' }] },
+        { text: 'Return the ring to Ada', obj: [{ type: 'talk', target: 'ada', label: 'Talk to Widow Ada' }] },
+      ],
+      rewards: { xp: 80, gold: 0, items: ['pie', 'pie', '@rare_ring'], take: { ring_lost: 1 } },
+      tree: { col: 4, row: 0 },
+    },
+    sq_cat: {
+      type: 'side', title: "Where's Mittens?", giver: 'tilly', level: 1,
+      desc: 'Little Tilly\'s cat Mittens chased a butterfly into the Whisperwood. She\'s very worried.',
+      stages: [
+        { text: 'Find Mittens in the Whisperwood ruins', obj: [{ type: 'interact', target: 'mittens', label: 'Find Mittens' }] },
+        { text: 'Bring Mittens home to Tilly', obj: [{ type: 'talk', target: 'tilly', label: 'Talk to Tilly' }] },
+      ],
+      rewards: { xp: 70, gold: 5, items: ['@lucky_charm'], take: { cat: 1 } },
+      tree: { col: 4, row: 1 },
+    },
+    sq_wolves: {
+      type: 'side', title: 'The Howling', giver: 'rowan', level: 2,
+      desc: 'Captain Rowan hears howling every night. A wolf pack prowls the Whisperwood.',
+      stages: [
+        { text: 'Hunt wolves in the Whisperwood', obj: [{ type: 'kill', target: 'wolf', count: 5, label: 'Wolves hunted' }] },
+        { text: 'Report to Captain Rowan', obj: [{ type: 'talk', target: 'rowan', label: 'Talk to Captain Rowan' }] },
+      ],
+      rewards: { xp: 140, gold: 60, items: ['@armor'] },
+      tree: { col: 2, row: 1 },
+    },
+    sq_totems: {
+      type: 'side', title: 'Break the Totems', giver: 'gutz', level: 3, prereq: ['mq1'],
+      desc: 'Big Gutz, the tavern\'s bouncer (and a former Rotfang!), says the clan plants war-totems that rile up the forest. Smash them.',
+      stages: [
+        { text: 'Destroy Rotfang war-totems', obj: [{ type: 'interact', target: 'totem', count: 3, label: 'Totems destroyed' }] },
+        { text: 'Tell Big Gutz', obj: [{ type: 'talk', target: 'gutz', label: 'Talk to Big Gutz' }] },
+      ],
+      rewards: { xp: 130, gold: 40, items: ['@goblin_armor'] },
+      tree: { col: 3, row: 1 },
+    },
+    sq_strings: {
+      type: 'side', title: 'Strings Attached', giver: 'fizzwick', level: 2, prereq: ['mq1'],
+      desc: 'Fizzwick the goblin bard was robbed by Rotfang archers on the forest road. They took his silver lute strings!',
+      stages: [
+        { text: 'Recover lute strings from Rotfang archers', obj: [{ type: 'collect', target: 'lute_string', count: 3, label: 'Lute strings' }] },
+        { text: 'Return the strings to Fizzwick', obj: [{ type: 'talk', target: 'fizzwick', label: 'Talk to Fizzwick' }] },
+      ],
+      rewards: { xp: 110, gold: 45, items: ['grog', 'grog'], take: { lute_string: 3 } },
+      tree: { col: 3, row: 2 },
+    },
+    sq_letter: {
+      type: 'side', title: 'Words for the Chapel', giver: 'quill', level: 1,
+      desc: 'Quill the merchant has a sealed letter for Sister Elowen at the chapel on the hill.',
+      stages: [
+        { text: 'Deliver the letter to Sister Elowen', obj: [{ type: 'talk', target: 'elowen', label: 'Talk to Sister Elowen' }] },
+      ],
+      rewards: { xp: 40, gold: 15, items: ['potion_green', 'potion_red'], take: { letter: 1 } },
+      tree: { col: 4, row: 2 },
+    },
+  };
+  for (const id in DEFS) DEFS[id].id = id;
+
+  const pd = () => Game.pd;
+  function st(id) { return pd().quests[id]; }
+  function status(id) {
+    const d = DEFS[id];
+    const s = st(id);
+    if (s) return s.state;
+    if (d.locked) return 'locked';
+    if (d.prereq && !d.prereq.every((p) => st(p) && st(p).state === 'done')) return 'locked';
+    return 'available';
+  }
+  const isActive = (id) => status(id) === 'active';
+  const isDone = (id) => status(id) === 'done';
+  const at = (id, stage) => isActive(id) && st(id).stage === stage;
+  const stage = (id) => (st(id) ? st(id).stage : -1);
+
+  function start(id) {
+    if (status(id) !== 'available') return;
+    const d = DEFS[id];
+    pd().quests[id] = { state: 'active', stage: 0, prog: d.stages[0].obj.map(() => 0), t: Date.now() };
+    pd().tracked = id;
+    GameAudio.play('questStart');
+    UI.banner(d.type === 'main' ? 'Main Quest' : 'New Quest', d.title, d.type === 'main' ? '#ffd34a' : '#8ad0ff');
+    refreshCollect(id);
+    checkStage(id);
+    UI.refresh();
+    Game.save();
+  }
+  function advance(id) {
+    const s = st(id); if (!s || s.state !== 'active') return;
+    const d = DEFS[id];
+    s.stage++;
+    if (s.stage >= d.stages.length) { complete(id); return; }
+    s.prog = d.stages[s.stage].obj.map(() => 0);
+    GameAudio.play('questUpdate');
+    Game.toast('Quest updated: ' + d.stages[s.stage].text, '#8ad0ff');
+    refreshCollect(id);
+    checkStage(id);
+    UI.refresh();
+    Game.save();
+  }
+  function complete(id) {
+    const s = st(id); const d = DEFS[id];
+    s.state = 'done'; s.done = Date.now();
+    const R = d.rewards || {};
+    if (R.take) for (const k in R.take) Game.removeItemById(k, R.take[k]);
+    GameAudio.play('questComplete');
+    UI.banner('Quest Complete', d.title, '#5ee86a');
+    FX.flash('#ffe066', 0.25);
+    const P = Game.player;
+    for (let k = 0; k < 24; k++) FX.star(P.x + U.rand(-1, 1), P.y + U.rand(-1, 1), U.rand(4, 40), U.pick(['#ffe066', '#ffffff', '#5ee86a']), U.rand(0.5, 1), 3);
+    setTimeout(() => {
+      if (R.gold) Game.addGold(R.gold, true);
+      for (const it of R.items || []) Game.giveItem(rewardItem(it), true);
+      if (R.xp) Game.addXP(R.xp);
+    }, 300);
+    if (pd().tracked === id) pd().tracked = nextTracked();
+    UI.refresh();
+    Game.save();
+  }
+  function rewardItem(spec) {
+    const L = pd().level;
+    if (spec === '@epic_weapon') return Items.genWeapon(L + 1, { rarity: 3 });
+    if (spec === '@rare_weapon') { const fav = Game.weapon() ? Game.weapon().type : 'sword'; return Items.genWeapon(L + 1, { rarity: 2, type: fav === 'ladle' ? 'longsword' : fav, mat: 'steel' }); }
+    if (spec === '@rare_ring') { const r = Items.genTrinket(L, { slot: 'ring', rarity: 2 }); r.name = "Ada's Silver Ring"; return r; }
+    if (spec === '@lucky_charm') { const r = Items.genTrinket(L, { slot: 'amulet', rarity: 1 }); r.name = "Tilly's Lucky Charm"; r.stats.gold = (r.stats.gold || 0) + 0.15; return r; }
+    if (spec === '@armor') return Items.genArmor(L + 1, { rarity: 2 });
+    if (spec === '@goblin_armor') return Items.genArmor(L + 1, { rarity: 2, style: 'goblin', slot: U.pick(['head', 'chest', 'hands']) });
+    return Items.make(spec);
+  }
+  function nextTracked() {
+    const act = Object.keys(pd().quests).filter((k) => pd().quests[k].state === 'active');
+    const main = act.find((k) => DEFS[k].type === 'main');
+    return main || act[0] || null;
+  }
+
+  // ---------------------------------------------------------------- events
+  function emit(type, data) {
+    for (const id in pd().quests) {
+      const s = pd().quests[id];
+      if (s.state !== 'active') continue;
+      const d = DEFS[id];
+      const stg = d.stages[s.stage];
+      if (!stg) continue;
+      let changed = false;
+      stg.obj.forEach((o, k) => {
+        const need = o.count || 1;
+        if (s.prog[k] >= need) return;
+        if (o.type === 'kill' && type === 'kill') {
+          if (o.target === data.type || (o.target === 'camp' && data.camp) || (o.target === 'slime' && data.type.startsWith('slime') && data.type !== 'slime_king') || (o.target === 'wolf' && data.type.startsWith('wolf'))) { s.prog[k]++; changed = true; }
+        } else if (o.type === 'interact' && type === 'interact' && o.target === data) { s.prog[k]++; changed = true; }
+        else if (o.type === 'enter' && type === 'enter' && o.target === data) { s.prog[k] = 1; changed = true; }
+        else if (o.type === 'flag' && type === 'flag' && o.target === data) { s.prog[k] = 1; changed = true; }
+      });
+      if (type === 'item') { if (refreshCollect(id)) changed = true; }
+      if (changed) {
+        const o = stg.obj.find((ob, k) => s.prog[k] > 0);
+        stg.obj.forEach((ob, k) => { if (ob.count > 1 && s.prog[k] <= ob.count && ob.type !== 'collect') Game.toast(`${ob.label}: ${Math.min(s.prog[k], ob.count)}/${ob.count}`, '#c8d8ff'); });
+        checkStage(id);
+        UI.refresh();
+      }
+    }
+  }
+  function refreshCollect(id) {
+    const s = st(id); if (!s || s.state !== 'active') return false;
+    const stg = DEFS[id].stages[s.stage];
+    let changed = false;
+    stg.obj.forEach((o, k) => {
+      if (o.type !== 'collect') return;
+      const c = Math.min(o.count, Game.countItem(o.target));
+      if (c !== s.prog[k]) { if (c > s.prog[k]) Game.toast(`${o.label}: ${c}/${o.count}`, '#c8d8ff'); s.prog[k] = c; changed = true; }
+    });
+    return changed;
+  }
+  function checkStage(id) {
+    const s = st(id); if (!s || s.state !== 'active') return;
+    const stg = DEFS[id].stages[s.stage];
+    const done = stg.obj.every((o, k) => o.type !== 'talk' && s.prog[k] >= (o.count || 1));
+    if (done) setTimeout(() => { if (st(id).stage === DEFS[id].stages.indexOf(stg)) advance(id); }, 400);
+  }
+
+  // NPC marker: '!' = has quest to give, '?' = waiting on you
+  function markerFor(npc) {
+    let m = null;
+    for (const id in DEFS) {
+      const d = DEFS[id];
+      const s = status(id);
+      if (s === 'active') {
+        const stg = d.stages[st(id).stage];
+        if (stg && stg.obj.some((o) => o.type === 'talk' && o.target === npc)) return '?';
+      }
+      if (s === 'available' && d.giver === npc && !d.locked && pd().level >= (d.level || 1) - 1) m = '!';
+    }
+    return m;
+  }
+
+  function objectives(id) {
+    const s = st(id); if (!s || s.state !== 'active') return [];
+    const stg = DEFS[id].stages[s.stage];
+    return stg.obj.map((o, k) => ({ label: o.label, prog: s.prog[k], count: o.count || 1, type: o.type, done: s.prog[k] >= (o.count || 1) }));
+  }
+
+  return { DEFS, status, isActive, isDone, at, stage, start, advance, complete, emit, markerFor, objectives, refreshCollect };
+})();
