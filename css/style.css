@@ -255,11 +255,11 @@ kbd { font-family: var(--font); background: #3a2a58; padding: 1px 6px; box-shado
 .credits { margin-top: 18px; font-size: 12px; color: var(--dim); line-height: 1.5; }
 
 /* ------------------------------------------------------------------ title / intro / death */
-#title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 50; background: radial-gradient(ellipse at 50% 40%, rgba(20,10,40,0.25), rgba(8,4,16,0.8)); cursor: pointer; transition: opacity 0.8s; }
+#title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 50; background: radial-gradient(ellipse 70% 55% at 50% 38%, rgba(12,6,26,0.82), rgba(12,6,26,0.55) 60%, rgba(8,4,16,0.85)); cursor: pointer; transition: opacity 0.8s; }
 #title.gone { opacity: 0; pointer-events: none; }
 .logo { text-align: center; margin-bottom: 4vh; animation: float 4s ease-in-out infinite; }
 @keyframes float { 50% { transform: translateY(-6px); } }
-.logo .l1, .logo .l3 { font-family: var(--title); font-weight: 700; color: #ffe8a0; letter-spacing: 6px; text-shadow: 0 4px 0 #c45a1a, 0 8px 0 var(--ink), 0 0 30px rgba(255, 140, 40, 0.8); }
+.logo .l1, .logo .l3 { font-family: var(--title); font-weight: 700; color: #ffe8a0; letter-spacing: 6px; line-height: 1.05; text-shadow: 0 4px 0 #c45a1a, 0 8px 0 var(--ink), 0 0 34px rgba(255, 140, 40, 0.9), 0 0 80px rgba(255, 90, 20, 0.5); }
 .logo .l1 { font-size: clamp(34px, 8vw, 76px); } .logo .l3 { font-size: clamp(26px, 6vw, 56px); }
 .logo .l2 { font-size: 20px; color: #ffd0a0; font-style: italic; margin: 2px 0; text-shadow: 2px 2px 0 var(--ink); }
 .logo .act { margin-top: 12px; font-size: 15px; color: #c8b8ff; letter-spacing: 3px; text-shadow: 2px 2px 0 var(--ink); }

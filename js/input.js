@@ -25,7 +25,7 @@ const Input = (() => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
       const a = BIND[e.code];
       if (a) { if (!e.repeat) press(a); keys.add(e.code); if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); }
-      state.touch = false;
+      if (state.touch || Game.isTouch) { state.touch = false; Game.isTouch = false; document.body.classList.remove('touch'); }
     });
     window.addEventListener('keyup', (e) => {
       const a = BIND[e.code];

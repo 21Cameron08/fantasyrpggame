@@ -317,7 +317,7 @@ const Terrain = (() => {
     for (let j = 0; j < map.h; j++) for (let i = 0; i < map.w; i++) {
       const d = TDEF[map.type(i, j)];
       if (!d || !d.tufts || map.height(i, j) !== 0 || map.noTuft(i, j)) continue;
-      const n = Math.floor(d.tufts * 2 + rng.next() * 2.2);
+      const n = Math.floor(d.tufts * 1.3 + rng.next() * 1.8);
       for (let k = 0; k < n; k++) {
         const u = 0.15 + rng.next() * 0.7, v = 0.15 + rng.next() * 0.7;
         const x = i + u, y = j + v;
@@ -352,34 +352,41 @@ const Terrain = (() => {
   // lower-bound binary search by sy
   function lb(arr, v) { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m].sy < v) lo = m + 1; else hi = m; } return lo; }
 
+  // batched by color: one path + fill per color instead of a fillStyle change per blade
+  const batches = new Map();
+  function addRect(css, x, y, w, h) { let b = batches.get(css); if (!b) { b = []; batches.set(css, b); } b.push(x, y, w, h); }
   function drawTufts(ctx, tufts, camX, camY, vw, vh, time, wind, pushers) {
+    for (const b of batches.values()) b.length = 0;
     const x0 = camX - 8, x1 = camX + vw + 8;
     let k = lb(tufts, camY - 6);
     const yEnd = camY + vh + 6;
+    const ph = time * 2.2;
     for (; k < tufts.length; k++) {
       const t = tufts[k];
       if (t.sy > yEnd) break;
       if (t.sx < x0 || t.sx > x1) continue;
-      // bending from nearby entities
       let bend = 0;
       for (let p = 0; p < pushers.length; p++) {
         const e = pushers[p];
         const dx = t.x - e.x, dy = t.y - e.y;
-        if (dx * dx + dy * dy < 0.36) { bend += (dx - dy) > 0 ? 2 : -2; }
+        if (dx * dx + dy * dy < 0.36) bend += (dx - dy) > 0 ? 2 : -2;
       }
-      t.bend = U.approach(t.bend, bend, 0.5);
-      const sway = Math.sin(time * 2.2 + t.ph + t.x * 0.6) * wind + t.bend;
+      if (bend !== t.bend) t.bend = U.approach(t.bend, bend, 0.5);
+      const sway = Math.sin(ph + t.ph + t.x * 0.6) * wind + t.bend;
       const sx = t.sx - camX, sy = t.sy - camY;
-      ctx.fillStyle = t.css1;
-      ctx.fillRect(sx, sy - 1, 1, 2);
-      ctx.fillStyle = t.css2;
-      const top = sx + Math.round(sway * 0.6);
-      ctx.fillRect(top, sy - t.h, 1, t.h - 1);
-      if (t.flower) { ctx.fillStyle = t.cssF; ctx.fillRect(top - 0 + Math.round(sway * 0.4), sy - t.h - 1, 1, 1); ctx.fillRect(top + Math.round(sway * 0.4) + 1, sy - t.h, 1, 1); }
-      else { ctx.fillStyle = t.css3; ctx.fillRect(top + Math.round(sway * 0.4), sy - t.h, 1, 1); }
-      // second blade
-      ctx.fillStyle = t.css2;
-      ctx.fillRect(sx + 1 + Math.round(sway * 0.4), sy - t.h + 2, 1, t.h - 2);
+      const s6 = Math.round(sway * 0.6), s4 = Math.round(sway * 0.4);
+      addRect(t.css1, sx, sy - 1, 1, 2);
+      addRect(t.css2, sx + s6, sy - t.h, 1, t.h - 1);
+      addRect(t.css2, sx + 1 + s4, sy - t.h + 2, 1, t.h - 2);
+      if (t.flower) { addRect(t.cssF, sx + s6 + s4, sy - t.h - 1, 1, 1); addRect(t.cssF, sx + s6 + s4 + 1, sy - t.h, 1, 1); }
+      else addRect(t.css3, sx + s6 + s4, sy - t.h, 1, 1);
+    }
+    for (const [css, b] of batches) {
+      if (!b.length) continue;
+      ctx.fillStyle = css;
+      ctx.beginPath();
+      for (let i = 0; i < b.length; i += 4) ctx.rect(b[i], b[i + 1], b[i + 2], b[i + 3]);
+      ctx.fill();
     }
   }
 

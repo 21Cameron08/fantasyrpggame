@@ -667,8 +667,18 @@ const UI = (() => {
   }
   function fullscreen() {
     const d = document.documentElement;
-    if (!document.fullscreenElement) { (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* ignore */ } }
-    else (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    try {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        const req = d.requestFullscreen || d.webkitRequestFullscreen;
+        if (!req) return;
+        const pr = req.call(d);
+        const lock = () => { try { const o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(() => {}); } catch (e) { /* ignore */ } };
+        if (pr && pr.then) pr.then(lock).catch(() => {}); else lock();
+      } else {
+        const ex = document.exitFullscreen || document.webkitExitFullscreen;
+        if (ex) { const pr = ex.call(document); if (pr && pr.catch) pr.catch(() => {}); }
+      }
+    } catch (e) { /* fullscreen not supported (e.g. iPhone Safari) */ }
   }
 
   // ------------------------------------------------------------ shop

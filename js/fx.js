@@ -53,7 +53,7 @@ const FX = (() => {
     P('ring', x, y, z, { life, size: r, col, thick, glow: true });
   }
   function text(x, y, z, str, col, opts = {}) {
-    P('text', x, y, z, { vz: opts.vz || 70, g: opts.g !== undefined ? opts.g : 160, life: opts.life || 0.9, str: String(str), col, scale: opts.scale || 1, vx: U.rand(-0.4, 0.4), vy: U.rand(-0.4, 0.4), drag: 2, outline: opts.outline || '#170e22', pop: opts.pop || 0 });
+    P('text', x, y, z, { vz: opts.vz || 70, g: opts.g !== undefined ? opts.g : 160, life: opts.life || 0.9, str: String(str), col, scale: opts.scale || 1, vx: U.rand(-0.4, 0.4), vy: U.rand(-0.4, 0.4), drag: 2, outline: opts.outline || '#170e22', pop: opts.pop || 0, glow: true });
   }
   function smoke(x, y, z, o = {}) {
     P('smoke', x + U.rand(-0.05, 0.05), y + U.rand(-0.05, 0.05), z, { vx: o.vx !== undefined ? o.vx : U.rand(0.05, 0.25), vy: o.vy !== undefined ? o.vy : U.rand(-0.25, -0.05), vz: o.vz || U.rand(10, 18), life: o.life || U.rand(1.8, 3), size: o.size || U.rand(2, 3), grow: o.grow || 2.2, col: o.col || '#c8c0d0', a: o.a || 0.55, g: 0, drag: 0.3 });
@@ -74,7 +74,7 @@ const FX = (() => {
     P('note', x, y, z, { vx: U.rand(-0.3, 0.3), vy: U.rand(-0.3, 0.1), vz: 16, g: 0, life: 1.6, col: U.pick(['#ffe066', '#ff8ac0', '#8ad0ff', '#b4f07a']), glow: true, ph: Math.random() * 6 });
   }
   function heart(x, y, z) { P('heart', x, y, z, { vz: 14, g: 0, life: 1.2, col: '#ff5a8a', glow: true }); }
-  function zzz(x, y, z) { P('text', x, y, z, { vz: 10, g: 0, life: 1.6, str: 'Z', col: '#e0e8ff', scale: 1, vx: 0.2, vy: -0.1, drag: 0, outline: '#170e22' }); }
+  function zzz(x, y, z) { P('text', x, y, z, { vz: 10, g: 0, life: 1.6, str: 'Z', col: '#e0e8ff', scale: 1, vx: 0.2, vy: -0.1, drag: 0, outline: '#170e22', glow: true }); }
   function steam(x, y, z) { smoke(x, y, z, { col: '#f0f0ff', a: 0.4, size: 1.5, life: 1.4, vz: 14 }); }
   function splash(x, y) {
     burst(x, y, 0, 8, { col: ['#a6ecff', '#ffffff', '#4cb2e6'], sp: 1.5, vz: 70, life: 0.5, g: 260 });
