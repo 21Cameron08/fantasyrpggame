@@ -261,6 +261,10 @@ const Items = (() => {
     sarsaparilla: { kind: 'consumable', name: 'Sarsaparilla', icon: { kind: 'item', id: 'grog' }, value: 10, stack: 10, use: { heal: 0.15, eat: true, buff: { id: 'sarsa', name: 'Fizzy', dur: 45, move: 0.1 } }, desc: 'Fizzy root soda. Ma swears it cures everything except bad manners.' },
     arena_elixir: { kind: 'consumable', name: "Champion's Elixir", icon: { kind: 'item', id: 'potion_gold' }, value: 150, stack: 10, rarity: 3, use: { heal: 1, stamina: 1, buff: { id: 'champion', name: "Champion's Fury", dur: 90, dmgPct: 0.25, spdPct: 0.15, crit: 0.08 } }, desc: 'Full heal, plus +25% damage, +15% attack speed and +8% crit for 90s. Smells like victory. And sweat.' },
     claim_deed: { kind: 'quest', name: 'Stolen Claim Deed', icon: { kind: 'item', id: 'scroll' }, value: 0, stack: 1, rarity: 1, desc: "Hargan's mining claim, signed and stamped. Snake-Eye Sal kept it in her boot." },
+    // greyfall
+    hearth_lantern: { kind: 'quest', name: 'Hearthflame Lantern', icon: { kind: 'item', id: 'potion_gold' }, value: 0, stack: 1, rarity: 4, desc: "A brass lantern holding a living flame from Emberwick's Hearthflame. Its light holds back the Hollowing, and color returns wherever it shines." },
+    grey_locket: { kind: 'quest', name: 'Grey Locket', icon: { kind: 'item', id: 'ring_lost' }, value: 0, stack: 5, desc: 'A tarnished locket from a Hollow citizen of Cinderhold. A name is scratched inside.' },
+    moth_dust: { kind: 'material', name: 'Moth Dust', icon: { kind: 'item', id: 'glowcap' }, value: 18, stack: 99, desc: 'Pale, glittering scales from a Lanternmoth. Sprocket would know what to do with it.' },
     totem_shard: { kind: 'quest', name: 'Totem Shard', icon: { kind: 'item', id: 'totem_shard' }, value: 0, stack: 10, desc: 'A splinter of a Rotfang war-totem.' },
   };
 
@@ -303,6 +307,8 @@ const Items = (() => {
     gorgraths_grudge: { type: 'battleaxe', name: "Gorgrath's Grudge", lvl: 9, rarity: 4, mat: 'dragonbone', elem: 'fire', stats: { dmgPct: 0.5, critDmg: 0.6, str: 4 }, flavor: 'Three hundred bouts. Three hundred wins. One loss, and it was yours.', proc: 'explode' },
     champions_glory: { type: 'claymore', name: "Champion's Glory", lvl: 10, rarity: 4, mat: 'celestial', elem: 'holy', stats: { dmgPct: 0.55, crit: 0.1, str: 5, gold: 0.3 }, flavor: 'Forged from melted-down trophies. It sparkles when the crowd roars.', proc: 'starfall' },
     snakebite: { type: 'kukri', name: 'Snakebite', lvl: 6, rarity: 3, mat: 'goblin', elem: 'venom', stats: { crit: 0.14, critDmg: 0.5, agi: 2 }, flavor: "Snake-Eye Sal's favorite knife. It has a lot of notches.", proc: 'healkill' },
+    // ---- Greyfall
+    morrows_oath: { type: 'greatsword', name: "Morrow's Oath", lvl: 10, rarity: 4, mat: 'silver', elem: 'holy', stats: { dmgPct: 0.5, vit: 4, lifesteal: 0.03 }, flavor: 'He kept his oath for two hundred years. Now it keeps you.', proc: 'healkill' },
     hearthglaive: { type: 'glaive', name: 'Hearthglaive', lvl: 9, rarity: 4, mat: 'celestial', elem: 'fire', stats: { dmgPct: 0.4, regen: 1.2 }, flavor: 'Forged in the Hearthflame\'s second birth.', proc: 'explode' },
   };
   // uniques that can drop in the world (quest rewards are excluded)

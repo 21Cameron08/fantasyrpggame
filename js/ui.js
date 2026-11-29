@@ -577,7 +577,7 @@ const UI = (() => {
       const x = d.tree.col * 150 + 20, y = d.tree.row * 78 + 40;
       return `<div class="tn ${d.type} ${s}" style="left:${x}px;top:${y}px" data-quest="${id}" data-tid="${id}"><span class="qb">${questBadge(id)}</span><div><b>${s === 'locked' && d.locked ? '???' : esc(d.title)}</b><small>${d.type === 'main' ? 'Main' : 'Side'} · Lv ${d.level || 1}${d.type === 'side' && d.prereq && Quests.DEFS[d.prereq[0]].type === 'main' && Quests.status(id) === 'locked' ? ' · after Ch.1' : ''}</small></div></div>`;
     }).join('');
-    const heads = `<div class="th" style="left:20px">Main Story</div><div class="th" style="left:170px">Farmer Hobb</div><div class="th" style="left:320px">Forge & Gate</div><div class="th" style="left:470px">Goblin Tavern</div><div class="th" style="left:620px">Villagers</div><div class="th" style="left:770px">Chapel & Wilds</div><div class="th" style="left:920px">Ashen Road</div><div class="th" style="left:1070px">Coppergulch</div><div class="th" style="left:1220px">Goblin Coliseum</div>`;
+    const heads = `<div class="th" style="left:20px">Main Story</div><div class="th" style="left:170px">Farmer Hobb</div><div class="th" style="left:320px">Forge & Gate</div><div class="th" style="left:470px">Goblin Tavern</div><div class="th" style="left:620px">Villagers</div><div class="th" style="left:770px">Chapel & Wilds</div><div class="th" style="left:920px">Ashen Road</div><div class="th" style="left:1070px">Coppergulch</div><div class="th" style="left:1220px">Goblin Coliseum</div><div class="th" style="left:1370px">Greyfall</div>`;
     return `<div class="tree"><div class="tw"><svg id="treesvg"></svg>${heads}${nodes}</div></div>`;
   }
   function drawTreeLines() {
@@ -605,9 +605,11 @@ const UI = (() => {
     { id: 'ashen', n: 'The Ashen Road', x: 0.72, y: 0.52, d: 'Scorched lands and the sealed Ashen Gate' },
     { id: 'coppergulch', n: 'Coppergulch', x: 0.1, y: 0.58, d: 'Canyon gold-mining town' },
     { id: 'coliseum', n: 'Goblin Coliseum', x: 0.13, y: 0.71, d: 'Underground combat tournament' },
+    { id: 'greyfall', n: 'Greyfall', x: 0.8, y: 0.36, d: 'The grey land beyond the Ashen Gate' },
+    { id: 'cinderhold', n: 'Cinderhold Keep', x: 0.86, y: 0.27, d: "The Grey Knight's keep" },
     { id: 'peaks', n: 'Crystal Peaks', x: 0.62, y: 0.12, d: '???', locked: true },
     { id: 'sunken', n: 'Sunken Kingdom', x: 0.15, y: 0.3, d: '???', locked: true },
-    { id: 'throne', n: 'The Hollow Throne', x: 0.9, y: 0.2, d: '???', locked: true },
+    { id: 'throne', n: 'The Hollow Throne', x: 0.93, y: 0.16, d: '???', locked: true },
   ];
   function renderMap() {
     const m = Game.map;
@@ -625,7 +627,7 @@ const UI = (() => {
       for (let k = 0; k < 18; k++) { Px.ellipse(ctx, rng.range(0, W), rng.range(0, H), rng.range(20, 60), rng.range(10, 24), '#1e2c4c'); }
       // landmasses
       const isle = (x, y, rx, ry, col) => { Px.ellipse(ctx, x, y + 4, rx, ry, '#3a2e50'); Px.ellipse(ctx, x, y, rx, ry, col); Px.ellipse(ctx, x - rx * 0.2, y - ry * 0.25, rx * 0.6, ry * 0.5, U.shade(col, 0.15)); };
-      isle(W * 0.38, H * 0.5, 80, 46, '#3a7a4a'); isle(W * 0.72, H * 0.42, 56, 34, '#6a5a6a'); isle(W * 0.15, H * 0.32, 30, 18, '#3a6a7a'); isle(W * 0.62, H * 0.13, 34, 14, '#7a8ab0'); isle(W * 0.9, H * 0.2, 24, 16, '#4a3a4a'); isle(W * 0.1, H * 0.64, 34, 26, '#b0703a');
+      isle(W * 0.38, H * 0.5, 80, 46, '#3a7a4a'); isle(W * 0.72, H * 0.42, 56, 34, '#6a5a6a'); isle(W * 0.15, H * 0.32, 30, 18, '#3a6a7a'); isle(W * 0.62, H * 0.13, 34, 14, '#7a8ab0'); isle(W * 0.9, H * 0.2, 24, 16, '#4a3a4a'); isle(W * 0.1, H * 0.64, 34, 26, '#b0703a'); isle(W * 0.82, H * 0.32, 30, 22, '#7a7a86');
       for (let i = 0; i < WORLD.length - 1; i++) { const a = WORLD[i], b = WORLD[i + 1]; if (i > 1) break; ctx.strokeStyle = '#e8d8a0'; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(a.x * W, a.y * H); ctx.lineTo(b.x * W, b.y * H); ctx.stroke(); }
       ctx.setLineDash([]);
       for (const w of WORLD) {
@@ -773,7 +775,7 @@ const UI = (() => {
   }
   function death() {
     deathOpen = true;
-    $('#death').innerHTML = `<div class="dt">YOU HAVE FALLEN</div><div class="ds">The Hearthflame calls you back…</div><button class="pri" id="risebtn">Rise Again</button>`;
+    $('#death').innerHTML = `<div class="dt">YOU HAVE FALLEN</div><div class="ds">${Hollow.respawnPoint() ? 'The embers you lit call you back…' : 'The Hearthflame calls you back…'}</div><button class="pri" id="risebtn">Rise Again</button>`;
     $('#death').classList.add('on');
     $('#risebtn').onclick = rise;
   }

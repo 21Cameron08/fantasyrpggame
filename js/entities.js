@@ -642,6 +642,12 @@ const ENEMIES = {
   champ_sabine: { name: 'Sabine the Swift', title: 'Silver Champion', hp: 380, dmg: 16, spd: 3.8, r: 0.3, xp: 160, gold: [0, 0], aggro: 20, range: 5.5, ai: 'charger', chargeSpd: 14, chargeDur: 0.42, champion: true, look: { skin: '#f0c8a0', hair: '#e8e0f0', hairStyle: 'ponytail', top: '#2a4a9a', topTrim: '#e8e0f0', legs: '#1a1a3a', boots: '#2a1a2a', hat: 'feather', hatCol: '#1a2a6a', cape: '#6a1a3a', gloves: '#e8e0f0' }, weapon: { kind: 'weapon', type: 'rapier', palette: { blade: '#e8f0ff', bladeDark: '#8a9ab0', bladeLight: '#ffffff', hilt: '#c8c8d8', grip: '#2a2a6a', glow: '#a0d0ff' } }, weaponScale: 1.2, loot: {}, height: 22, blood: '#c42a3a', windup: 0.4, weight: 0.5 },
   champ_ironjaw: { name: 'Ironjaw', title: 'Gold Champion', hp: 640, dmg: 20, spd: 2.1, r: 0.44, xp: 220, gold: [0, 0], aggro: 20, range: 2.1, ai: 'warden', noSummon: true, shield: true, shieldCol: { main: '#8a7a5a', dark: '#4a3a2a', light: '#c4b48a', trim: '#ffd34a' }, slamCol: '#ffd34a', heavy: true, champion: true, look: { species: 'goblin', skin: '#5a7a3a', hair: '#1a1a1a', hairStyle: 'bald', top: '#7a7a8a', plate: true, legs: '#4a4a5a', boots: '#2a2a3a', helm: 'helm', helmCol: '#8a8a9a', helmTrim: '#ffd34a', belt: '#3a2a1a', beard: '#8a8a9a' }, weapon: { kind: 'weapon', type: 'warhammer', palette: { blade: '#8a8a9a', bladeDark: '#4a4a5a', bladeLight: '#d0d0e0', hilt: '#4a2e18', grip: '#3a2414', glow: '#ffd34a' } }, weaponScale: 1.3, scale: 2, loot: {}, height: 42, blood: '#c42a3a', windup: 0.6, weight: 0.12 },
   champ_gorgrath: { name: 'Gorgrath the Undefeated', title: 'Grand Champion', hp: 1200, dmg: 23, spd: 2.8, r: 0.7, xp: 600, gold: [0, 0], aggro: 20, range: 2.6, ai: 'boss', boss: true, champion: true, bossVariant: 'gladiator', bossWeapon: { kind: 'weapon', type: 'battleaxe', palette: { blade: '#d0d0e0', bladeDark: '#6a6a7a', bladeLight: '#ffffff', hilt: '#c49a2a', grip: '#6a1a1a', glow: '#ffd34a' } }, summonTypes: ['grunt', 'grunt', 'archer'], summonMsg: 'Gorgrath calls in his sparring partners!', enrageMsg: 'The crowd chants GOR-GRATH! He is ENRAGED!', loot: {}, height: 44, blood: '#c42a3a', windup: 0.6, weight: 0.12 },
+  // ---- Greyfall (Chapter 5)
+  husk: { name: 'Hollow Husk', hp: 82, dmg: 14, spd: 2.3, r: 0.3, xp: 30, gold: [3, 8], aggro: 7, range: 1.4, ai: 'melee', look: { skin: '#8a8894', hair: '#4a4852', hairStyle: 'long', top: '#5a5864', legs: '#44424c', boots: '#2e2c34', hollow: true, eyes: '#e8e8ff', belt: '#2e2c34' }, loot: { potion_red: 0.1 }, height: 20, blood: '#8a8698', windup: 0.5, weight: 0.7, lootRoll: 0.14 },
+  greyhound: { name: 'Hollow Hound', hp: 64, dmg: 13, spd: 5.0, r: 0.36, xp: 28, gold: [1, 5], aggro: 8.5, range: 2.8, ai: 'lunger', pal: ['#26262e', '#4e4e5a', '#7a7a88', '#b8b8c8', '#e8e8ff'], loot: { wolf_pelt: 0.5 }, height: 16, blood: '#8a8698', windup: 0.36, weight: 0.6 },
+  shade_archer: { name: 'Shade Archer', hp: 52, dmg: 13, spd: 2.7, r: 0.28, xp: 28, gold: [3, 8], aggro: 9.5, range: 7, ai: 'ranged', bow: true, look: { skin: '#6a6874', hair: '#2a2830', hairStyle: 'short', top: '#3a3844', legs: '#2e2c36', boots: '#1e1c24', helm: 'hood', helmCol: '#4a4856', hollow: true, eyes: '#e8e8ff', cape: '#2a2832' }, loot: { feather: 0.4 }, height: 21, blood: '#8a8698', windup: 0.6, weight: 0.9, lootRoll: 0.14 },
+  lantern_moth: { name: 'Lanternmoth', hp: 36, dmg: 9, spd: 3.6, r: 0.28, xp: 22, gold: [1, 4], aggro: 8, range: 1.5, ai: 'flyer', fly: true, sprite: 'moth', douse: 18, loot: { moth_dust: 0.6 }, height: 12, blood: '#d8d4e0', windup: 0.35, weight: 1, light: { r: 30, col: '#e8e0c0', a: 0.5 } },
+  greyknight: { name: 'Sir Morrow, the Grey Knight', title: 'Last Knight of Cinderhold', hp: 1200, dmg: 22, spd: 2.6, r: 0.5, xp: 900, gold: [250, 350], aggro: 16, range: 3, ai: 'greyknight', boss: true, scale: 2, look: { skin: '#9a98a4', hair: '#c8c8d4', hairStyle: 'long', top: '#7a7a8a', plate: true, legs: '#5a5a6a', boots: '#3a3a48', helm: 'helm', helmCol: '#8a8a9a', helmTrim: '#c8c8e0', cape: '#5a2a32', eyes: '#e8e8ff', belt: '#3a3a48', gloves: '#5a5a6a' }, weapon: { kind: 'weapon', type: 'greatsword', palette: { blade: '#c8c8d8', bladeDark: '#6a6a7a', bladeLight: '#ffffff', hilt: '#8a8a9a', grip: '#4a2a32', glow: '#c8c8e0' } }, weaponScale: 1.3, loot: {}, height: 44, blood: '#8a8698', windup: 0.5, weight: 0.1 },
   grubnak: { name: 'Chief Grubnak Rotfang', hp: 900, dmg: 20, spd: 2.7, r: 0.7, xp: 400, gold: [120, 180], aggro: 11, range: 2.6, ai: 'boss', loot: {}, height: 44, blood: '#c42a3a', windup: 0.6, weight: 0.12, boss: true },
 };
 
@@ -688,7 +694,7 @@ class Enemy extends Entity {
     const playerAlive = P.state !== 'dead';
     // leash
     const homeD = Math.hypot(this.x - this.home.x, this.y - this.home.y);
-    if (this.state !== 'idle' && this.state !== 'return' && (homeD > 16 || !playerAlive) && T.ai !== 'boss') { this.state = 'return'; }
+    if (this.state !== 'idle' && this.state !== 'return' && (homeD > 16 || !playerAlive) && T.ai !== 'boss' && T.ai !== 'greyknight') { this.state = 'return'; }
     switch (this.state) {
       case 'idle': {
         this.anim = 'idle';
@@ -831,6 +837,7 @@ class Enemy extends Entity {
       return;
     }
     if (T.ai === 'herald') { this.heraldThink(dt, map, P, dist, toP, slow); return; }
+    if (T.ai === 'greyknight') { this.knightThink(dt, map, P, dist, toP, slow); return; }
     if (T.ai === 'warden') {
       const hpK = this.hp / this.maxHp;
       if (!T.noSummon && !this.sum1 && hpK < 0.66) { this.sum1 = true; this.summonUndead(3); }
@@ -887,6 +894,7 @@ class Enemy extends Entity {
       return;
     }
     if (T.ai === 'herald') { this.heraldAttackStart(P, toP, dist); return; }
+    if (T.ai === 'greyknight') { this.knightAttackStart(P, toP, dist); return; }
     if (T.ai === 'wisp') {
       const pr = new Projectile(T.proj || 'soul', this.x, this.y, toP, T.projSpd || 4.2, this.dmg, this);
       pr.z = this.z; Game.map.entities.push(pr);
@@ -951,6 +959,7 @@ class Enemy extends Entity {
     const T = this.T;
     if (T.ai === 'boss') { this.bossAttackUpdate(dt, map, P, dist, toP); return; }
     if (T.ai === 'herald') { this.heraldAttackUpdate(dt, map, P, dist, toP); return; }
+    if (T.ai === 'greyknight') { this.knightAttackUpdate(dt, map, P, dist, toP); return; }
     if (T.ai === 'charger') {
       const sp = T.chargeSpd || 10, ox = this.x, oy = this.y;
       map.move(this, Math.cos(this.chargeDir) * sp * dt, Math.sin(this.chargeDir) * sp * dt);
@@ -985,7 +994,7 @@ class Enemy extends Entity {
     if (!this.hitDone && dist < (T.ai === 'melee' || T.ai === 'warden' ? T.range + 0.3 : 0.9) + P.r) {
       const ang = Math.atan2(P.y - this.y, P.x - this.x);
       const within = T.ai === 'melee' || T.ai === 'warden' ? Math.abs(U.angleDiff(this.face, ang)) < 1.3 : true;
-      if (within && P.hurt(this.dmg, ang, T.heavy ? 8 : 4, this)) { this.hitDone = true; if (T.venom) Game.applyPoison(3); }
+      if (within && P.hurt(this.dmg, ang, T.heavy ? 8 : 4, this)) { this.hitDone = true; if (T.venom) Game.applyPoison(3); if (T.douse) Hollow.add(T.douse, true); }
     }
     if (this.st >= (this.atkDur || 0.3)) { this.state = 'recover'; this.st = 0; this.recT = T.heavy ? 0.8 : 0.5; this.cd = U.rand(1.0, 1.8); }
   }
@@ -1056,6 +1065,83 @@ class Enemy extends Entity {
       return;
     }
     if (this.st > this.atkDur) { this.state = 'recover'; this.st = 0; this.recT = 0.6; this.cd = U.rand(0.9, 1.6); }
+  }
+  // ------------------------------------------------------------ Sir Morrow, the Grey Knight
+  knightThink(dt, map, P, dist, toP, slow) {
+    const hpK = this.hp / this.maxHp;
+    this.enraged = hpK < 0.5;
+    if (!this.k1 && hpK < 0.5) { this.k1 = true; this.summonKnights(2); }
+    const spd = this.T.spd * (this.enraged ? 1.25 : 1) * slow;
+    if (dist > 2.6) this.walk(map, Math.cos(toP), Math.sin(toP), spd, dt); else this.anim = 'idle';
+    this.face = toP;
+    if (this.cd > 0) return;
+    let mv;
+    if (this.t - (this.lastTide === undefined ? -9 : this.lastTide) > (this.enraged ? 10 : 14) && Hollow.litThrone() > 0) mv = 'tide';
+    else if (dist > 3.4 && dist < 9) mv = 'lunge';
+    else mv = 'cleave';
+    this.kmove = mv; this.lunge2 = false;
+    this.state = 'windup'; this.st = 0;
+    this.windupT = { cleave: 0.5, lunge: 0.6, tide: 1.0 }[mv] * (this.enraged ? 0.8 : 1);
+    GameAudio.play(mv === 'tide' ? 'charge' : 'swingBig', { vol: 0.5, pitch: mv === 'tide' ? 0.6 : 0.9 });
+    if (mv === 'tide') FX.text(this.x, this.y, 64, 'LET THE DARK TAKE IT', '#d8d8f0', { scale: 1, life: 1.4, vz: 20 });
+  }
+  knightAttackStart(P, toP, dist) {
+    this.hitDone = false;
+    const cols = ['#3a3a4a', '#c8c8e0', '#ffffff'];
+    if (this.kmove === 'cleave') {
+      this.combo2 = this.combo2 ? 0 : 1;
+      FX.smear({ x: this.x, y: this.y, z: this.gz + 24, a0: this.combo2 ? toP + 1.5 : toP - 1.5, a1: this.combo2 ? toP - 1.5 : toP + 1.5, r0: 0.5, r1: 3.3, dur: 0.16, fade: 0.22, cols, follow: this });
+      this.kx = Math.cos(toP) * 5; this.ky = Math.sin(toP) * 5; this.atkDur = 0.3;
+      GameAudio.play('swingBig', { pitch: 0.7 });
+    } else if (this.kmove === 'lunge') {
+      this.chargeDir = toP; this.atkDur = 0.5;
+      FX.smear({ x: this.x, y: this.y, z: this.gz + 20, plane: 'line', dir: toP, r0: 0.2, r1: 3, dur: 0.16, fade: 0.25, cols, follow: this, w: 0.3 });
+      GameAudio.play('dash', { pitch: 0.7 });
+    } else {
+      this.lastTide = this.t;
+      FX.ring(this.x, this.y, 90, '#d8d8f0', 0.8, 4); FX.ring(this.x, this.y, 56, '#5a5a6a', 0.6, 3); FX.shake(7, 0.5); FX.flash('#8a8698', 0.35);
+      for (let k = 0; k < 28; k++) { const a = Math.random() * U.TAU, r = U.rand(0.5, 5); FX.smoke(this.x + Math.cos(a) * r, this.y + Math.sin(a) * r, 6, { col: '#5a5866', a: 0.6, size: 4, life: 1.6, vz: 4 }); }
+      GameAudio.play('teleport', { pitch: 0.5 }); GameAudio.play('slam');
+      Hollow.douseThrone();
+      if (dist < 6) { P.hurt(this.dmg * 0.6, toP, 6, this); Hollow.add(35, true); }
+      this.atkDur = 0.6;
+    }
+  }
+  knightAttackUpdate(dt, map, P, dist, toP) {
+    this.anim = 'atk'; this.animFrame = 1;
+    if (this.kmove === 'cleave') {
+      if (!this.hitDone && dist < 3.3 + P.r && Math.abs(U.angleDiff(this.face, Math.atan2(P.y - this.y, P.x - this.x))) < 1.6) { if (P.hurt(this.dmg, toP, 10, this)) this.hitDone = true; }
+      if (this.st > this.atkDur) {
+        if (this.combo2 && Math.random() < (this.enraged ? 0.8 : 0.5)) { this.st = 0; this.knightAttackStart(P, toP, dist); return; }
+        this.state = 'recover'; this.st = 0; this.recT = this.enraged ? 0.45 : 0.75; this.cd = U.rand(0.7, 1.4);
+      }
+      return;
+    }
+    if (this.kmove === 'lunge') {
+      const sp = this.enraged ? 14 : 12, ox = this.x, oy = this.y;
+      map.move(this, Math.cos(this.chargeDir) * sp * dt, Math.sin(this.chargeDir) * sp * dt);
+      this.face = this.chargeDir;
+      if (Math.random() < 0.7) FX.dust(this.x, this.y, 1, '#8a8698');
+      if (!this.hitDone && Math.hypot(P.x - this.x, P.y - this.y) < 1.3 + P.r) { if (P.hurt(this.dmg * 1.15, this.chargeDir, 12, this)) this.hitDone = true; }
+      const blocked = Math.hypot(this.x - ox, this.y - oy) < sp * dt * 0.3;
+      if (blocked) { this.stun = 1.1; FX.shake(5, 0.3); GameAudio.play('hitMetal'); FX.text(this.x, this.y, 50, 'STAGGERED!', '#ffe066', { scale: 1 }); this.state = 'recover'; this.st = 0; this.recT = 0.5; this.cd = U.rand(0.8, 1.4); return; }
+      if (this.st > this.atkDur) {
+        if (this.enraged && !this.lunge2) { this.lunge2 = true; this.st = 0; this.chargeDir = Math.atan2(P.y - this.y, P.x - this.x); FX.smear({ x: this.x, y: this.y, z: this.gz + 20, plane: 'line', dir: this.chargeDir, r0: 0.2, r1: 3, dur: 0.16, fade: 0.25, cols: ['#3a3a4a', '#c8c8e0', '#ffffff'], follow: this, w: 0.3 }); GameAudio.play('dash', { pitch: 0.8 }); return; }
+        this.state = 'recover'; this.st = 0; this.recT = 0.7; this.cd = U.rand(0.8, 1.5);
+      }
+      return;
+    }
+    if (this.st > this.atkDur) { this.state = 'recover'; this.st = 0; this.recT = 0.6; this.cd = U.rand(0.8, 1.4); }
+  }
+  summonKnights(n) {
+    GameAudio.play('bossRoar', { pitch: 0.7 }); FX.flash('#8a8698', 0.25);
+    UI.toast('Sir Morrow calls the Hollow Guard!', '#c8c8e0');
+    for (let i = 0; i < n; i++) {
+      const [x, y] = Game.map.findEmpty(this.x, this.y, 4);
+      const e = new Enemy('hollow_knight', x, y, Math.max(1, this.lvl - 1)); e.state = 'chase'; e.minion = true; Game.map.entities.push(e);
+      for (let k = 0; k < 8; k++) FX.smoke(x, y, 8, { col: '#4a4856', a: 0.7, size: 3, life: 1 });
+      FX.ring(x, y, 16, '#c8c8e0', 0.4, 2);
+    }
   }
   summonImps(n) {
     GameAudio.play('bossRoar', { pitch: 1.2 }); UI.toast('The Herald summons ash imps!', '#ffb04a');
@@ -1211,7 +1297,7 @@ class Enemy extends Entity {
     Game.pd.kills[this.type] = (Game.pd.kills[this.type] || 0) + 1;
     if (this.spawner) this.spawner.alive = this.spawner.alive.filter((e) => e !== this);
     if (this.arena) Arena.onKill(this);
-    else if (T.boss) { if (this.type === 'herald') Game.onHeraldDefeated(this); else Game.onBossDefeated(this); }
+    else if (T.boss) { if (this.type === 'herald') Game.onHeraldDefeated(this); else if (this.type === 'greyknight') Hollow.onKnightDefeated(this); else Game.onBossDefeated(this); }
   }
 
   draw(ctx, X, Y) {
@@ -1273,6 +1359,7 @@ class Enemy extends Entity {
   drawCustom(ctx, X, Yz, view, flip, flash, alpha, anim, frame) {
     const T = this.T, sp = T.sprite;
     if (sp === 'imp') Sprites.blit(ctx, Sprites.imp(Math.floor(this.t * 12) % 3), X, Yz, flip, flash, alpha);
+    else if (sp === 'moth') Sprites.blit(ctx, Sprites.moth(Math.floor(this.t * 14) % 3), X, Yz, flip, flash, alpha);
     else if (sp === 'scorpion') Sprites.blit(ctx, Sprites.scorpion(Math.floor(this.animDist * 5) % 2, this.state === 'attack' || (this.state === 'windup' && this.st > this.windupT * 0.5)), X, Yz, flip, flash, alpha);
     else if (sp === 'beetle') {
       const charging = this.state === 'attack' || this.state === 'windup';
@@ -1684,6 +1771,7 @@ class NPC extends Entity {
     let anim = this.anim || 'idle';
     let frame = anim === 'walk' ? Math.floor(this.animDist * 3) % 4 : anim === 'atk' ? this.animFrame : Math.floor(this.t * 1.4 + this.id) % 2;
     const spr = Sprites.humanoid(this.lookDef, view, anim, frame);
+    if (this.def.ghost) { Sprites.blit(ctx, spr, X, Y - this.z - 3 - Math.round(Math.sin(this.t * 2) * 2), flip, null, 0.55 + 0.1 * Math.sin(this.t * 3)); if (Math.random() < 0.05) FX.P('pix', this.x + U.rand(-0.2, 0.2), this.y + U.rand(-0.2, 0.2), U.rand(4, 18), { vz: 8, g: 0, life: 1.2, col: '#c8d8ff', glow: true }); return; }
     Sprites.blit(ctx, spr, X, Y - this.z, flip);
     if (this.behavior === 'work') {
       // hammer

@@ -1,4 +1,4 @@
-# Embers of Aethermoor — Act I: The Dimming Flame
+# Embers of Aethermoor
 
 An isometric pixel-art fantasy action RPG that runs in the browser on desktop and on phones held in landscape.
 
@@ -25,7 +25,7 @@ Progress auto-saves to your browser's local storage. You can also save from the 
 | Inventory · Quests · Hero · Map | I · L · C · M | Top buttons | Select |
 | Menu | Esc | ☰ | Start |
 
-## What's in Act I
+## What's in the game
 
 - **Emberwick**, a village floating on an island in the clouds. It has the Hearthflame shrine, a blacksmith, a chapel on a hill, a river and bridge, farms, a market, and **The Goblin Tavern**. The tavern is run by the friendly Mossbottom goblins: Mama Grizzlewort, Bogwort the chef, Snik the waiter, Fizzwick the bard and Big Gutz the bouncer.
 - **The Whisperwood**, a large forest with glowing mushrooms, ancient ruins, a pond, a rocky ridge, the Rotfang raider camp, ore veins, treasure chests and war-totems.
@@ -44,8 +44,18 @@ Progress auto-saves to your browser's local storage. You can also save from the 
   - Over 100 spectators cheer, jump, shout and do the wave. Dodging at the last second and long combos raise the **Crowd** meter, which pays out bonus Arena Tokens.
   - Prizes: gold, loot, Arena Tokens and trophies. Brix trades tokens for gladiator gear, elixirs and the champions' own legendary weapons. Snaggle takes bets on your next cup.
   - Losing a fight costs no gold: the healers drag you out to the lobby.
-- **Main story:** 4 chapters, ending at the Ashen Gate. Future chapters appear locked in the quest tree.
-- **33 side quests**, including bounty hunts (Grimtooth the Alpha, Skullcrusher Mog), Brenna's Masterwork (choose your own legendary), archery lessons, a treasure map, a haunted crypt, a goblin dessert made of slime, a gold rush, and a run through every Coliseum cup.
+- **Greyfall**, beyond the Ashen Gate: the drained, colorless land where the Hollowing began, and the ruins of the old city of Cinderhold.
+  - The world is grey. Color only comes back near firelight: your lantern, ember braziers, campfires and the great Ember Beacons.
+  - **The Hollowing:** away from light, a meter fills and then slowly drains your health. Ember braziers warm you and act as checkpoints when you fall.
+  - Three **Ember Beacons** draw an ambush when you kindle them; light all three to break the seal on **Cinderhold Keep**.
+  - New enemies: Hollow Husks, Hollow Hounds, Shade Archers and Lanternmoths (they douse your lantern).
+  - Boss: **Sir Morrow, the Grey Knight**, who puts out the throne room's braziers. Relight them mid-fight to stay warm.
+  - The Coliseum champions you've beaten turn up at the vanguard camp, and Gorgrath's roar gives you a daily buff.
+- **Main story:**
+  - Act I (4 chapters) ends at the Ashen Gate.
+  - Act II, Chapter 5, "Beyond the Ashen Gate": open the gate with the Hearthflame Lantern, find Corporal Wren, relight the beacons, and learn the truth about where the Hearthflame came from.
+  - Later chapters appear locked in the quest tree.
+- **36 side quests**, including bounty hunts (Grimtooth the Alpha, Skullcrusher Mog), Brenna's Masterwork (choose your own legendary), archery lessons, a treasure map, a haunted crypt, a goblin dessert made of slime, a gold rush, a run through every Coliseum cup, and the lost names of Cinderhold.
 - **Quest waypoint:** a gold arrow points to your current objective, even across maps.
 - **Combat:**
   - 7 weapon move-sets (blade, quick, heavy, thrust, polearm, blunt and iai), each with a 3-hit combo and its own finisher.
@@ -83,10 +93,12 @@ js/items.js         weapon/armor generator, move-sets, loot
 js/world.js         map class, collision, depth sorting, sky
 js/entities.js      player, enemies + AI + boss, NPCs, pickups, combat
 js/arena.js         Goblin Coliseum: cups, rounds, champions, crowd, prizes
+js/hollow.js        Greyfall: Hollowing meter, lantern, color drain, beacons, checkpoints
 js/quests.js        quest definitions + quest engine
 js/npcs.js          NPCs, dialogue scripts, shops
 js/maps.js          every map: Emberwick, Goblin Tavern, Whisperwood, Rotfang Den,
-                    Ashen Road, Chapel Crypt, Coppergulch, Goblin Coliseum
+                    Ashen Road, Chapel Crypt, Coppergulch, Goblin Coliseum,
+                    Greyfall, Cinderhold Keep
 js/input.js         keyboard, mouse, gamepad, touch joystick
 js/ui.js            HUD, dialogue, inventory, quest tree, map, shop, title
 js/audio.js         procedural music + sound effects (Web Audio)

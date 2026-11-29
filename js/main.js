@@ -102,7 +102,7 @@ const Game = {
       hp: 999, st: 999, gold: 20, inv: [Items.make('potion_red', 3), Items.make('apple', 2)],
       equip: { weapon: st.weapon, head: null, chest: st.chest, hands: null, legs: null, feet: st.feet, shield: null, ring1: null, ring2: null, amulet: null },
       quests: {}, tracked: null, flags: {}, world: { opened: {}, spots: {} }, kills: {}, map: 'emberwick', spawn: 'start', x: null, y: null,
-      time: 9, day: 1, playTime: 0, buffs: [], status: {}, visited: {}, tokens: 0, arenaBet: 0, arenaWins: {},
+      time: 9, day: 1, playTime: 0, buffs: [], status: {}, visited: {}, tokens: 0, arenaBet: 0, arenaWins: {}, hollow: 0, checkpoint: null,
     };
   },
   newGame() {
@@ -405,6 +405,7 @@ const Game = {
       }
       if (p.id === 'pib_cage' && this.flag('pib_freed')) m.replaceProp(p, 'cageopen');
     }
+    Hollow.applyWorldState(m);
   },
   loadMap(id, spawnName, quiet) {
     const m = this.getMap(id);
@@ -430,6 +431,7 @@ const Game = {
     MAPS[id].populate(m, add);
     for (const s of m.spawnerList) this.runSpawner(s, 0, true);
     Arena.reset();
+    Hollow.onLoad(m);
     // boss arena state
     this.boss = null;
     UI.bossBar(null);
@@ -487,6 +489,7 @@ const Game = {
       if (Math.abs(p.x - P.x) > 2.5 || Math.abs(p.y - P.y) > 2.5) continue;
       if (p.chest) out.push({ x: p.x, y: p.y, label: 'Chest', verb: 'Open', prop: p, type: 'chest' });
       else if (p.interact) {
+        if (!Hollow.canInteract(p)) continue;
         if (p.id === 'hearthflame' && !(Quests.at('mq3', 4))) continue;
         if (p.id === 'pib_cage' && (this.flag('pib_freed') || !Quests.at('mq2', 2))) continue;
         out.push({ x: p.x, y: p.y, label: p.interact.label, verb: p.interact.verb, prop: p, type: 'prop' });
@@ -510,7 +513,7 @@ const Game = {
       const facing = Math.abs(U.angleDiff(P.face, Math.atan2(it.y - P.y, it.x - P.x)));
       let score = d + facing * 0.25;
       if (it.type === 'npc' && Quests.markerFor(it.ent.npcId)) score -= 1.2;
-      if (it.type === 'prop' && (it.prop.id === 'hearthflame' || it.prop.id === 'pib_cage')) score -= 1.2;
+      if (it.type === 'prop' && (it.prop.id === 'hearthflame' || it.prop.id === 'pib_cage' || it.prop.id === 'ashgate' || it.prop.type === 'beacon' || it.prop.type === 'deadbrazier')) score -= 1.2;
       if (score < bd) { bd = score; best = it; }
     }
     return best;
@@ -524,6 +527,7 @@ const Game = {
     if (it.type === 'spot') { this.useSpot(it.ent); return; }
     if (it.type === 'chest') { this.openChest(it.prop); return; }
     const p = it.prop;
+    if (Hollow.interact(p)) return;
     if (p.read) { const r = MAPS[this.map.id].reads[p.read]; UI.read(typeof r === 'function' ? r() : r); return; }
     if (p.id === 'hearthflame') { this.rekindle(p); return; }
     if (p.id === 'pib_cage') { this.freePib(p); return; }
@@ -658,9 +662,17 @@ const Game = {
     pd.hp = this.stats.maxHp; pd.st = this.stats.maxSt; pd.status = {};
     this.player.state = 'free'; this.player.iframes = 2;
     FX.clear();
-    this.loadMap('emberwick', 'hearth', true);
+    const cp = Hollow.respawnPoint();
+    pd.hollow = 0;
+    if (cp) {
+      this.loadMap(cp.map, null, true);
+      const P = this.player; P.x = cp.x; P.y = cp.y; P.hLevel = this.map.height(Math.floor(cp.x), Math.floor(cp.y)); P.gz = P.hLevel * LV; this.snapCamera();
+      UI.location(MAPS[cp.map].name, 'The embers rekindle you…', false);
+    } else {
+      this.loadMap('emberwick', 'hearth', true);
+      UI.location('Emberwick', 'The Hearthflame revives you…', false);
+    }
     if (lost > 0) this.toast('You lost ' + lost + ' gold', '#ff8a8a');
-    UI.location('Emberwick', 'The Hearthflame revives you…', false);
     this.save();
   },
   onBossDefeated(b) {
@@ -720,6 +732,7 @@ const Game = {
     }, 900);
   },
   onEnemyDeath(e) {
+    if (e.type === 'husk' && Quests.at('sq_names', 0) && this.countItem('grey_locket') < 5 && Math.random() < 0.5) { const d = Pickup.drop(e.x, e.y, Items.make('grey_locket')); d.vz = 120; }
     if (e.type === 'snake_eye' && !e.arena && Quests.isActive('sq_claim') && this.countItem('claim_deed') < 1) { const d = Pickup.drop(e.x, e.y, Items.make('claim_deed')); d.vz = 160; this.toast('Snake-Eye dropped a folded deed!', '#ffd34a'); }
     if (e.type === 'archer' && Quests.isActive('sq_strings') && this.countItem('lute_string') < 3 && Math.random() < 0.75) Pickup.drop(e.x, e.y, Items.make('lute_string'));
   },
@@ -807,6 +820,7 @@ const Game = {
     // entities
     for (const e of m.entities) e.update(dt, m);
     if (m.id === 'coliseum') Arena.update(dt);
+    Hollow.update(dt);
     this.separate(m);
     for (let i = m.entities.length - 1; i >= 0; i--) if (m.entities[i].remove) m.entities.splice(i, 1);
     // spawners
@@ -814,9 +828,9 @@ const Game = {
     // ore regrow
     if (this.regrowList) for (let i = this.regrowList.length - 1; i >= 0; i--) { const r = this.regrowList[i]; if (pd.playTime > r.p.regrowAt) { r.map.replaceProp(r.p, r.p.origType || 'ore'); r.p.mine = r.p.origMine || 'iron_ore'; r.p.hits = undefined; this.regrowList.splice(i, 1); } }
     // exits
-    if (!this.trans && P.state !== 'dead') {
+    if (!this.trans && !this.cutscene && P.state !== 'dead') {
       for (const ex of m.exits) if (P.x > ex.x0 && P.x < ex.x1 && P.y > ex.y0 && P.y < ex.y1) { this.changeMap(ex.to, ex.spawn, ex.label); break; }
-      for (const tr of m.triggers) if (P.x > tr.x0 && P.x < tr.x1 && P.y > tr.y0 && P.y < tr.y1) { if (tr.id === 'boss_arena') this.bossTrigger(); if (tr.id === 'herald_arena') this.heraldTrigger(); }
+      for (const tr of m.triggers) if (P.x > tr.x0 && P.x < tr.x1 && P.y > tr.y0 && P.y < tr.y1) { if (tr.id === 'boss_arena') this.bossTrigger(); if (tr.id === 'herald_arena') this.heraldTrigger(); if (tr.id === 'throne') Hollow.knightTrigger(); }
     }
     // combat music
     const engaged = m.entities.some((e) => e instanceof Enemy && !e.dead && (e.state === 'chase' || e.state === 'windup' || e.state === 'attack') && Math.hypot(e.x - P.x, e.y - P.y) < 12);
@@ -917,13 +931,13 @@ const Game = {
   // ------------------------------------------------------------ WAYPOINTS
   // Where should the player go next for the tracked quest? Crosses maps by
   // pointing at the exit that leads one step closer to the objective's map.
-  MAP_LINKS: { emberwick: ['whisperwood', 'tavern', 'crypt', 'ashen', 'coppergulch'], tavern: ['emberwick'], whisperwood: ['emberwick', 'rotfang_den'], rotfang_den: ['whisperwood'], crypt: ['emberwick'], ashen: ['emberwick'], coppergulch: ['emberwick', 'coliseum'], coliseum: ['coppergulch'] },
+  MAP_LINKS: { emberwick: ['whisperwood', 'tavern', 'crypt', 'ashen', 'coppergulch'], tavern: ['emberwick'], whisperwood: ['emberwick', 'rotfang_den'], rotfang_den: ['whisperwood'], crypt: ['emberwick'], ashen: ['emberwick'], coppergulch: ['emberwick', 'coliseum'], coliseum: ['coppergulch'], greyfall: ['ashen', 'cinderhold'], cinderhold: ['greyfall'] },
   NPC_HOME: { grizzlewort: 'tavern', bogwort: 'tavern', snik: 'tavern', fizzwick: 'tavern', nettle: 'whisperwood', veyra: 'ashen', sprocket: 'ashen',
-    tamsin: 'coppergulch', hargan: 'coppergulch', dorn: 'coppergulch', ottilie: 'coppergulch', brindle: 'coppergulch', zelda: 'coppergulch', kesh: 'coppergulch', gizmo: 'coliseum', snaggle: 'coliseum', brix: 'coliseum' },
+    tamsin: 'coppergulch', hargan: 'coppergulch', dorn: 'coppergulch', ottilie: 'coppergulch', brindle: 'coppergulch', zelda: 'coppergulch', kesh: 'coppergulch', gizmo: 'coliseum', snaggle: 'coliseum', brix: 'coliseum', wren: 'greyfall', pell: 'greyfall' },
   TARGET_MAP: { pib_cage: 'whisperwood', ring_spot: 'whisperwood', mittens: 'whisperwood', totem: 'whisperwood', hearthflame: 'emberwick', slime: 'whisperwood', wolf: 'whisperwood', camp: 'whisperwood', slime_king: 'whisperwood', grubnak: 'rotfang_den', iron_ore: 'whisperwood', glowcap: 'whisperwood', lute_string: 'whisperwood', ember_shard: 'rotfang_den',
     undead: 'crypt', warden: 'crypt', mittens2: 'crypt', grimtooth: 'whisperwood', skullcrusher: 'whisperwood', bowkill: 'whisperwood', herb: 'whisperwood', silver_ore: 'whisperwood', gem_any: 'whisperwood', slime_gel: 'whisperwood', pib_dig: 'whisperwood', gutz_banner: 'rotfang_den',
     herald: 'ashen', spire: 'ashen', scout_tag: 'ashen', cinder_core: 'ashen',
-    bandit: 'coppergulch', snake_eye: 'coppergulch', gold_ore: 'coppergulch', scorpion_tail: 'coppergulch', crystal: 'rotfang_den', arena_bronze: 'coliseum', arena_silver: 'coliseum', arena_gold: 'coliseum', arena_grand: 'coliseum',
+    bandit: 'coppergulch', snake_eye: 'coppergulch', gold_ore: 'coppergulch', scorpion_tail: 'coppergulch', crystal: 'rotfang_den', ashgate_open: 'ashen', beacon: 'greyfall', brazier: 'greyfall', greyknight: 'cinderhold', grey_locket: 'greyfall', moth_dust: 'greyfall', arena_bronze: 'coliseum', arena_silver: 'coliseum', arena_gold: 'coliseum', arena_grand: 'coliseum',
     invite_villager1: 'emberwick', invite_villager2: 'emberwick', invite_hobb: 'emberwick', apple: 'emberwick', cheese: 'emberwick' },
   nextHop(from, to) {
     if (from === to) return to;
@@ -952,6 +966,9 @@ const Game = {
       else if (o.type === 'interact') {
         if (o.target.startsWith('invite_')) pt = ents.find((e) => e instanceof NPC && e.npcId === o.target.slice(7) && !e.hidden);
         else if (o.target === 'totem' || o.target === 'spire') pt = nearest(m.props.filter((p) => p.totem && (p.emit || 'totem') === o.target));
+        else if (o.target === 'beacon') pt = nearest(m.props.filter((p) => p.type === 'beacon'));
+        else if (o.target === 'brazier') pt = nearest(m.props.filter((p) => p.type === 'deadbrazier' && p.id && p.id.startsWith('eb_')));
+        else if (o.target === 'ashgate_open') pt = m.props.find((p) => p.id === 'ashgate') ? { x: 16, y: 5 } : null;
         else if (o.target === 'scout_tag') pt = nearest(ents.filter((e) => e instanceof Spot && e.spotId.startsWith('tag_') && e.active()));
         else pt = ents.find((e) => e instanceof Spot && e.spotId === o.target && e.active()) || m.props.find((p) => p.id === o.target);
       } else if (o.type === 'kill') {
@@ -960,6 +977,7 @@ const Game = {
         if (!pt) { const sp = (m.spawnerList || []).find((sp) => sp.type === o.target || (o.target === 'bandit' && sp.type.startsWith('bandit')) || (o.target === 'camp' && sp.camp) || (o.target === 'slime' && sp.type === 'slime') || (o.target === 'wolf' && sp.type === 'wolf')); if (sp) pt = { x: sp.x, y: sp.y }; }
         if (!pt && o.target === 'grubnak') pt = { x: 22, y: 9 };
         if (!pt && o.target === 'herald') pt = { x: 16, y: 9.5 };
+        if (!pt && o.target === 'greyknight') pt = { x: 16.5, y: 8 };
       } else if (o.type === 'collect') {
         if (o.target === 'iron_ore' || o.target === 'silver_ore' || o.target === 'gold_ore') pt = nearest(m.props.filter((p) => p.mine === o.target));
         else if (o.target === 'crystal') pt = nearest(m.props.filter((p) => p.mine && p.type.startsWith('crystal')));
@@ -968,6 +986,8 @@ const Game = {
         else if (o.target === 'herb') pt = nearest(ents.filter((e) => e instanceof Spot && e.o.item === 'herb' && e.active()));
         else if (o.target === 'slime_gel') pt = nearest(ents.filter((e) => e instanceof Enemy && !e.dead && e.type.startsWith('slime')));
         else if (o.target === 'apple' || o.target === 'cheese') pt = ents.find((e) => e instanceof NPC && e.npcId === 'quill');
+        else if (o.target === 'grey_locket') pt = nearest(ents.filter((e) => e instanceof Enemy && !e.dead && e.type === 'husk'));
+        else if (o.target === 'moth_dust') pt = nearest(ents.filter((e) => e instanceof Enemy && !e.dead && e.type === 'lantern_moth'));
         else if (o.target === 'cinder_core') pt = nearest(ents.filter((e) => e instanceof Enemy && !e.dead && ['cinder_golem', 'imp', 'scorch_beetle', 'lava_worm'].includes(e.type)));
         else if (o.target === 'glowcap') pt = nearest(ents.filter((e) => e instanceof Spot && e.o.item === 'glowcap' && e.active()));
         else if (o.target === 'lute_string') pt = nearest(ents.filter((e) => e instanceof Enemy && !e.dead && e.type === 'archer'));
@@ -1073,6 +1093,8 @@ const Game = {
     const pushers = m.entities.filter((e) => (e === P || e instanceof NPC || e instanceof Enemy) && Math.abs(e.x - P.x) < 14);
     Terrain.drawTufts(ctx, m.tufts, cam.x, cam.y, cam.w, cam.h, time, m.env.wind || 1, pushers);
     FX.drawGround(ctx);
+    const grey = !!m.env.grey;
+    if (grey) Hollow.greyPass(ctx, cam);
     // visible props
     const vis = [];
     const pad = 8;
@@ -1120,14 +1142,12 @@ const Game = {
     const fires = [];
     for (const o of sorted) {
       if (o.ent) { const e = o.ent; e.draw(ctx, Math.round(isoX(e.x, e.y) - cam.x), Math.round(isoY(e.x, e.y, e.gz) - cam.y)); continue; }
-      if (o.kind === 'column') { ctx.drawImage(o.spr.canvas, isoX(o.i, o.j) - cam.x - o.spr.ax, isoY(o.i, o.j, 0) - cam.y - o.spr.ay); continue; }
+      if (o.kind === 'column') { ctx.drawImage(grey ? Hollow.spriteFor(o, o.spr.canvas) : o.spr.canvas, isoX(o.i, o.j) - cam.x - o.spr.ax, isoY(o.i, o.j, 0) - cam.y - o.spr.ay); continue; }
       const p = o, s = p.spr;
       let X = Math.round(isoX(p.x, p.y) - cam.x), Y = Math.round(isoY(p.x, p.y, p.gz + (p.def.hang || 0) + (p.def.wall || 0)) - cam.y);
       if (p.def.sway) X += Math.round(Math.sin(time * 2 + p.x) * 0.6);
-      if (p.def.tree && (m.env.wind || 0) > 0) {
-        ctx.drawImage(s.canvas, X - s.ax, Y - s.ay);
-      } else ctx.drawImage(s.canvas, X - s.ax, Y - s.ay);
-      if (s.front) ctx.drawImage(s.front, X - s.ax, Y - s.ay);
+      ctx.drawImage(grey ? Hollow.spriteFor(p, s.canvas) : s.canvas, X - s.ax, Y - s.ay);
+      if (s.front) ctx.drawImage(grey ? Hollow.spriteFor(p, s.front) : s.front, X - s.ax, Y - s.ay);
       if (p.def.special === 'laundry') this.drawLaundry(ctx, X, Y, time);
       if (p.def.special === 'banner') this.drawBanner(ctx, X, Y, time, p);
       if (p.def.fire) fires.push(p);
@@ -1135,6 +1155,7 @@ const Game = {
     }
     // non-glow particles
     FX.drawParts(ctx, false);
+    Hollow.drainPass(ctx, cam);
     // ---- lighting
     const lights = [];
     if (night > 0.02 || m.env.dark || m.env.indoor || m.env.tint) {
@@ -1151,6 +1172,7 @@ const Game = {
       for (const e of m.entities) { if (e.light) { const L = e.light(); if (L) lights.push(L); } if (e instanceof Projectile && e.pk === 'fireball') lights.push({ x: e.x, y: e.y, z: e.z, r: 40, col: '#ff8a2a', a: 0.9 }); }
       const pr = m.env.dark ? 130 : m.env.indoor ? 0 : 60 * night + (m.env.tint ? 30 : 0);
       if (pr > 0) lights.push({ x: P.x, y: P.y, z: P.gz + 14, r: pr, col: m.env.dark ? '#ffd8a0' : '#c8d0ff', a: m.env.dark ? 0.95 : 0.5 });
+      const LL = Hollow.lanternLight(); if (LL) lights.push(LL);
       FX.collectLights(lights);
       FX.renderLighting(ctx, this.ambientColor(), lights, time);
     } else if (!m.env.dark && !m.env.indoor) {
@@ -1192,7 +1214,7 @@ const Game = {
     FX.drawVignette(ctx, m.env.dark ? 0.75 : m.env.indoor ? 0.5 : 0.32 + night * 0.25);
     if (this.hurtA > 0) { ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = this.hurtA; FX.drawVignette(ctx, 1); ctx.fillStyle = 'rgba(200,0,30,0.25)'; ctx.fillRect(0, 0, cam.w, cam.h); ctx.restore(); }
     if (this.pd.hp < this.stats.maxHp * 0.25 && P.state !== 'dead' && !this.title) { ctx.globalAlpha = 0.25 + 0.15 * Math.sin(time * 6); ctx.fillStyle = 'rgba(160,0,20,0.35)'; ctx.fillRect(0, 0, cam.w, 3); ctx.fillRect(0, cam.h - 3, cam.w, 3); ctx.fillRect(0, 0, 3, cam.h); ctx.fillRect(cam.w - 3, 0, 3, cam.h); ctx.globalAlpha = 1; }
-    if (!this.title) Arena.drawHUD(ctx, cam);
+    if (!this.title) { Arena.drawHUD(ctx, cam); Hollow.drawHUD(ctx, cam); }
     FX.drawFlash(ctx);
     if (this.trans) {
       const tr = this.trans;

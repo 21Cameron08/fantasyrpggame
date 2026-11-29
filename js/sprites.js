@@ -484,6 +484,25 @@ const Sprites = (() => {
       }
     });
   }
+  // pale moth drawn to light; frame = wingbeat
+  function moth(frame) {
+    return mk('moth|' + frame, 30, 24, 15, 22, (ctx, R) => {
+      const f = frame % 3;
+      const up = [[-11, -7], [-12, -2], [-10, 3]][f];
+      const wing = (sx) => {
+        const pts = [[15, 12], [15 + sx * 3, 12 + up[1] * 0.4 - 6], [15 + sx * -up[0], 12 + up[1]], [15 + sx * (-up[0] - 2), 14 + up[1] * 0.5], [15 + sx * 4, 15]];
+        Px.fillPoly(ctx, pts, '#8a8494'); Px.fillPoly(ctx, pts.map(([x, y]) => [15 + (x - 15) * 0.75, 12 + (y - 12) * 0.75]), '#c8c4d0');
+        const ex = 15 + sx * (-up[0] * 0.55), ey = 12 + up[1] * 0.55; R(Math.round(ex) - 1, Math.round(ey) - 1, 3, 2, '#3a3448'); R(Math.round(ex), Math.round(ey) - 1, 1, 1, '#ffe8a0');
+      };
+      wing(-1); wing(1);
+      // lower wings
+      Px.fillPoly(ctx, [[15, 15], [10, 20], [13, 21], [15, 18]], '#a8a4b4'); Px.fillPoly(ctx, [[15, 15], [20, 20], [17, 21], [15, 18]], '#9894a4');
+      // fuzzy body + antennae
+      Px.ellipse(ctx, 15, 15, 2.2, 5, '#6a6474'); R(14, 11, 2, 7, '#d8d4e0'); R(14, 9, 2, 2, '#e8e4f0');
+      R(13, 6, 1, 3, '#5a5464'); R(17, 6, 1, 3, '#5a5464'); R(12, 5, 1, 1, '#5a5464'); R(18, 5, 1, 1, '#5a5464');
+      R(14, 10, 1, 1, '#1a1022'); R(16, 10, 1, 1, '#1a1022');
+    });
+  }
   function scorpion(frame, strike) {
     return mk('scorp|' + frame + (strike ? 's' : ''), 34, 26, 17, 22, (ctx, R) => {
       const pal = ['#4a1a10', '#7a3018', '#b0502a', '#e0844a', '#ffc08a'];
@@ -641,5 +660,5 @@ const Sprites = (() => {
     if (alpha !== undefined && alpha < 1) ctx.globalAlpha = 1;
   }
 
-  return { humanoid, handPos, slime, wolf, bat, shroom, bigGoblin, bigGoblinHand, imp, golem, beetle, scorpion, worm, wraith, herald, chicken, cat, bird, blit, normLook };
+  return { humanoid, handPos, slime, wolf, bat, shroom, bigGoblin, bigGoblinHand, imp, golem, beetle, scorpion, moth, worm, wraith, herald, chicken, cat, bird, blit, normLook };
 })();

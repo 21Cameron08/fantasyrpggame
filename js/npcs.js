@@ -59,7 +59,28 @@ const NPCS = (() => {
           say("…The Hollow King. My grandmother sang a song about him to frighten us. I always thought it was only a song."),
           say("If the Herald was only a voice, the King is still behind that gate. And now he knows your name."),
           say("Rest, wanderer. Emberwick is safe because of you. When the Gate opens, and it will, we'll be ready."),
-          act(() => { Q().advance('mq4'); setTimeout(() => UI.banner('Act I Complete', 'Act II: Beyond the Ashen Gate is coming soon', '#ffd34a', true), 1200); }),
+          act(() => { Q().advance('mq4'); setTimeout(() => UI.banner('Act I Complete', 'Act II begins: speak with Maren when you are ready', '#ffd34a', true), 1200); }),
+        ];
+        if (Q().status('mq5') === 'available') return [
+          say("Wanderer. Come, quickly. Look at the Hearthflame. Do you see how it leans? Toward the east. Toward the gate."),
+          say("Veyra's riders say the runes on the Ashen Gate are fading. With the Herald gone, the seal is failing. It will open, with or without us."),
+          say("Better that we open it, on our terms. Take this."),
+          me("A lantern?"),
+          say("Lit from the Hearthflame itself. My mother carried one like it, and her mother before her. The keepers of the flame have always carried one. I never knew why."),
+          say("Whatever waits behind that gate fears this light. Hold it to the door, and keep it burning. Come back to me, wanderer."),
+          act(() => { Q().start('mq5'); Game.giveItem(Items.make('hearth_lantern')); UI.banner('Hearthflame Lantern', 'Its light holds back the Hollowing', '#ffb04a'); }),
+        ];
+        if (Q().at('mq5', 0)) return [say("The gate is at the end of the Ashen Road, past Veyra's outpost. Hold the lantern to the door.")];
+        if (Q().isActive('mq5') && Q().stage('mq5') < 5) return [say("You came back! Is it... is it bad, beyond the gate?"), me("A grey country. Ruins. A keep to the north."), say("Then go carefully. Keep the lantern lit. The flame here leans toward you now, I swear it.")];
+        if (Q().at('mq5', 5)) return [
+          say("You're back, and the lantern still burns. Tell me everything."),
+          me("Beyond the gate is a city: Cinderhold. The Hearthflame was theirs. Our founders took it and sealed them in the cold."),
+          say("...No. The songs say the flame was a gift. That the founders carried it out of a dying land to save..."),
+          say("To save themselves. Oh, flame forgive us. The Hearth-keepers. My own family."),
+          me("Their king is the Hollow King. He wants his fire back. And there's a second flame, in the Crystal Peaks."),
+          say("Then he will go to the Peaks first, and when he has that flame, he will come for ours. We cannot give it back. Emberwick would freeze. But we cannot keep pretending we are innocent, either."),
+          say("Rest, wanderer. You've earned it. When the passes to the Crystal Peaks clear, we go, and this time we tell the truth."),
+          act(() => { Q().advance('mq5'); setTimeout(() => UI.banner('Chapter 5 Complete', 'Next: the Crystal Peaks (coming soon)', '#ffd34a', true), 1600); }),
         ];
         if (Q().status('mq1') === 'available') return [act(() => Q().start('mq1')), ...this.talk()];
         return [ask(Q().isDone('mq3') ? "The Hearthflame burns bright thanks to you. What is it, friend?" : "Stay safe, wanderer. Was there something you needed?", [
@@ -466,6 +487,8 @@ const NPCS = (() => {
       portrait: { species: 'human', skin: '#c88a60', hair: { style: 'ponytail', color: '#2a1a14' }, hat: 'hood', hatColor: '#2e4a30', clothes: '#3a5a3a', clothesTrim: '#c4a04a', expression: 'neutral', accessory: 'scar', eyes: '#6a8a3a', bg: '#4a2a1a' },
       barks: ['Eyes open. Always.', 'The ash never stops falling.', 'Something moves near the Gate at night.'],
       talk() {
+        if (Q().at('mq5', 0)) return [say("Maren sent you with the lantern? Good. The runes on the gate have been dimming every night since the Herald fell."), say("Hold that light to the door. My vanguard is saddled and ready to follow you through.")];
+        if (Q().at('mq5', 1)) return [say("You opened it. I sent twelve scouts through right behind you, led by Corporal Wren. Not one has come back."), say("Find them. Please.")];
         if (Q().at('sq_spires', 1)) return [say("Three spires down. I can already see the grey retreating from the road."), say("Take this Ashwatch gear. You've earned a place among us."), act(() => Q().advance('sq_spires'))];
         if (Q().at('sq_patrol', 1)) return [say("…Bram. Isolde. Kett. I'll write to their families tonight."), say("Thank you. Take Kett's bow. He'd want it to keep shooting."), act(() => Q().advance('sq_patrol'))];
         if (Q().status('sq_spires') === 'available') return [
@@ -496,6 +519,14 @@ const NPCS = (() => {
       portrait: { species: 'goblin', skin: '#7cb342', hair: { style: 'spiky', color: '#e07a2a' }, hat: 'cap', hatColor: '#5a4a2a', clothes: '#6a5a3a', expression: 'happy', accessory: 'glasses', age: 'young', bg: '#5a3a1a' },
       barks: ['*BANG* …that was supposed to happen.', 'Needs more boom.', 'Mama Grizz says hi! Probably.'],
       talk() {
+        if (Q().at('sq_moths', 1)) return [say("MOTH DUST! It sparkles! It's warm! It smells like... birthdays?"), say("Give me the lantern. Hold still. *fwip* *clink* *hiss*... There! Dust-coated wick. Burns slower, glows brighter. The Hollowing will take much longer to reach you now."), act(() => { Q().advance('sq_moths'); Game.setFlag('lantern2'); Game.toast('Lantern upgraded: the Hollowing builds 40% slower', '#ffd34a'); })];
+        if (Q().status('sq_moths') === 'available') return [
+          say("Psst. Psst! Is that Maren's lantern? The one that pushes back the grey? Can I touch it? I won't touch it."),
+          ask("The scouts say there are moths past the gate, big ones, that eat light. Their dust might make your lantern burn longer. Bring me four pinches?", [
+            opt("Moth dust. Got it.", [say("Hit them before they hit your lantern! They put it out!"), act(() => Q().start('sq_moths'))]),
+            opt("Show me your wares.", [shop('sprocket')]),
+          ]),
+        ];
         if (Q().status('sq_cores') === 'available') return [
           say("Oh! A customer! Or a test subject! Either is good!"),
           say("I'm Sprocket. Mossbottom clan. Mama Grizz's cousin's nephew's… something. I build things. Mostly crossbows. Mostly they work."),
@@ -538,6 +569,72 @@ const NPCS = (() => {
       portrait: { species: 'human', skin: '#d8a880', hair: { style: 'bald', color: '#a8a8b0' }, beard: 'long', beardColor: '#d0d0d8', clothes: '#8a6a4a', expression: 'neutral', age: 'old', bg: '#5a4a3a' },
       barks: ['Back in my day…', 'Hmph.', 'Kids these days and their swords.'],
       talk() { if (Quests.at('sq_audience', 0) && !Quests.objDone('sq_audience', 'invite_villager2')) return [NPCS.me("Fizzwick is playing his new ballad at the Goblin Tavern tonight. You should come!"), NPCS.say("Music? Hmph. …Will there be free grog? …Fine. I'll come. But I won't enjoy it."), NPCS.act(() => Quests.emit('interact', 'invite_villager2'))]; return [say(U.pick(["In my day the Hearthflame burned so tall you could see it from the hills.", "There's old ruins in the forest. Older than the village. Older than me, even!", "Don't trust a Rotfang. Do trust a Mossbottom. Simple rule."]))]; },
+    },
+    // =================================================== GREYFALL (Chapter 5)
+    wren: {
+      name: 'Corporal Wren', title: 'Ashwatch Vanguard', voice: 1.1,
+      look: { skin: '#e0b088', hair: '#8a3a1a', hairStyle: 'ponytail', top: '#3a5a3a', topTrim: '#c4a04a', legs: '#3a3024', boots: '#241a10', helm: 'hood', helmCol: '#2e4a30', gloves: '#5a3a24', belt: '#2a1a10' },
+      portrait: { species: 'human', skin: '#e0b088', hair: { style: 'ponytail', color: '#8a3a1a' }, hat: 'hood', hatColor: '#2e4a30', clothes: '#3a5a3a', clothesTrim: '#c4a04a', expression: 'surprised', accessory: 'scar', eyes: '#6a8a3a', bg: '#3a3a44' },
+      barks: ['Stay near the fire.', 'Don\'t let the light go out.', 'Twelve of us came through. Twelve.'],
+      talk() {
+        if (Q().at('mq5', 1)) return [
+          say("Light! Real, warm light! Stay back, I don't know if you're... no. No, you're real. Your lantern is real."),
+          say("Corporal Wren, Ashwatch vanguard. Twelve of us came through the gate after it opened. The grey got the other eleven."),
+          me("What happened to them?"),
+          say("The cold here isn't weather. It's the Hollowing itself. Stay out of the light too long and it gets inside you: your color goes, then your strength, then you."),
+          say("I've lived by hopping between the old ember braziers. Kindle one with your lantern and it'll keep you warm. They remember you, too. If you fall, you'll wake at the last one you lit."),
+          say("There are three great Ember Beacons around the old city. When they burned, nothing Hollow could stand near them. Light them, and I think the seal on the keep to the north will break."),
+          say("Be ready when you kindle one. The Hollow will come running to put it out."),
+          act(() => Q().advance('mq5')),
+        ];
+        if (Q().at('sq_kindle', 1)) return [say("I can see them from here: little lights all across Greyfall, like a road home. The next scouts won't have to do what I did."), say("Here. My mother's amulet. It's warm, always. I think you need it more than I do."), act(() => Q().advance('sq_kindle'))];
+        if (Q().status('sq_kindle') === 'available' && Q().stage('mq5') >= 2) return [
+          say("Every brazier you light is one more place a scout can survive. There must be half a dozen still standing out there."),
+          ask("Light them for me? For the ones who come after?", [
+            opt("I'll light the way.", [say("Watch the ruins. Husks wander between them, and they don't like fire."), act(() => Q().start('sq_kindle'))]),
+            opt('Not now.', []),
+          ]),
+        ];
+        return [ask(U.pick(["Keep your lantern lit.", "Anything I can tell you?", "You're still in color. Good."]), [
+          opt("How do I survive out here?", [say("Watch the Hollowing meter. Light pushes it back: braziers, campfires, the beacons. Moths will try to snuff your lantern; kill them fast."), say("When it fills, the grey starts eating at you. Don't let it fill.")]),
+          opt("What is this place?", [say("Cinderhold. A city, once. Look at the stonework. It's older than Emberwick, and grander. Whoever lived here had a fire like ours.")]),
+          opt('Goodbye.', [say("Walk in the light.")]),
+        ])];
+      },
+    },
+    pell: {
+      name: 'Archivist Pell', title: 'Ghost of Cinderhold', voice: 0.75,
+      look: { skin: '#c8d0e8', hair: '#e8ecf8', hairStyle: 'long', top: '#8a94b8', legs: '#6a7498', boots: '#4a5478', beard: '#e8ecf8', hat: 'hood', hatCol: '#7a84a8' },
+      portrait: { species: 'human', skin: '#c8d0e8', hair: { style: 'long', color: '#e8ecf8' }, beard: 'long', beardColor: '#e8ecf8', hat: 'hood', hatColor: '#7a84a8', clothes: '#8a94b8', expression: 'sad', age: 'old', eyes: '#e8f0ff', bg: '#2a2e4a' },
+      barks: ['...remember...', 'So many names.', 'The ink has faded.'],
+      talk() {
+        if (Q().at('sq_names', 1)) return [
+          say("You found them. Let me see... Ilsa the baker. Doran and Tamsin, twins. Old Hobbe, who swept the steps of this very library. Little Fen."),
+          say("I wrote every name in Cinderhold into my books once. The grey ate the ink. But now they are spoken again, by someone warm."),
+          say("They can rest. Thank you. Take this. It belonged to my wife. She would have liked you."),
+          act(() => Q().advance('sq_names')),
+        ];
+        if (Q().status('sq_names') === 'available') return [
+          say("A visitor? With a flame? ...Forgive me. I have not seen color in two hundred years. I am Pell. I kept the archives of Cinderhold."),
+          say("The grey ones you see shambling through the streets... they were my neighbours. The baker. The smith's children. They carry lockets with their names inside, as we all did."),
+          ask("If you could bring me their lockets, I would speak the names aloud. A name remembered is a soul at rest.", [
+            opt("I'll bring you their names.", [say("Five would be a mercy. Be gentle, if you can. They do not know what they do."), act(() => Q().start('sq_names'))]),
+            opt('Not now.', [say("I have time. So much time.")]),
+          ]),
+        ];
+        return [ask(U.pick(["Ask, and I will remember what I can.", "The library is quiet. It is always quiet now.", "Your flame... it is the old flame. I would know it anywhere."]), [
+          opt("What happened to Cinderhold?", [say("A frost came. Not snow. Something hungrier. Our Hearthflame held it back, until the night the Hearth-keepers took the flame and fled south."), say("King Aldric waited for them to return with help. He is still waiting.")]),
+          opt("Who were the Hearth-keepers?", [say("Stewards of the flame. Good people, I always thought. One of them was named Maren. A common name, then.")]),
+          opt('Goodbye.', [say("Remember us.")]),
+        ])];
+      },
+    },
+    morrow: {
+      name: 'Sir Morrow', title: 'The Grey Knight', voice: 0.55,
+      look: { skin: '#9a98a4', hair: '#c8c8d4', hairStyle: 'long', top: '#7a7a8a', plate: true, legs: '#5a5a6a', boots: '#3a3a48', helm: 'helm', helmCol: '#8a8a9a', cape: '#5a2a32' },
+      portrait: { species: 'human', skin: '#a8a6b2', hair: { style: 'long', color: '#d8d8e4' }, beard: 'full', beardColor: '#d8d8e4', hat: 'helm', hatColor: '#8a8a9a', clothes: '#7a7a8a', clothesTrim: '#c8c8e0', expression: 'sad', age: 'old', eyes: '#e8e8ff', accessory: 'scar', bg: '#2a2a3a' },
+      barks: [],
+      talk() { return [say('...')]; },
     },
     // =================================================== COPPERGULCH
     tamsin: {
@@ -770,28 +867,34 @@ const NPCS = (() => {
       look: ENEMY_LOOK('champ_brugg'),
       portrait: { species: 'goblin', skin: '#6a8a3a', hair: { style: 'bald', color: '#1a1a1a' }, hat: 'helm', hatColor: '#6a5a4a', clothes: '#8a5a2a', expression: 'happy', accessory: 'warpaint', bg: '#6a3a1a' },
       barks: ['BRUGG LIKE YOU.', 'BRUGG TRAIN. SMASH ROCKS.', 'HUG?'],
-      talk() { return [say(U.pick(["YOU HIT BRUGG VERY HARD. BRUGG RESPECT. BRUGG ALSO HAVE HEADACHE.", "BRUGG TRAINING FOR REMATCH. BRUGG LIFT TWO ROCKS NOW. BIG ROCKS.", "BRUGG CLUB IS NAMED BOULDER-BREAKER. BRUGG SELL SPARE ONE TO BRIX. YOU BUY?"]))]; },
+      talk() { if (Game.map.id === 'greyfall') return [say(U.pick(["GIZMO SAY HERO NEED FRIENDS. BRUGG IS FRIEND. BRUGG GUARD CAMP.", "GREY THINGS COME. BRUGG SMASH GREY THINGS. EASY.", "BRUGG NOT LIKE GREY. BRUGG LIKE GREEN. GREEN IS BRUGG COLOR."]))]; return [say(U.pick(["YOU HIT BRUGG VERY HARD. BRUGG RESPECT. BRUGG ALSO HAVE HEADACHE.", "BRUGG TRAINING FOR REMATCH. BRUGG LIFT TWO ROCKS NOW. BIG ROCKS.", "BRUGG CLUB IS NAMED BOULDER-BREAKER. BRUGG SELL SPARE ONE TO BRIX. YOU BUY?"]))]; },
     },
     sabine: {
       name: 'Sabine the Swift', title: 'Former Silver Champion', voice: 1.15,
       look: ENEMY_LOOK('champ_sabine'),
       portrait: { species: 'human', skin: '#f0c8a0', hair: { style: 'ponytail', color: '#e8e0f0' }, clothes: '#2a4a9a', clothesTrim: '#e8e0f0', expression: 'angry', accessory: 'scar', eyes: '#6a8ad0', bg: '#1a2a5a' },
       barks: ['Again. From the top.', 'Footwork. It is always footwork.', 'Hmph.'],
-      talk() { return [say(U.pick(["You won because I hit a wall. Twice. It will not happen a third time.", "I lunge, you step aside, I hit the wall. A humiliating dance. I have been practising stopping.", "...Fine. You were good. Do not make me say it again."]))]; },
+      talk() { if (Game.map.id === 'greyfall') return [say(U.pick(["No crowd here. The footwork is the same. I will keep the camp safe. Go.", "These hounds are fast. I am faster.", "Gizmo sent us. He said the crowd needs its champion alive. Do not make him a liar."]))]; return [say(U.pick(["You won because I hit a wall. Twice. It will not happen a third time.", "I lunge, you step aside, I hit the wall. A humiliating dance. I have been practising stopping.", "...Fine. You were good. Do not make me say it again."]))]; },
     },
     ironjaw: {
       name: 'Ironjaw', title: 'Former Gold Champion', voice: 0.45,
       look: ENEMY_LOOK('champ_ironjaw'),
       portrait: { species: 'goblin', skin: '#5a7a3a', hair: { style: 'bald', color: '#1a1a1a' }, beard: 'full', beardColor: '#8a8a9a', hat: 'helm', hatColor: '#8a8a9a', clothes: '#7a7a8a', expression: 'neutral', bg: '#3a3a4a' },
       barks: ['...', 'Hm.', 'Still standing.'],
-      talk() { return [say(U.pick(["...You went around the shield. Nobody goes around the shield.", "I took a step back. My father took one step back in his whole life. He was falling off a cliff.", "Respect."]))]; },
+      talk() { if (Game.map.id === 'greyfall') return [say(U.pick(["...Nothing comes through this camp.", "Hm. Grey knights. Big shields. Go around them, like you did to me.", "Still standing."]))]; return [say(U.pick(["...You went around the shield. Nobody goes around the shield.", "I took a step back. My father took one step back in his whole life. He was falling off a cliff.", "Respect."]))]; },
     },
     gorgrath: {
       name: 'Gorgrath', title: 'Former Grand Champion', voice: 0.4,
       look: { species: 'goblin', skin: '#8a6a3a', hair: '#1a1a1a', hairStyle: 'bald', top: '#8a1a1a', topTrim: '#ffd34a', plate: true, legs: '#4a2a1a', boots: '#2a1a10', helm: 'helm', helmCol: '#c49a2a', helmTrim: '#e83a3a', cape: '#8a1a1a', beard: '#3a2a1a' },
       portrait: { species: 'goblin', skin: '#8a6a3a', hair: { style: 'bald', color: '#1a1a1a' }, beard: 'full', beardColor: '#3a2a1a', hat: 'helm', hatColor: '#c49a2a', clothes: '#8a1a1a', clothesTrim: '#ffd34a', expression: 'sad', accessory: 'scar', bg: '#5a1a1a' },
       barks: ['Eleven years...', 'The sand remembers.', 'Train hard, champion.'],
-      talk() { return [say(U.pick(["Eleven years I held that title. I had forgotten what it feels like to lose. It feels... light. I think I needed it.", "Defend your title well, champion. One day someone will come to take it. Make them earn it.", "I am thinking of opening a bakery. Do not laugh. I make an excellent pie."]))]; },
+      talk() {
+        if (Game.map.id === 'greyfall') {
+          const day = Game.pd.day;
+          if (Game.pd.flags.roarDay !== day) return [say("Champion. Eleven years in the sand taught me one thing: a warrior fights harder when someone roars for them."), say("So. *ROOOOAAAR*"), act(() => { Game.pd.flags.roarDay = day; Game.addBuff({ id: 'roar', name: "Gorgrath's Roar", dur: 300, dmgPct: 0.15, armor: 10 }); FX.shake(4, 0.3); GameAudio.play('bossRoar', { pitch: 0.9, vol: 0.5 }); })];
+          return [say(U.pick(["Go. The crowd is waiting. Well. The grey is waiting. Same thing.", "One roar a day, champion. My throat is not what it was.", "If the Hollow King wants a fight, he will have to get past me first."]))];
+        }
+        return [say(U.pick(["Eleven years I held that title. I had forgotten what it feels like to lose. It feels... light. I think I needed it.", "Defend your title well, champion. One day someone will come to take it. Make them earn it.", "I am thinking of opening a bakery. Do not laugh. I make an excellent pie."]))]; },
     },
   };
 

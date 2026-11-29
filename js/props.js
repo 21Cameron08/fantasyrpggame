@@ -698,7 +698,7 @@ const Props = (() => {
     ctx.fillStyle = '#4f9660'; ctx.fillRect(12, 36, 3, 2); ctx.fillRect(17, 30, 2, 1); ctx.fillRect(10, 44, 4, 1);
     return finish(c, 15, 47);
   }
-  function brazierSprite() {
+  function brazierSprite(cold) {
     const c = Px.canvas(36, 36), ctx = c.ctx;
     const pal = ['#3a3448', '#5a5470', '#7e7898', '#a8a2c0'];
     // stepped stone dais
@@ -706,6 +706,7 @@ const Props = (() => {
     Px.isoBox(ctx, 18, 14 - 6 + 5, 0.6, 0.6, 10, { top: pal[3], left: pal[2], right: pal[1] });
     // bowl
     Px.ellipse(ctx, 18, 12, 9, 3.5, '#8a6a2a'); Px.ellipse(ctx, 18, 11, 7.5, 2.4, '#2a1a0a');
+    if (cold) { Px.ellipse(ctx, 18, 10.5, 6, 1.8, '#5a5660'); for (let k = 0; k < 6; k++) { ctx.fillStyle = k % 2 ? '#8a8690' : '#3a3640'; ctx.fillRect(13 + k * 2, 10 + (k % 3) - 1, 2, 1); } }
     ctx.fillStyle = '#c4a040'; ctx.fillRect(9, 12, 18, 1);
     ctx.fillStyle = '#ffd34a'; ctx.fillRect(11, 13, 3, 1);
     return finish(c, 18, 30);
@@ -777,13 +778,15 @@ const Props = (() => {
     return { canvas: c, ax: base.ax, ay: base.ay };
   }
   // The Ashen Gate: two towers and a sealed rune door. Footprint 10 (x) by 3 (y), door on the +y face.
-  function ashGateSprite() {
+  function ashGateSprite(open, theme) {
     const W = 10, D = 3, H = 64;
+    const keep = theme === 'keep';
+    const RUNE = keep ? '#b8c8ff' : '#ff6ae0', RUNEL = keep ? '#ffffff' : '#ffd0f8', GLOW = keep ? '#6a7ad0' : '#c43ac4', GLOWD = keep ? '#3a4470' : '#6a2a6a';
     const cw = (W + D) * 16 + 40, chh = (W + D) * 8 + H + 70;
     const c = Px.canvas(cw, chh), ctx = c.ctx;
     const ox = D * 16 + 20, oy = H + 56;
     const P = (x, y, z) => [ox + (x - y) * 16, oy + (x + y) * 8 - z];
-    const st = ['#1a1424', '#2c2238', '#3e3250', '#54466a', '#6e5e88'];
+    const st = keep ? ['#22242e', '#363a48', '#4c5266', '#646c84', '#8088a2'] : ['#1a1424', '#2c2238', '#3e3250', '#54466a', '#6e5e88'];
     const box = (x0, y0, w, d, z0, z1, cols) => {
       Px.fillPoly(ctx, [P(x0, y0 + d, z1), P(x0 + w, y0 + d, z1), P(x0 + w, y0 + d, z0), P(x0, y0 + d, z0)], cols[0]);
       Px.fillPoly(ctx, [P(x0 + w, y0, z1), P(x0 + w, y0 + d, z1), P(x0 + w, y0 + d, z0), P(x0 + w, y0, z0)], cols[1]);
@@ -798,16 +801,24 @@ const Props = (() => {
     const door = [P(3.6, 2.4, 0), P(6.4, 2.4, 0), P(6.4, 2.4, 26), P(5.7, 2.4, 34), P(5, 2.4, 36), P(4.3, 2.4, 34), P(3.6, 2.4, 26)];
     Px.fillPoly(ctx, door, '#0a0610');
     const door2 = [P(3.85, 2.4, 0), P(6.15, 2.4, 0), P(6.15, 2.4, 25), P(5.55, 2.4, 32), P(5, 2.4, 33.5), P(4.45, 2.4, 32), P(3.85, 2.4, 25)];
-    Px.fillPoly(ctx, door2, '#2a1a34');
-    // glowing seal runes
-    const rune = (x, z, s2) => { const p = P(x, 2.4, z); ctx.fillStyle = '#ff6ae0'; ctx.fillRect(Math.round(p[0]) - s2, Math.round(p[1]), s2 * 2 + 1, 1); ctx.fillRect(Math.round(p[0]), Math.round(p[1]) - s2, 1, s2 * 2 + 1); ctx.fillStyle = '#ffd0f8'; ctx.fillRect(Math.round(p[0]), Math.round(p[1]), 1, 1); };
-    rune(5, 18, 4); rune(4.4, 8, 2); rune(5.6, 8, 2); rune(4.4, 27, 1); rune(5.6, 27, 1);
-    const a1 = P(5, 2.4, 0), a2 = P(5, 2.4, 30); Px.line(ctx, a1[0], a1[1], a2[0], a2[1], '#c43ac4');
+    if (open) {
+      // the doors swung inward: a dark passage with grey mist pooling at the threshold
+      Px.fillPoly(ctx, door2, '#05040a');
+      for (let k = 0; k < 4; k++) { const a = P(3.9, 2.4 - k * 0.18, 1 + k), b = P(6.1, 2.4 - k * 0.18, 1 + k); Px.line(ctx, a[0], a[1], b[0], b[1], ['#3a3848', '#2a2836', '#1c1a26', '#141220'][k]); }
+      const mist = P(5, 2.45, 3); ctx.globalAlpha = 0.55; Px.ellipse(ctx, mist[0], mist[1], 18, 4, '#8a8698'); ctx.globalAlpha = 0.35; Px.ellipse(ctx, mist[0] - 4, mist[1] - 3, 10, 3, '#b8b4c4'); ctx.globalAlpha = 1;
+      for (const x of [3.9, 6.1]) { const q = P(x, 2.3, 0), q2 = P(x, 2.0, 24); Px.fillPoly(ctx, [q, P(x, 2.0, 0), q2, P(x, 2.3, 24)], keep ? '#2a2c38' : '#2a1a34'); }
+    } else {
+      Px.fillPoly(ctx, door2, keep ? '#2a2c3a' : '#2a1a34');
+      // glowing seal runes
+      const rune = (x, z, s2) => { const p = P(x, 2.4, z); ctx.fillStyle = RUNE; ctx.fillRect(Math.round(p[0]) - s2, Math.round(p[1]), s2 * 2 + 1, 1); ctx.fillRect(Math.round(p[0]), Math.round(p[1]) - s2, 1, s2 * 2 + 1); ctx.fillStyle = RUNEL; ctx.fillRect(Math.round(p[0]), Math.round(p[1]), 1, 1); };
+      rune(5, 18, 4); rune(4.4, 8, 2); rune(5.6, 8, 2); rune(4.4, 27, 1); rune(5.6, 27, 1);
+      const a1 = P(5, 2.4, 0), a2 = P(5, 2.4, 30); Px.line(ctx, a1[0], a1[1], a2[0], a2[1], GLOW);
+    }
     // towers
     for (const tx of [0, 7.8]) {
       box(tx, 0, 2.2, 3, 0, H, [st[2], st[1], st[3]]);
       for (let k = 0; k < 3; k++) box(tx + k * 0.75, 0, 0.5, 3, H, H + 8, [st[2], st[1], st[3]]);
-      const w1 = P(tx + 1.1, 3, H - 20); ctx.fillStyle = '#0a0610'; ctx.fillRect(Math.round(w1[0]) - 2, Math.round(w1[1]) - 6, 4, 8); ctx.fillStyle = '#ff6ae0'; ctx.fillRect(Math.round(w1[0]) - 1, Math.round(w1[1]) - 4, 2, 3);
+      const w1 = P(tx + 1.1, 3, H - 20); ctx.fillStyle = '#0a0610'; ctx.fillRect(Math.round(w1[0]) - 2, Math.round(w1[1]) - 6, 4, 8); ctx.fillStyle = open ? '#3a3848' : RUNE; ctx.fillRect(Math.round(w1[0]) - 1, Math.round(w1[1]) - 4, 2, 3);
       // braziers on top
       const b = P(tx + 1.1, 1.5, H + 8); ctx.fillStyle = '#2a2030'; ctx.fillRect(Math.round(b[0]) - 4, Math.round(b[1]) - 2, 8, 3);
     }
@@ -815,7 +826,8 @@ const Props = (() => {
     for (const x of [2.6, 7.4]) { const q = P(x, 2.4, H - 20); for (let k = 0; k < 8; k++) { ctx.fillStyle = k % 2 ? '#5a5470' : '#3a3450'; ctx.fillRect(Math.round(q[0]), Math.round(q[1]) + k * 2, 1, 2); } }
     // cracks with hollow glow
     const rng = new U.RNG('gate');
-    for (let k = 0; k < 14; k++) { const x = rng.range(0.3, 9.7), z = rng.range(4, H - 6); const p = P(x, x < 2.2 || x > 7.8 ? 3 : 2.4, z); ctx.fillStyle = rng.chance(0.5) ? '#c43ac4' : '#6a2a6a'; ctx.fillRect(Math.round(p[0]), Math.round(p[1]), 1, rng.int(2, 5)); }
+    for (let k = 0; k < 14; k++) { const x = rng.range(0.3, 9.7), z = rng.range(4, H - 6); const p = P(x, x < 2.2 || x > 7.8 ? 3 : 2.4, z); ctx.fillStyle = open ? (rng.chance(0.5) ? '#3a3448' : '#2a2436') : rng.chance(0.5) ? GLOW : GLOWD; ctx.fillRect(Math.round(p[0]), Math.round(p[1]), 1, rng.int(2, 5)); }
+    if (keep) for (const x of [0.6, 9.4]) { const t = P(x, 3, H - 6); for (let k = 0; k < 6; k++) { ctx.fillStyle = k === 0 ? '#2a2c3a' : '#4a4a5a'; ctx.fillRect(Math.round(t[0]) - 3 + k, Math.round(t[1]) + Math.floor(k / 2), 1, 22 - Math.abs(k - 2.5) * 2); } }
     const an = P(W / 2, D / 2, 0);
     return { canvas: c, ax: an[0], ay: an[1] };
   }
@@ -1069,6 +1081,45 @@ const Props = (() => {
     return { canvas: c, ax: an[0], ay: an[1] };
   }
 
+
+  // ----------------------------------------------------- greyfall
+  // ember beacon: a carved stone tower with an iron fire basket on top
+  function beaconSprite(lit) {
+    const c = Px.canvas(44, 96), ctx = c.ctx;
+    const ox = 22, oy = 84;
+    const P = (x, y, z) => [ox + (x - y) * 16, oy + (x + y) * 8 - z];
+    const st = ['#2e2a3c', '#4a4460', '#6a6488', '#8a84a8', '#aaa4c4'];
+    const box = (h0, h1, s0, s1, cols) => {
+      Px.fillPoly(ctx, [P(-s1, s1, h1), P(s1, s1, h1), P(s0, s0, h0), P(-s0, s0, h0)], cols[0]);
+      Px.fillPoly(ctx, [P(s1, -s1, h1), P(s1, s1, h1), P(s0, s0, h0), P(s0, -s0, h0)], cols[1]);
+      Px.fillPoly(ctx, [P(-s1, -s1, h1), P(s1, -s1, h1), P(s1, s1, h1), P(-s1, s1, h1)], cols[2]);
+    };
+    box(0, 6, 0.62, 0.62, [st[2], st[1], st[3]]);
+    box(6, 58, 0.46, 0.36, [st[2], st[1], st[3]]);
+    for (let z = 12; z < 58; z += 8) { const a = P(-0.43, 0.43, z), b = P(0.43, 0.43, z); Px.line(ctx, a[0], a[1], b[0], b[1], st[1]); const d = P(0.43, -0.43, z), e = P(0.43, 0.43, z); Px.line(ctx, d[0], d[1], e[0], e[1], st[0]); }
+    // carved ember rune down the front
+    for (let k = 0; k < 5; k++) { const p = P(0, 0.42, 16 + k * 8); ctx.fillStyle = lit ? (k % 2 ? '#ffb02a' : '#ffe066') : '#3a3650'; ctx.fillRect(Math.round(p[0]) - 1, Math.round(p[1]) - 2, 3, 3); }
+    // iron basket
+    const t = P(0, 0, 60);
+    Px.ellipse(ctx, t[0], t[1] + 2, 12, 5, '#1a1622'); Px.ellipse(ctx, t[0], t[1], 11, 4.5, '#3a3448');
+    Px.ellipse(ctx, t[0], t[1] - 1, 9, 3.4, lit ? '#2a1008' : '#24202c');
+    for (let k = -2; k <= 2; k++) { ctx.fillStyle = '#1a1622'; ctx.fillRect(Math.round(t[0]) + k * 5, Math.round(t[1]) - 5, 1, 8); }
+    if (lit) for (let k = 0; k < 9; k++) { ctx.fillStyle = k % 2 ? '#ff7a1a' : '#ffd34a'; ctx.fillRect(Math.round(t[0]) - 8 + k * 2, Math.round(t[1]) - 2 + (k % 3) - 1, 2, 1); }
+    else { for (let k = 0; k < 7; k++) { ctx.fillStyle = k % 2 ? '#6a6670' : '#8a8690'; ctx.fillRect(Math.round(t[0]) - 7 + k * 2, Math.round(t[1]) - 2 + (k % 2), 2, 1); } }
+    return finish(c, ox, oy);
+  }
+  function throneSprite() {
+    const c = Px.canvas(40, 56), ctx = c.ctx;
+    const st = ['#2e2a3c', '#4a4460', '#6a6488', '#8a84a8'];
+    Px.isoBox(ctx, 20, 38, 1.2, 1.0, 6, { top: st[2], left: st[1], right: st[0] });
+    ctx.fillStyle = st[1]; ctx.fillRect(11, 6, 18, 28); ctx.fillStyle = st[2]; ctx.fillRect(12, 6, 6, 28);
+    ctx.fillStyle = st[3]; ctx.fillRect(11, 4, 18, 3); ctx.fillRect(10, 2, 3, 5); ctx.fillRect(27, 2, 3, 5); ctx.fillRect(18, 0, 4, 5);
+    ctx.fillStyle = '#5a1a2a'; ctx.fillRect(14, 10, 12, 18); ctx.fillStyle = '#7a2a3a'; ctx.fillRect(14, 10, 4, 18);
+    ctx.fillStyle = st[1]; ctx.fillRect(9, 26, 22, 6); ctx.fillStyle = st[3]; ctx.fillRect(9, 26, 22, 2);
+    ctx.fillStyle = '#5a1a2a'; ctx.fillRect(12, 25, 16, 2);
+    ctx.fillStyle = '#c49a2a'; ctx.fillRect(19, 1, 2, 2); ctx.fillRect(10, 1, 3, 1); ctx.fillRect(27, 1, 3, 1);
+    return finish(c, 20, 44);
+  }
   // ----------------------------------------------------- crypt / graveyard
   function coffinSprite(v) {
     const c = Px.canvas(44, 30), ctx = c.ctx;
@@ -1597,7 +1648,16 @@ const Props = (() => {
     spirebroken: { b: (v) => spireSprite(v, true), col: { r: 0.3 }, box: { w: 0.6, d: 0.6 }, variants: 2 },
     lavavent: { b: () => ventSprite(), col: { r: 0.4 }, box: { w: 0.8, d: 0.8 }, light: { z: 4, r: 55, color: '#ff7a2a', a: 0.9, flicker: 0.25 }, fire: { z: 2, size: 0.55 } },
     burnedcart: { b: () => burnedCartSprite(), col: { w: 1.6, d: 0.9 }, box: { w: 1.6, d: 0.9 }, shadow: { rx: 18, ry: 6 } },
-    ashgate: { b: () => ashGateSprite(), col: { w: 10, d: 3 }, box: { w: 10, d: 3, h: 80 }, light: { z: 18, r: 140, color: '#c43ac4', a: 1, flicker: 0.08 } },
+    ashgate: { b: () => ashGateSprite(false), col: { w: 10, d: 3 }, box: { w: 10, d: 3, h: 80 }, light: { z: 18, r: 140, color: '#c43ac4', a: 1, flicker: 0.08 } },
+    ashgateopen: { b: () => ashGateSprite(true), col: { w: 10, d: 3 }, box: { w: 10, d: 3, h: 80 }, light: { z: 10, r: 90, color: '#9a94b0', a: 0.6 } },
+    keepgate: { b: () => ashGateSprite(false, 'keep'), col: { w: 10, d: 3 }, box: { w: 10, d: 3, h: 80 }, light: { z: 18, r: 120, color: '#6a7ad0', a: 0.9, flicker: 0.08 } },
+    keepgateopen: { b: () => ashGateSprite(true, 'keep'), col: { w: 10, d: 3 }, box: { w: 10, d: 3, h: 80 } },
+    beacon: { b: () => beaconSprite(false), col: { r: 0.6 }, box: { w: 1.2, d: 1.2, h: 70 }, shadow: { rx: 16, ry: 6 }, beacon: true },
+    beaconlit: { b: () => beaconSprite(true), col: { r: 0.6 }, box: { w: 1.2, d: 1.2, h: 70 }, shadow: { rx: 16, ry: 6 }, beacon: true, light: { z: 64, r: 180, color: '#ffb04a', a: 1, flicker: 0.12 }, fire: { z: 62, size: 2.4 } },
+    deadbrazier: { b: () => brazierSprite(true), col: { w: 1, d: 1 }, box: { w: 1, d: 1 } },
+    emberbrazier: { b: () => brazierSprite(), col: { w: 1, d: 1 }, box: { w: 1, d: 1 }, light: { z: 22, r: 100, color: '#ff9a3a', a: 1, flicker: 0.15 }, fire: { z: 20, size: 1.3 } },
+    coldhearth: { b: () => brazierSprite(true), col: { w: 1, d: 1 }, box: { w: 1, d: 1 } },
+    throne: { b: () => throneSprite(), col: { w: 1.2, d: 1 }, box: { w: 1.2, d: 1, h: 50 }, shadow: { rx: 14, ry: 5 } },
     coffin: { b: (v) => coffinSprite(v), col: { w: 0.9, d: 2 }, box: { w: 0.9, d: 2 }, shadow: { rx: 16, ry: 6 }, variants: 2 },
     candles: { b: (v) => candlesSprite(v), box: { w: 0.4, d: 0.4 }, variants: 3, light: { z: 8, r: 40, color: '#ffc45a', a: 0.75, flicker: 0.12 }, fire: { z: 8, size: 0.22 } },
     soulbrazier: { b: () => brazierSprite(), col: { w: 1, d: 1 }, box: { w: 1, d: 1 }, light: { z: 22, r: 100, color: '#4aa8ff', a: 1, flicker: 0.12 }, fire: { z: 20, size: 1.2, cols: ['#1a3a9a', '#2a7ad0', '#6ad8ff', '#e8fbff'] } },

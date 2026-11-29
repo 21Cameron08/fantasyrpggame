@@ -234,7 +234,7 @@ em.up { color: #5ee86a; } em.down { color: #ff6a6a; }
 .qr { margin: 12px 0; font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .qr b { color: var(--gold); margin-right: 4px; }
 .qr span { background: #1a1228; padding: 3px 8px; box-shadow: inset 0 0 0 1px #3a2a54; }
 .tree { overflow: auto; height: calc(100% - 50px); background: #140e20; box-shadow: inset 0 0 0 2px #2e2246; }
-.tw { position: relative; width: 1390px; height: 560px; }
+.tw { position: relative; width: 1540px; height: 560px; }
 #treesvg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .th { position: absolute; top: 8px; width: 130px; font-family: var(--title); font-size: 10px; color: var(--dim); text-align: center; letter-spacing: 1px; }
 .tn { position: absolute; width: 130px; height: 44px; display: flex; align-items: center; gap: 6px; padding: 4px 6px; background: #241a36; box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 2px #3a2a54; cursor: pointer; font-size: 12px; line-height: 1.15; }

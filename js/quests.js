@@ -56,8 +56,21 @@ const Quests = (() => {
       tree: { col: 0, row: 3 },
     },
     // future (locked teasers shown in the tree)
-    mq5: { type: 'main', title: 'Beyond the Ashen Gate', locked: true, prereq: ['mq4'], level: 8, desc: 'Coming in Act II.', stages: [], rewards: {}, tree: { col: 0, row: 4 } },
-    mq6: { type: 'main', title: 'Crystal Peaks', locked: true, prereq: ['mq5'], level: 12, desc: 'Coming in Act II.', stages: [], rewards: {}, tree: { col: 0, row: 5 } },
+    mq5: {
+      type: 'main', title: 'Beyond the Ashen Gate', giver: 'maren', prereq: ['mq4'], level: 8,
+      desc: "With the Herald gone, the seal on the Ashen Gate is failing. Maren has entrusted you with a lantern lit from the Hearthflame. Beyond the gate lies Greyfall, the colorless land where the Hollowing began, and somewhere in it, the Hollow King's last knight.",
+      stages: [
+        { text: 'Open the Ashen Gate with the Hearthflame Lantern', obj: [{ type: 'interact', target: 'ashgate_open', label: 'Open the Ashen Gate' }] },
+        { text: "Search Greyfall for Veyra's lost vanguard", obj: [{ type: 'talk', target: 'wren', label: 'Find a survivor' }] },
+        { text: 'Relight the three Ember Beacons of Greyfall', obj: [{ type: 'interact', target: 'beacon', count: 3, label: 'Beacons relit' }] },
+        { text: 'Enter Cinderhold Keep', obj: [{ type: 'enter', target: 'cinderhold', label: 'Enter Cinderhold Keep' }] },
+        { text: 'Face the Grey Knight in the throne room', obj: [{ type: 'kill', target: 'greyknight', label: 'Defeat Sir Morrow' }] },
+        { text: 'Tell Elder Maren the truth about the Hearthflame', obj: [{ type: 'talk', target: 'maren', label: 'Talk to Elder Maren' }] },
+      ],
+      rewards: { xp: 1000, gold: 300, items: ['@epic_weapon', 'potion_big_red'] },
+      tree: { col: 0, row: 4 },
+    },
+    mq6: { type: 'main', title: 'Crystal Peaks', locked: true, prereq: ['mq5'], level: 12, desc: "Sir Morrow's last words named the Crystal Peaks, where the Hearthflame's twin still burns. The Hollow King is going there next. Coming soon.", stages: [], rewards: {}, tree: { col: 0, row: 5 } },
     mq7: { type: 'main', title: 'The Hollow King', locked: true, prereq: ['mq6'], level: 16, desc: 'Coming in Act III.', stages: [], rewards: {}, tree: { col: 0, row: 6 } },
 
     // ------------------------------------------------------------ SIDE QUESTS
@@ -356,6 +369,37 @@ const Quests = (() => {
       rewards: { xp: 160, gold: 40, items: ['chili', 'chili', 'chili', 'cactus_juice', 'cactus_juice'], take: { scorpion_tail: 4 } },
       tree: { col: 7, row: 3 },
     },
+    // ------------------------------------------------------------ GREYFALL
+    sq_kindle: {
+      type: 'side', title: 'Kindle the Way', giver: 'wren', level: 8,
+      desc: "Corporal Wren survived Greyfall by hopping between old ember braziers, the only warmth the Hollowing can't swallow. Relight them, and the road home stays open for every scout that comes after.",
+      stages: [
+        { text: 'Relight ember braziers across Greyfall', obj: [{ type: 'interact', target: 'brazier', count: 6, label: 'Braziers relit' }] },
+        { text: 'Report to Corporal Wren', obj: [{ type: 'talk', target: 'wren', label: 'Talk to Corporal Wren' }] },
+      ],
+      rewards: { xp: 320, gold: 140, items: ['@ember_amulet'] },
+      tree: { col: 9, row: 0 },
+    },
+    sq_names: {
+      type: 'side', title: 'Names of the Hollow', giver: 'pell', level: 8,
+      desc: "The ghost of Pell, Cinderhold's last archivist, still haunts the ruined library. The husks that shamble through Greyfall were his neighbours. Each one carries a locket with a name inside. Bring him the names, so they can be remembered.",
+      stages: [
+        { text: 'Recover Grey Lockets from Hollow Husks', obj: [{ type: 'collect', target: 'grey_locket', count: 5, label: 'Grey Lockets' }] },
+        { text: 'Bring them to Archivist Pell', obj: [{ type: 'talk', target: 'pell', label: 'Talk to Archivist Pell' }] },
+      ],
+      rewards: { xp: 340, gold: 0, items: ['@pell_ring'], take: { grey_locket: 5 } },
+      tree: { col: 9, row: 1 },
+    },
+    sq_moths: {
+      type: 'side', title: 'Moth to a Flame', giver: 'sprocket', level: 8, cond: () => Game.flag('gate_open'),
+      desc: "Sprocket has heard about the Lanternmoths beyond the gate and is convinced their glittering dust can make the Hearthflame Lantern burn longer. Possibly without exploding.",
+      stages: [
+        { text: 'Collect Moth Dust from Lanternmoths', obj: [{ type: 'collect', target: 'moth_dust', count: 4, label: 'Moth Dust' }] },
+        { text: 'Bring it to Sprocket at the Ashwatch outpost', obj: [{ type: 'talk', target: 'sprocket', label: 'Talk to Sprocket' }] },
+      ],
+      rewards: { xp: 280, gold: 60, items: [], take: { moth_dust: 4 } },
+      tree: { col: 9, row: 2 },
+    },
     // ------------------------------------------------------------ GOBLIN COLISEUM
     sq_bronze: {
       type: 'side', title: 'Fresh Blood', giver: 'gizmo', level: 3,
@@ -408,6 +452,7 @@ const Quests = (() => {
     if (s) return s.state;
     if (d.locked) return 'locked';
     if (d.prereq && !d.prereq.every((p) => st(p) && st(p).state === 'done')) return 'locked';
+    if (d.cond && !d.cond()) return 'locked';
     return 'available';
   }
   const isActive = (id) => status(id) === 'active';
@@ -470,6 +515,8 @@ const Quests = (() => {
     if (spec === '@ranger_armor') return ['chest', 'legs'].map((sl) => { const a = Items.genArmor(L + 1, { rarity: 3, style: 'ranger', slot: sl }); a.name = 'Ashwatch ' + (sl === 'chest' ? 'Coat' : 'Leggings'); return a; });
     if (spec === '@goblin_set') return ['head', 'chest'].map((sl) => { const a = Items.genArmor(L + 1, { rarity: 3, style: 'goblin', slot: sl }); a.name = "Gutz's Clan " + (sl === 'head' ? 'Goggles' : 'Vest'); return a; });
     if (spec === '@bard_amulet') { const r = Items.genTrinket(L, { slot: 'amulet', rarity: 3 }); r.name = "Fizzwick's Lucky Pick"; r.stats.spi = (r.stats.spi || 0) + 3; r.stats.regen = (r.stats.regen || 0) + 0.8; return r; }
+    if (spec === '@ember_amulet') { const r = Items.genTrinket(L + 1, { slot: 'amulet', rarity: 3 }); r.name = 'Ember of Cinderhold'; r.stats.regen = (r.stats.regen || 0) + 1.5; r.stats.vit = (r.stats.vit || 0) + 2; return r; }
+    if (spec === '@pell_ring') { const r = Items.genTrinket(L + 1, { slot: 'ring', rarity: 3 }); r.name = "Pell's Remembrance"; r.stats.spi = (r.stats.spi || 0) + 3; r.stats.crit = (r.stats.crit || 0) + 0.05; return r; }
     if (spec === '@miner_ring') { const r = Items.genTrinket(L, { slot: 'ring', rarity: 3 }); r.name = "Hargan's Lucky Nugget"; r.stats.gold = (r.stats.gold || 0) + 0.2; return r; }
     if (spec === '@gladiator_piece') { const a = Items.genArmor(L + 1, { rarity: 2, style: 'gladiator', slot: U.pick(['head', 'hands', 'legs', 'feet', 'shield']) }); return a; }
     if (spec === '@gladiator_set') return ['head', 'chest', 'legs'].map((sl) => { const a = Items.genArmor(L + 1, { rarity: 3, style: 'gladiator', slot: sl }); a.name = "Champion's " + a.name.split(' ').slice(-1)[0]; return a; });

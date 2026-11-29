@@ -485,7 +485,7 @@ MAPS.ashen = {
     // gate plaza
     m.circle(16, 9.5, 6, T.PLAZA, 0, 1.2);
     m.rect(11, 1, 21, 4, T.OBSIDIAN);
-    m.prop('ashgate', 16, 2.5, { id: 'ashgate' });
+    m.prop('ashgate', 16, 2.5, { id: 'ashgate', interact: { label: 'The Ashen Gate', verb: 'Open' } });
     for (const [x, y] of [[11.2, 7], [20.8, 7], [11.6, 12.8], [20.4, 12.8]]) m.prop('pillar', x, y, { v: 1 });
     m.prop('lavavent', 13, 10.5); m.prop('lavavent', 19, 10.5);
     // Ashwatch outpost
@@ -516,6 +516,7 @@ MAPS.ashen = {
     m.spawn('from_village', 43.5, 60.6, -Math.PI * 0.6);
     m.spawn('outpost', 40.5, 57.5, -Math.PI * 0.7);
     m.exit(41, 62.4, 46, 65, 'emberwick', 'from_ashen', 'Emberwick', T.COBBLE);
+    m.spawn('from_gate', 16, 5.6, Math.PI / 2);
     m.trigger({ id: 'herald_arena', x0: 10, y0: 5.5, x1: 22, y1: 14 });
   },
   populate(m, add) {
@@ -831,6 +832,175 @@ MAPS.coliseum = {
       const line = (id, name, champ) => `• ${name}: ${Game.flag('arena_' + id) ? 'WON' + (W[id] > 1 ? ` (x${W[id]})` : '') + ' — you beat ' + champ : 'Champion: ' + champ}`;
       return ['HALL OF CHAMPIONS', line('bronze', 'Bronze Cup', 'Brugg the Boulder'), line('silver', 'Silver Cup', 'Sabine the Swift'), line('gold', 'Gold Cup', 'Ironjaw'), line('grand', 'Grand Melee', Game.flag('arena_grand') ? 'Gorgrath (dethroned!)' : 'Gorgrath the Undefeated, 300 wins'), `Arena Tokens: ${Game.pd.tokens || 0}`];
     },
+  },
+};
+
+// ======================================================= GREYFALL (beyond the Ashen Gate)
+// low broken walls of a ruined house; doorway on the +y side
+function ruinWalls(m, x0, y0, x1, y1, seed) {
+  const rng = new U.RNG('ruin' + seed);
+  for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) {
+    const edge = i === x0 || i === x1 || j === y0 || j === y1;
+    if (!edge || (j === y1 && Math.abs(i - (x0 + x1) / 2) < 1) || rng.next() < 0.2) { m.setT(i, j, T.STONE, 0); continue; }
+    m.setT(i, j, T.STONE, rng.next() < 0.4 ? 0.6 : 1); m.sides[m.idx(i, j)] = 'wall';
+  }
+  m.noTuftRect(x0, y0, x1, y1);
+  for (let k = 0; k < 3; k++) m.prop(rng.pick(['rock', 'bones', 'brokenpillar', 'crate']), U.lerp(x0 + 1.5, x1 - 0.5, rng.next()), U.lerp(y0 + 1.5, y1 - 0.5, rng.next()));
+}
+MAPS.greyfall = {
+  id: 'greyfall', name: 'Greyfall', subtitle: 'Where the color went', w: 64, h: 64, seed: 9909, base: T.GRASS,
+  env: { sky: true, skyCols: ['#2a2a34', '#7a7a88'], tint: '#c8ccd8', music: 'cave', ambience: { wind: 0.7, cave: 0.15 }, grey: true, hollow: true, ashfall: 0.45, fog: 0.3, wind: 0.6 },
+  build(m) {
+    m.fill(T.GRASS);
+    for (let j = 0; j < m.h; j++) for (let i = 0; i < m.w; i++) {
+      if (U.fbm(i * 0.1, j * 0.1, 91) > 0.58) m.setT(i, j, T.MEADOW);
+      else if (U.fbm(i * 0.08, j * 0.08, 92) > 0.62) m.setT(i, j, T.FOREST);
+    }
+    islandEdge(m, 3.4, 23);
+    // the lake to the east
+    m.circle(52, 43, 7.2, T.SAND, 0, 1.5); m.circle(52, 43, 6, T.WATER, 0, 1.4); m.circle(52.5, 43.5, 3.4, T.DEEP, 0, 1);
+    // roads of old Cinderhold
+    m.path([[32, 64], [32, 56], [31.5, 47], [32, 38]], 1.4, T.COBBLE);
+    m.path([[32, 34], [32, 22], [32, 9]], 1.3, T.COBBLE);
+    m.path([[31, 49], [22, 48.5], [14.5, 47.5]], 0.9, T.DIRT);
+    m.path([[28, 34], [20, 30], [13, 26], [10.5, 23]], 0.9, T.DIRT);
+    m.path([[36, 34], [44, 31], [50, 31.5]], 0.9, T.DIRT);
+    m.circle(32, 36, 4.4, T.PLAZA, 0, 1);
+    m.rect(26, 8, 38, 11, T.PLAZA); m.circle(32, 10, 4, T.PLAZA, 0, 1);
+    m.circle(32, 57, 3.6, T.DIRT, 0, 1.5); m.circle(13, 47.5, 3, T.DIRT, 0, 1); m.circle(10.5, 21.5, 3, T.DIRT, 0, 1);
+    // ruined houses
+    ruinWalls(m, 36, 27, 41, 31, 1); ruinWalls(m, 21, 36, 26, 40, 2); ruinWalls(m, 37, 39, 42, 43, 3); ruinWalls(m, 25, 41, 29, 44, 4); ruinWalls(m, 40, 20, 44, 24, 5);
+    // buildings that still stand
+    m.building(25, 27, { name: 'Library of Cinderhold', w: 5, d: 4, wall: 'stone', wallH: 34, stories: 2, roofH: 22, ridge: 'x', roofCol: ['#2a2a4a', '#3a3a6a', '#5a5a8a'], door: { side: 'L', at: 0.5, wide: true }, windowDensity: 0.5, seed: 31 });
+    m.building(10, 43, { name: 'Old Chapel', w: 4, d: 3, wall: 'stone', wallH: 28, roofH: 22, ridge: 'y', roofCol: ['#4a2a3a', '#6a3a4a', '#8a5a6a'], roundWindow: true, tower: true, tallWindows: true, door: { side: 'L', at: 0.5 }, seed: 32 });
+    m.building(44, 46, { name: 'House', w: 3, d: 3, wallH: 22, roofH: 16, ridge: 'x', roofCol: ['#5a3a2a', '#7a4a3a', '#9a6a4a'], door: { side: 'L', at: 0.5 }, seed: 33 });
+    // the old Hearthflame of Cinderhold, cold for two hundred years
+    m.prop('coldhearth', 32, 36, { interact: { label: 'The Old Hearth', verb: 'Read' }, read: 'hearth' });
+    m.prop('statue', 29.4, 33.4); m.prop('statue', 34.6, 33.4);
+    for (const [x, y] of [[28.6, 38.8], [35.4, 38.8]]) m.prop('brokenpillar', x, y);
+    // the keep of Cinderhold
+    m.prop('keepgate', 32, 5.8, { id: 'keepgate' });
+    for (const [x, y] of [[26.6, 10.6], [37.4, 10.6]]) m.prop('pillar', x, y, { v: 1 });
+    m.prop('banner', 28.4, 8.6, { bcol: '#6a5a6a' }); m.prop('banner', 35.6, 8.6, { bcol: '#6a5a6a' });
+    // the vanguard camp just inside the gate
+    m.prop('tent', 29.2, 55.4, { v: 1 }); m.prop('tent', 35.4, 57.2, { v: 0 });
+    m.prop('campfire', 32.6, 57.6); m.prop('bed', 29.6, 58.6, { interact: { label: 'Bedroll', verb: 'Rest' } });
+    m.prop('crate', 35.6, 54.6); m.prop('crate', 36.2, 55.4); m.prop('barrel', 28.4, 57.2); m.prop('banner', 30.8, 54.2, { v: 0 }); m.prop('banner', 34.2, 54.2, { v: 0 });
+    // Wren's hideout by the chapel
+    m.prop('campfire', 15, 49.6); m.prop('crate', 15.8, 46.4); m.prop('sack', 16.4, 47); m.prop('bed', 11.4, 49.4, { interact: { label: 'Bedroll', verb: 'Rest' } });
+    for (const [x, y, v] of [[8.4, 50.4, 0], [10, 51.6, 1], [11.8, 52.2, 2], [7.6, 48.2, 3], [13.2, 53, 0]]) m.prop('tomb', x, y, { v });
+    // ember beacons (each kindling draws an ambush)
+    const bi = { label: 'Ember Beacon', verb: 'Kindle' };
+    m.prop('beacon', 10.5, 21.5, { id: 'beacon_w', interact: bi, lvl: 8, waves: [[['husk', 3]], [['greyhound', 2], ['shade_archer', 1]]] });
+    m.prop('beacon', 50.6, 31, { id: 'beacon_e', interact: bi, lvl: 8, waves: [[['lantern_moth', 3]], [['husk', 2], ['ash_wraith', 1]]] });
+    m.prop('beacon', 37.6, 14.4, { id: 'beacon_n', interact: bi, lvl: 9, waves: [[['hollow_knight', 2]], [['husk', 2], ['shade_archer', 2]]] });
+    // ember braziers: checkpoints and warmth
+    const ei = { label: 'Ember Brazier', verb: 'Kindle' };
+    for (const [id, x, y] of [['eb_1', 29.6, 51], ['eb_2', 19, 47], ['eb_3', 28.4, 39.6], ['eb_4', 16.4, 30], ['eb_5', 44.6, 32.8], ['eb_6', 34.2, 23], ['eb_7', 29.4, 12.6]]) m.prop('deadbrazier', x, y, { id, interact: ei });
+    // chests
+    m.prop('goldchest', 41, 22.4, { id: 'gf_chest_ruin', chest: { tier: 3 } });
+    m.prop('chest', 8, 23.6, { id: 'gf_chest_west', chest: { tier: 2 } });
+    m.prop('goldchest', 56.6, 37, { id: 'gf_chest_lake', chest: { tier: 3 } });
+    m.prop('chest', 39.6, 41.6, { id: 'gf_chest_town', chest: { tier: 2 } });
+    // the land itself
+    const busy = (x, y) => Math.hypot(x - 32, y - 57) < 5 || Math.hypot(x - 13, y - 48) < 4.5 || Math.hypot(x - 32, y - 36) < 6 || (y < 13 && Math.abs(x - 32) < 8);
+    m.scatter([{ t: 'oak', w: 4 }, { t: 'pine', w: 3 }, { t: 'birch', w: 2 }, { t: 'deadtree', w: 1.5 }, { t: 'bush', w: 2 }, { t: 'flowerbush', w: 1.5 }, { t: 'rock', w: 1.5 }, { t: 'mossrock', w: 1 }, { t: 'stump', w: 0.8 }, { t: 'brokenpillar', w: 0.6 }],
+      3, 3, 61, 61, 170, (x, y, i, j) => !busy(x, y) && m.type(i, j) !== T.COBBLE && m.type(i, j) !== T.PLAZA && m.type(i, j) !== T.DIRT && m.type(i, j) !== T.STONE && m.type(i, j) !== T.SAND);
+    for (let k = 0; k < 10; k++) { const j = 37 + Math.floor(k * 1.3); const cx = 52 + Math.cos(k * 0.7) * 7.4; m.prop('reeds', cx, j + 0.4); }
+    m.spawn('from_gate', 32, 60.2, -Math.PI / 2);
+    m.spawn('from_keep', 32, 8.8, Math.PI / 2);
+    m.exit(30.4, 62.4, 33.6, 65, 'ashen', 'from_gate', 'Ashen Road', T.COBBLE);
+  },
+  populate(m, add) {
+    add.npc('wren', 13.6, 48.4, { behavior: 'idle', face: Math.PI * 0.4 });
+    add.npc('pell', 27.5, 32.2, { behavior: 'idle', face: Math.PI * 0.5, ghost: true });
+    add.npc('scout', 33.8, 55.4, { behavior: 'idle', face: Math.PI * 0.6 });
+    add.npc('scout2', 30.6, 59.4, { behavior: 'wander', radius: 1 });
+    add.npc('gorgrath', 34.4, 59.6, { behavior: 'idle', face: -Math.PI * 0.7, cond: () => Game.flag('arena_grand') });
+    add.npc('brugg', 28.8, 60.2, { behavior: 'idle', face: -Math.PI * 0.4, cond: () => Game.flag('arena_bronze') });
+    add.npc('sabine', 36.6, 58.8, { behavior: 'wander', radius: 0.8, cond: () => Game.flag('arena_silver') });
+    add.npc('ironjaw', 27.8, 56.4, { behavior: 'idle', face: -Math.PI * 0.6, cond: () => Game.flag('arena_gold') });
+    add.spawner({ type: 'greyhound', x: 44, y: 52, r: 3, count: 3, lvl: 8, respawn: 120 });
+    add.spawner({ type: 'greyhound', x: 18, y: 16, r: 3, count: 2, lvl: 9, respawn: 120 });
+    add.spawner({ type: 'husk', x: 30, y: 30, r: 4, count: 3, lvl: 8, respawn: 100 });
+    add.spawner({ type: 'husk', x: 24, y: 43, r: 2.5, count: 2, lvl: 8, respawn: 100 });
+    add.spawner({ type: 'husk', x: 39, y: 37, r: 2.5, count: 2, lvl: 8, respawn: 100 });
+    add.spawner({ type: 'lantern_moth', x: 52, y: 36, r: 3, count: 3, lvl: 8, respawn: 90 });
+    add.spawner({ type: 'lantern_moth', x: 46, y: 15, r: 3, count: 2, lvl: 9, respawn: 90 });
+    add.spawner({ type: 'lantern_moth', x: 20, y: 39, r: 2.5, count: 2, lvl: 8, respawn: 90 });
+    add.spawner({ type: 'shade_archer', x: 28, y: 19, r: 2, count: 2, lvl: 9, respawn: 140 });
+    add.spawner({ type: 'shade_archer', x: 38, y: 25.5, r: 1.5, count: 1, lvl: 9, respawn: 140 });
+    add.spawner({ type: 'hollow_knight', x: 36, y: 11, r: 2, count: 2, lvl: 9, respawn: 180 });
+    add.spawner({ type: 'ash_wraith', x: 12, y: 34, r: 2, count: 2, lvl: 8, respawn: 120 });
+  },
+  reads: {
+    hearth: ['THE HEART OF CINDERHOLD', 'A great brazier of black iron, cold for two centuries.', 'An inscription around the rim: "WHILE THIS FIRE BURNS, NO CHILD OF CINDERHOLD SHALL KNOW THE COLD."', 'Someone has scratched beneath it, much later: "liars"'],
+  },
+};
+
+// ======================================================= CINDERHOLD KEEP (dungeon)
+MAPS.cinderhold = {
+  id: 'cinderhold', name: 'Cinderhold Keep', subtitle: 'The Grey Knight keeps his oath', w: 34, h: 48, seed: 1010, base: T.PLAZA,
+  env: { sky: false, dark: true, hollow: true, music: 'cave', ambience: { cave: 0.6, wind: 0.1 }, ambient: '#3a3a4c' },
+  build(m) {
+    m.fill(T.VOID);
+    // rooms are stacked north-south with wide gaps, so a room's tall back wall never hides the next room
+    m.rect(12, 39, 21, 44, T.PLAZA);            // entrance hall
+    m.rect(15, 34, 17, 39, T.STONE);            // corridor
+    m.rect(7, 24, 26, 33, T.PLAZA);             // great hall
+    m.rect(1, 25, 5, 31, T.STONE); m.rect(5, 27, 7, 28, T.STONE);      // armory
+    m.rect(28, 25, 32, 31, T.STONE); m.rect(26, 27, 28, 28, T.STONE);  // library
+    m.rect(15, 18, 17, 24, T.STONE);            // north corridor
+    m.rect(11, 15, 22, 18, T.PLAZA);            // antechamber
+    m.rect(15, 9, 17, 15, T.STONE);             // throne corridor
+    m.rect(6, 1, 27, 9, T.PLAZA);               // throne room
+    wallify(m, 'wall', 2.5, 1.2);
+    m.noTuftRect(0, 0, m.w - 1, m.h - 1);
+    m.decal((ctx, P) => {
+      const [x, y] = P(16.5, 5.5); Props.rugDecal(ctx, x, y, 2, 6, ['#2a1a2a', '#5a1a2a', '#8a7a6a']);
+      const [x2, y2] = P(16.5, 28.5); Props.rugDecal(ctx, x2, y2, 3, 4, ['#2a1a2a', '#4a2a3a', '#7a6a5a']);
+    });
+    // entrance hall
+    m.prop('deadbrazier', 13.6, 40.6, { id: 'eb_keep', interact: { label: 'Ember Brazier', verb: 'Kindle' } });
+    m.prop('statue', 20, 40); m.prop('candles', 19.4, 43.4); m.prop('bones', 14, 43.4);
+    // great hall
+    for (const [x, y] of [[9.5, 25.5], [23.5, 25.5], [9.5, 31.5], [23.5, 31.5]]) m.prop('pillar', x, y, { v: 0 });
+    m.prop('deadbrazier', 12.5, 25, { id: 'kb_1', interact: { label: 'Brazier', verb: 'Kindle' } });
+    m.prop('deadbrazier', 20.5, 25, { id: 'kb_2', interact: { label: 'Brazier', verb: 'Kindle' } });
+    m.prop('banner', 14.4, 24.4, { bcol: '#5a2a32' }); m.prop('banner', 18.6, 24.4, { bcol: '#5a2a32' });
+    m.prop('board', 16.5, 24.6, { interact: { label: 'Faded Tapestry', verb: 'Read' }, read: 'tapestry' });
+    m.prop('roundtable', 11.5, 29); m.prop('roundtable', 21.5, 29); m.prop('stool', 10.5, 29); m.prop('stool', 12.5, 29); m.prop('stool', 21.5, 30); m.prop('bones', 17, 31.6);
+    // armory
+    m.prop('weaponrack', 2.6, 25.6); m.prop('goldchest', 2, 30, { id: 'keep_chest_armory', chest: { tier: 3 } }); m.prop('crate', 4.4, 30.6); m.prop('barrel', 4.6, 25.8);
+    // library
+    m.prop('shelf', 29.4, 25.3, { v: 0 }); m.prop('shelf', 31.2, 25.3, { v: 1 }); m.prop('chest', 31.4, 30, { id: 'keep_chest_library', chest: { tier: 2 } });
+    m.prop('board', 29, 29.6, { interact: { label: "Steward's Ledger", verb: 'Read' }, read: 'ledger' }); m.prop('candles', 28.6, 30.6);
+    // antechamber
+    m.prop('deadbrazier', 12.4, 15.8, { id: 'eb_ante', interact: { label: 'Ember Brazier', verb: 'Kindle' } });
+    m.prop('statue', 21, 15.8); m.prop('candles', 13.6, 17.6); m.prop('candles', 19.6, 17.6);
+    // throne room
+    m.prop('throne', 16.5, 2);
+    const ti = { label: 'Brazier', verb: 'Kindle' };
+    for (const [k, x, y] of [[1, 9.5, 3], [2, 23.5, 3], [3, 9.5, 7.6], [4, 23.5, 7.6]]) m.prop('emberbrazier', x, y, { id: 'throne_' + k, interact: ti });
+    for (const [x, y] of [[12, 1.6], [21, 1.6]]) m.prop('pillar', x, y, { v: 1 });
+    for (const [x, y] of [[7.2, 1.4], [25.8, 1.4]]) m.prop('banner', x, y, { bcol: '#5a2a32' });
+    m.prop('bones', 12, 7.4); m.prop('bones', 21.4, 5.6);
+    m.spawn('entrance', 16.5, 43.2, -Math.PI / 2);
+    m.exit(15, 44.6, 18, 49, 'greyfall', 'from_keep', 'Greyfall', T.PLAZA);
+    m.trigger({ id: 'throne', x0: 7, y0: 1.5, x1: 26, y1: 9.5 });
+  },
+  populate(m, add) {
+    add.spawner({ type: 'husk', x: 16.5, y: 41.5, r: 2, count: 2, lvl: 9, respawn: 150 });
+    add.spawner({ type: 'husk', x: 16.5, y: 28.5, r: 3, count: 3, lvl: 9, respawn: 150 });
+    add.spawner({ type: 'shade_archer', x: 10, y: 27.5, r: 1, count: 1, lvl: 9, respawn: 150 });
+    add.spawner({ type: 'shade_archer', x: 23, y: 27.5, r: 1, count: 1, lvl: 9, respawn: 150 });
+    add.spawner({ type: 'hollow_knight', x: 16.5, y: 21, r: 0.8, count: 1, lvl: 9, respawn: 200 });
+    add.spawner({ type: 'lantern_moth', x: 30, y: 28, r: 2, count: 2, lvl: 9, respawn: 120 });
+    add.spawner({ type: 'ash_wraith', x: 3, y: 28, r: 1.5, count: 1, lvl: 9, respawn: 150 });
+  },
+  reads: {
+    tapestry: ['A FADED TAPESTRY', 'Woven figures carry a great fire south through the snow, while behind them a crowned king stands alone at a closed gate.', 'Someone has slashed the cloth across the fire-bearers, again and again.'],
+    ledger: ["THE STEWARD'S LEDGER", '"Day 40 of the frost. The Hearth-keepers have taken the flame. They say they will return with help."', '"Day 52. They sealed the gate from the other side."', '"Day 60. The king no longer sleeps. He sits on the throne and watches the door. Sir Morrow will not leave his side."', 'The rest of the pages are grey and blank.'],
   },
 };
 
