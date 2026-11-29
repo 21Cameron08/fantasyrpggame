@@ -414,6 +414,7 @@ class Player extends Entity {
     if (this.dashCD > 0) return;
     if (pd.st < 16) { GameAudio.play('denied', { vol: 0.4 }); Game.flashStamina(); return; }
     pd.st -= 16; this.stamDelay = 0.6;
+    if (Arena.active) Arena.onDash();
     const d = dir || [Math.cos(this.face), Math.sin(this.face)];
     const sp = 13.5;
     this.dvx = d[0] * sp; this.dvy = d[1] * sp;
@@ -518,6 +519,7 @@ class Player extends Entity {
     Game.hurtFlash();
     GameAudio.play('playerHurt');
     if (S.thorns && src && src.hurt) src.hurt(S.thorns, ang + Math.PI, 1, true);
+    if (Arena.active) Arena.onPlayerHurt(dmg);
     if (this.state === 'charge' || this.state === 'free') { this.state = 'hurt'; this.hurtT = 0.18; this.chargeReady = false; }
     if (Game.pd.hp <= 0) { Game.pd.hp = 0; this.die(); }
     return true;
@@ -629,6 +631,17 @@ const ENEMIES = {
   lava_worm: { name: 'Lava Worm', hp: 72, dmg: 12, spd: 3.2, r: 0.4, xp: 29, gold: [3, 8], aggro: 8, range: 5, ai: 'burrower', sprite: 'worm', loot: { cinder_core: 0.4 }, height: 26, blood: '#ff7a2a', windup: 0.5, weight: 0.08, light: { r: 40, col: '#ff6a1a', a: 0.7 } },
   ash_wraith: { name: 'Ash Wraith', hp: 56, dmg: 14, spd: 2.2, r: 0.28, xp: 27, gold: [3, 8], aggro: 8, range: 1.4, ai: 'blinker', sprite: 'wraith', undead: true, fly: true, loot: { bone: 0.3 }, height: 22, blood: '#8a8a9a', windup: 0.4, weight: 0.8 },
   herald: { name: 'The Ashen Herald', hp: 1500, dmg: 24, spd: 2.6, r: 0.7, xp: 750, gold: [220, 320], aggro: 14, range: 2.8, ai: 'herald', sprite: 'herald', boss: true, loot: {}, height: 52, blood: '#c43ac4', windup: 0.6, weight: 0.1, light: { r: 70, col: '#ff6ae0', a: 0.6 } },
+  // ---- Coppergulch canyon
+  scorpion: { name: 'Canyon Scorpion', hp: 58, dmg: 12, spd: 2.8, r: 0.34, xp: 22, gold: [2, 6], aggro: 7, range: 1.6, ai: 'melee', sprite: 'scorpion', venom: true, loot: { scorpion_tail: 0.5 }, height: 14, blood: '#9ae04a', windup: 0.45, weight: 0.6 },
+  buzzard: { name: 'Gulch Buzzard', hp: 30, dmg: 9, spd: 4.2, r: 0.28, xp: 12, gold: [0, 3], aggro: 7.5, range: 1.4, ai: 'flyer', fly: true, pal: ['#2a1a10', '#5a3a24', '#a07048'], loot: { feather: 0.6 }, height: 12, blood: '#c42a3a', windup: 0.3, weight: 1 },
+  bandit: { name: 'Claim Jumper', hp: 64, dmg: 12, spd: 3.0, r: 0.3, xp: 22, gold: [4, 11], aggro: 7, range: 1.5, ai: 'melee', look: { skin: '#c88a60', hair: '#3a2414', hairStyle: 'short', top: '#7a4a2a', legs: '#4a3a2a', boots: '#2a1a10', hat: 'cowboy', hatCol: '#5a3a24', belt: '#2a1a10', gloves: '#3a2418' }, weapon: { kind: 'weapon', type: 'scimitar', palette: { blade: '#c8c8d8', bladeDark: '#6a6a7a', bladeLight: '#ffffff', hilt: '#8a5a2a', grip: '#4a2a14' } }, loot: { potion_red: 0.12 }, height: 21, blood: '#c42a3a', windup: 0.38, weight: 0.8, lootRoll: 0.14 },
+  bandit_xbow: { name: 'Claim Jumper Sharpshooter', hp: 44, dmg: 11, spd: 2.8, r: 0.28, xp: 20, gold: [4, 10], aggro: 9, range: 7, ai: 'ranged', bow: true, look: { skin: '#e0b088', hair: '#8a3a1a', hairStyle: 'long', top: '#5a4a3a', legs: '#4a3a2a', boots: '#2a1a10', hat: 'cowboy', hatCol: '#3a2a1a', belt: '#2a1a10' }, loot: { feather: 0.3 }, height: 21, blood: '#c42a3a', windup: 0.65, weight: 0.9, lootRoll: 0.12 },
+  snake_eye: { name: 'Snake-Eye Sal', title: 'Claim-jumper boss', hp: 520, dmg: 18, spd: 3.4, r: 0.32, xp: 220, gold: [80, 120], aggro: 8.5, range: 5.2, ai: 'charger', chargeSpd: 13, chargeDur: 0.45, venom: true, elite: true, named: true, miniboss: true, look: { skin: '#b07a50', hair: '#1a1a1a', hairStyle: 'long', top: '#2a3a2a', topTrim: '#c4a04a', legs: '#3a2a1a', boots: '#1a120c', hat: 'cowboy', hatCol: '#1a1a1a', hatBand: '#7ae04a', cape: '#3a5a2a', gloves: '#1a120c', beard: '#1a1a1a' }, weapon: { kind: 'weapon', type: 'kukri', palette: { blade: '#9ae04a', bladeDark: '#3a6a1a', bladeLight: '#e0ffb0', hilt: '#1a1a1a', grip: '#3a5a2a', glow: '#7ae04a' } }, weaponScale: 1.2, loot: { potion_big_red: 0.6 }, height: 22, blood: '#c42a3a', windup: 0.42, weight: 0.4, lootRoll: 0.5 },
+  // ---- Goblin Coliseum champions
+  champ_brugg: { name: 'Brugg the Boulder', title: 'Bronze Champion', hp: 360, dmg: 17, spd: 2.4, r: 0.42, xp: 120, gold: [0, 0], aggro: 20, range: 1.9, ai: 'melee', heavy: true, champion: true, look: { species: 'goblin', skin: '#6a8a3a', hair: '#1a1a1a', hairStyle: 'bald', top: '#8a5a2a', legs: '#4a3a2a', boots: '#2a1a10', paint: true, belt: '#c49a2a', gloves: '#5a3a1a', helm: 'horned', helmCol: '#6a5a4a' }, weapon: { kind: 'weapon', type: 'club', palette: { blade: '#8a6040', bladeDark: '#4a2e18', bladeLight: '#b88a5a', hilt: '#4a2e18', grip: '#3a2414' } }, weaponScale: 1.5, scale: 2, loot: {}, height: 40, blood: '#c42a3a', windup: 0.6, weight: 0.18 },
+  champ_sabine: { name: 'Sabine the Swift', title: 'Silver Champion', hp: 380, dmg: 16, spd: 3.8, r: 0.3, xp: 160, gold: [0, 0], aggro: 20, range: 5.5, ai: 'charger', chargeSpd: 14, chargeDur: 0.42, champion: true, look: { skin: '#f0c8a0', hair: '#e8e0f0', hairStyle: 'ponytail', top: '#2a4a9a', topTrim: '#e8e0f0', legs: '#1a1a3a', boots: '#2a1a2a', hat: 'feather', hatCol: '#1a2a6a', cape: '#6a1a3a', gloves: '#e8e0f0' }, weapon: { kind: 'weapon', type: 'rapier', palette: { blade: '#e8f0ff', bladeDark: '#8a9ab0', bladeLight: '#ffffff', hilt: '#c8c8d8', grip: '#2a2a6a', glow: '#a0d0ff' } }, weaponScale: 1.2, loot: {}, height: 22, blood: '#c42a3a', windup: 0.4, weight: 0.5 },
+  champ_ironjaw: { name: 'Ironjaw', title: 'Gold Champion', hp: 640, dmg: 20, spd: 2.1, r: 0.44, xp: 220, gold: [0, 0], aggro: 20, range: 2.1, ai: 'warden', noSummon: true, shield: true, shieldCol: { main: '#8a7a5a', dark: '#4a3a2a', light: '#c4b48a', trim: '#ffd34a' }, slamCol: '#ffd34a', heavy: true, champion: true, look: { species: 'goblin', skin: '#5a7a3a', hair: '#1a1a1a', hairStyle: 'bald', top: '#7a7a8a', plate: true, legs: '#4a4a5a', boots: '#2a2a3a', helm: 'helm', helmCol: '#8a8a9a', helmTrim: '#ffd34a', belt: '#3a2a1a', beard: '#8a8a9a' }, weapon: { kind: 'weapon', type: 'warhammer', palette: { blade: '#8a8a9a', bladeDark: '#4a4a5a', bladeLight: '#d0d0e0', hilt: '#4a2e18', grip: '#3a2414', glow: '#ffd34a' } }, weaponScale: 1.3, scale: 2, loot: {}, height: 42, blood: '#c42a3a', windup: 0.6, weight: 0.12 },
+  champ_gorgrath: { name: 'Gorgrath the Undefeated', title: 'Grand Champion', hp: 1200, dmg: 23, spd: 2.8, r: 0.7, xp: 600, gold: [0, 0], aggro: 20, range: 2.6, ai: 'boss', boss: true, champion: true, bossVariant: 'gladiator', bossWeapon: { kind: 'weapon', type: 'battleaxe', palette: { blade: '#d0d0e0', bladeDark: '#6a6a7a', bladeLight: '#ffffff', hilt: '#c49a2a', grip: '#6a1a1a', glow: '#ffd34a' } }, summonTypes: ['grunt', 'grunt', 'archer'], summonMsg: 'Gorgrath calls in his sparring partners!', enrageMsg: 'The crowd chants GOR-GRATH! He is ENRAGED!', loot: {}, height: 44, blood: '#c42a3a', windup: 0.6, weight: 0.12 },
   grubnak: { name: 'Chief Grubnak Rotfang', hp: 900, dmg: 20, spd: 2.7, r: 0.7, xp: 400, gold: [120, 180], aggro: 11, range: 2.6, ai: 'boss', loot: {}, height: 44, blood: '#c42a3a', windup: 0.6, weight: 0.12, boss: true },
 };
 
@@ -719,7 +732,7 @@ class Enemy extends Entity {
     this.state = 'chase'; this.st = 0; this.alert = 0.8;
     if (this.T.miniboss && !this.introduced) {
       this.introduced = true;
-      UI.bossBar(this); UI.banner(this.name, this.T.undead ? 'Guardian of the crypt' : 'Bounty target', '#ff8a5a');
+      UI.bossBar(this); UI.banner(this.name, this.T.title || (this.T.undead ? 'Guardian of the crypt' : 'Bounty target'), '#ff8a5a');
       if (this.T.music) GameAudio.setMusic('boss');
       GameAudio.play(this.T.undead ? 'bossRoar' : 'bossRoar', { pitch: this.T.undead ? 0.7 : 1.3, vol: 0.7 });
     }
@@ -800,7 +813,9 @@ class Enemy extends Entity {
     }
     if (T.ai === 'charger') {
       if (dist > 2.2 && (dist > T.range * 0.9 || !map.los(this.x, this.y, P.x, P.y))) this.walk(map, dx / dist, dy / dist, T.spd * slow, dt);
+      else if (!T.sprite && dist < 2.6) this.walk(map, -dx / dist, -dy / dist, T.spd * 0.75 * slow, dt);
       else this.anim = 'idle';
+      this.face = toP;
       if (this.cd <= 0 && dist < T.range && map.los(this.x, this.y, P.x, P.y)) { this.state = 'windup'; this.st = 0; this.windupT = T.windup; GameAudio.play('charge', { vol: 0.3, pitch: 1.6 }); }
       return;
     }
@@ -849,8 +864,9 @@ class Enemy extends Entity {
     if (T.ai === 'lunger') { this.kx = Math.cos(toP) * 12; this.ky = Math.sin(toP) * 12; this.atkDur = 0.3; GameAudio.play('swing', { pitch: 1.3, vol: 0.5 }); return; }
     if (T.ai === 'flyer') { this.kx = Math.cos(toP) * 10; this.ky = Math.sin(toP) * 10; this.atkDur = 0.3; return; }
     if (T.ai === 'charger') {
-      this.chargeDir = toP; this.atkDur = 0.85; this.hitDone = false;
-      GameAudio.play('dash', { pitch: 0.7 }); FX.dust(this.x, this.y, 6, '#8a6a4a');
+      this.chargeDir = toP; this.atkDur = T.chargeDur || 0.85; this.hitDone = false;
+      GameAudio.play('dash', { pitch: T.sprite ? 0.7 : 1.2 }); FX.dust(this.x, this.y, 6, '#8a6a4a');
+      if (!T.sprite) FX.smear({ x: this.x, y: this.y, z: this.gz + 10, plane: 'line', dir: toP, r0: 0.1, r1: 2.2, dur: 0.14, fade: 0.2, cols: ['#3a5a8a', '#a0d0ff', '#ffffff'], follow: this, w: 0.18 });
       return;
     }
     if (T.ai === 'burrower') {
@@ -936,11 +952,11 @@ class Enemy extends Entity {
     if (T.ai === 'boss') { this.bossAttackUpdate(dt, map, P, dist, toP); return; }
     if (T.ai === 'herald') { this.heraldAttackUpdate(dt, map, P, dist, toP); return; }
     if (T.ai === 'charger') {
-      const sp = 10, ox = this.x, oy = this.y;
+      const sp = T.chargeSpd || 10, ox = this.x, oy = this.y;
       map.move(this, Math.cos(this.chargeDir) * sp * dt, Math.sin(this.chargeDir) * sp * dt);
-      this.animDist += sp * dt; this.face = this.chargeDir; this.anim = 'walk';
-      if (Math.random() < 0.7) FX.ember(this.x, this.y, 2);
-      if (!this.hitDone && Math.hypot(P.x - this.x, P.y - this.y) < 0.75 + P.r) { if (P.hurt(this.dmg, this.chargeDir, 9, this)) this.hitDone = true; }
+      this.animDist += sp * dt; this.face = this.chargeDir; this.anim = T.sprite ? 'walk' : 'atk'; this.animFrame = 1;
+      if (Math.random() < 0.7) { if (T.sprite) FX.ember(this.x, this.y, 2); else FX.dust(this.x, this.y, 1, '#d4c4a0'); }
+      if (!this.hitDone && Math.hypot(P.x - this.x, P.y - this.y) < 0.75 + P.r) { if (P.hurt(this.dmg, this.chargeDir, 9, this)) { this.hitDone = true; if (T.venom) Game.applyPoison(3); } }
       const blocked = Math.hypot(this.x - ox, this.y - oy) < sp * dt * 0.3;
       if (this.st > this.atkDur || blocked) {
         if (blocked) { this.stun = 1.1; FX.shake(2.5, 0.15); GameAudio.play('hitMetal', { vol: 0.4 }); FX.text(this.x, this.y, 20, 'DAZED', '#ffe066'); }
@@ -969,7 +985,7 @@ class Enemy extends Entity {
     if (!this.hitDone && dist < (T.ai === 'melee' || T.ai === 'warden' ? T.range + 0.3 : 0.9) + P.r) {
       const ang = Math.atan2(P.y - this.y, P.x - this.x);
       const within = T.ai === 'melee' || T.ai === 'warden' ? Math.abs(U.angleDiff(this.face, ang)) < 1.3 : true;
-      if (within && P.hurt(this.dmg, ang, T.heavy ? 8 : 4, this)) this.hitDone = true;
+      if (within && P.hurt(this.dmg, ang, T.heavy ? 8 : 4, this)) { this.hitDone = true; if (T.venom) Game.applyPoison(3); }
     }
     if (this.st >= (this.atkDur || 0.3)) { this.state = 'recover'; this.st = 0; this.recT = T.heavy ? 0.8 : 0.5; this.cd = U.rand(1.0, 1.8); }
   }
@@ -1068,7 +1084,7 @@ class Enemy extends Entity {
     const spd = this.T.spd * (this.enraged ? 1.35 : 1);
     // summon at thresholds
     if (this.phase === 0 && hpK < 0.66) { this.phase = 1; this.summon(3); }
-    if (this.phase === 1 && hpK < 0.35) { this.phase = 2; this.summon(4); GameAudio.play('bossRoar'); FX.shake(8, 0.6); FX.flash('#ff3a3a', 0.3); Game.toast('Grubnak is ENRAGED!', '#ff5a5a'); }
+    if (this.phase === 1 && hpK < 0.35) { this.phase = 2; this.summon(4); GameAudio.play('bossRoar'); FX.shake(8, 0.6); FX.flash('#ff3a3a', 0.3); Game.toast(this.T.enrageMsg || 'Grubnak is ENRAGED!', '#ff5a5a'); }
     if (dist > 2.2) this.walk(map, Math.cos(toP), Math.sin(toP), spd, dt);
     else this.anim = 'idle';
     this.face = toP;
@@ -1086,11 +1102,12 @@ class Enemy extends Entity {
   }
   summon(n) {
     GameAudio.play('bossRoar');
-    Game.toast('Grubnak calls for his raiders!', '#ffb04a');
+    Game.toast(this.T.summonMsg || 'Grubnak calls for his raiders!', '#ffb04a');
+    const types = this.T.summonTypes || ['grunt', 'grunt', 'archer'];
     for (let i = 0; i < n; i++) {
-      const [x, y] = Game.map.findEmpty(this.x, this.y, 5);
-      const e = new Enemy(i % 3 === 2 ? 'archer' : 'grunt', x, y, this.lvl - 1);
-      e.state = 'chase';
+      const [x, y] = Game.map.findEmpty(this.x, this.y, this.arena ? 3 : 5);
+      const e = new Enemy(types[i % types.length], x, y, this.lvl - 1);
+      e.state = 'chase'; if (this.arena) { e.arena = true; e.minion = true; }
       Game.map.entities.push(e);
       FX.burst(x, y, 4, 12, { col: ['#5a4a3a', '#8a7a5a'], sp: 2, vz: 60 });
       FX.smoke(x, y, 4, { size: 4, a: 0.6 });
@@ -1156,6 +1173,7 @@ class Enemy extends Entity {
   hurt(dmg, ang, knock, quiet, crit) {
     if (this.dead) return;
     this.hp -= dmg;
+    if (this.arena) Arena.onHit(this, dmg, crit);
     this.flash = 0.12;
     const wt = this.T.weight * 2.4;
     this.kx += Math.cos(ang) * knock * wt; this.ky += Math.sin(ang) * knock * wt;
@@ -1180,17 +1198,20 @@ class Enemy extends Entity {
     // rewards
     const xp = Math.round(T.xp * (1 + (this.lvl - 1) * 0.25));
     Pickup.orbs(this.x, this.y, xp);
-    const g = U.randInt(T.gold[0], T.gold[1]) * (1 + (this.lvl - 1) * 0.15) * (1 + (Game.stats.gold || 0));
-    Pickup.coins(this.x, this.y, Math.round(g));
-    for (const id in T.loot) if (Math.random() < T.loot[id]) Pickup.drop(this.x, this.y, Items.make(id));
-    if (Math.random() < (T.lootRoll || 0.06)) Pickup.drop(this.x, this.y, Items.rollLoot(this.lvl, 0));
+    if (!this.arena) {
+      const g = U.randInt(T.gold[0], T.gold[1]) * (1 + (this.lvl - 1) * 0.15) * (1 + (Game.stats.gold || 0));
+      Pickup.coins(this.x, this.y, Math.round(g));
+      for (const id in T.loot) if (Math.random() < T.loot[id]) Pickup.drop(this.x, this.y, Items.make(id));
+      if (Math.random() < (T.lootRoll || 0.06)) Pickup.drop(this.x, this.y, Items.rollLoot(this.lvl, 0));
+    }
     const kw = Game.weapon();
-    Quests.emit('kill', { type: this.type, map: Game.map.id, camp: !!(this.spawner && this.spawner.camp), undead: !!T.undead, bow: !!(kw && (kw.cls === 'bow' || kw.cls === 'crossbow')) });
-    if (T.miniboss) { UI.bossBar(null); if (T.music) GameAudio.setMusic(Game.map.env.music); Game.setFlag('slain_' + this.type); if (Math.random() < 0.35) Pickup.drop(this.x, this.y, Items.rollUnique(Game.pd.level + 1) || Items.rollLoot(this.lvl + 1, 1)); }
+    Quests.emit('kill', { type: this.type, map: Game.map.id, camp: !!(this.spawner && this.spawner.camp), undead: !!T.undead, bow: !!(kw && (kw.cls === 'bow' || kw.cls === 'crossbow')), arena: !!this.arena });
+    if (T.miniboss && !this.arena) { UI.bossBar(null); if (T.music) GameAudio.setMusic(Game.map.env.music); Game.setFlag('slain_' + this.type); if (Math.random() < 0.35) Pickup.drop(this.x, this.y, Items.rollUnique(Game.pd.level + 1) || Items.rollLoot(this.lvl + 1, 1)); }
     Game.onEnemyDeath(this);
     Game.pd.kills[this.type] = (Game.pd.kills[this.type] || 0) + 1;
     if (this.spawner) this.spawner.alive = this.spawner.alive.filter((e) => e !== this);
-    if (T.boss) { if (this.type === 'herald') Game.onHeraldDefeated(this); else Game.onBossDefeated(this); }
+    if (this.arena) Arena.onKill(this);
+    else if (T.boss) { if (this.type === 'herald') Game.onHeraldDefeated(this); else Game.onBossDefeated(this); }
   }
 
   draw(ctx, X, Y) {
@@ -1232,22 +1253,27 @@ class Enemy extends Entity {
     } else if (T.ai === 'boss') {
       const a = this.state === 'windup' ? 'atk' : anim;
       const f = this.state === 'windup' ? 0 : this.state === 'attack' ? 1 : frame;
-      const spr = Sprites.bigGoblin(view, a, f, this.enraged);
+      const spr = Sprites.bigGoblin(view, a, f, this.enraged, T.bossVariant);
       if (view === 'b') this.drawBossCleaver(ctx, X, Yz, flip, a, f);
       Sprites.blit(ctx, spr, X, Yz, flip, flash, alpha);
       if (view !== 'b') this.drawBossCleaver(ctx, X, Yz, flip, a, f);
       if (this.leaping) { /* target marker drawn in ground pass */ }
     } else {
       const spr = Sprites.humanoid(T.look, view, anim === 'hurt' ? 'hurt' : anim, anim === 'atk' ? (this.animFrame || 0) : frame);
-      if (view === 'b') this.drawHeld(ctx, X, Yz, flip, view);
-      Sprites.blit(ctx, spr, X, Yz, flip, flash, alpha);
-      if (view !== 'b') this.drawHeld(ctx, X, Yz, flip, view);
+      const sc = T.scale || 1;
+      let hx = X, hy = Yz;
+      if (sc !== 1) { ctx.save(); ctx.translate(X, Yz); ctx.scale(sc, sc); hx = 0; hy = 0; }
+      if (view === 'b') this.drawHeld(ctx, hx, hy, flip, view);
+      Sprites.blit(ctx, spr, hx, hy, flip, flash, alpha);
+      if (view !== 'b') this.drawHeld(ctx, hx, hy, flip, view);
+      if (sc !== 1) ctx.restore();
     }
     if (this.alert > 0 && !T.boss) { const a = Math.floor(this.alert * 10) % 2; Px.text(ctx, '!', X + 1, Yz - this.height - 10 - (a ? 1 : 0), '#ffe066', { outline: '#170e22', align: 'center', scale: 1 }); }
   }
   drawCustom(ctx, X, Yz, view, flip, flash, alpha, anim, frame) {
     const T = this.T, sp = T.sprite;
     if (sp === 'imp') Sprites.blit(ctx, Sprites.imp(Math.floor(this.t * 12) % 3), X, Yz, flip, flash, alpha);
+    else if (sp === 'scorpion') Sprites.blit(ctx, Sprites.scorpion(Math.floor(this.animDist * 5) % 2, this.state === 'attack' || (this.state === 'windup' && this.st > this.windupT * 0.5)), X, Yz, flip, flash, alpha);
     else if (sp === 'beetle') {
       const charging = this.state === 'attack' || this.state === 'windup';
       const shake = this.state === 'windup' ? Math.round(Math.sin(this.t * 60)) : 0;
@@ -1285,7 +1311,7 @@ class Enemy extends Entity {
   drawHeld(ctx, X, Y, flip, view) {
     const T = this.T;
     if (T.shield && view !== 'b') {
-      const sh = Icons.get({ kind: 'armor', slot: 'shield', style: 'knight', palette: { main: '#3a3448', dark: '#1e1a28', light: '#5a5070', trim: '#c43ac4' } });
+      const sh = Icons.get({ kind: 'armor', slot: 'shield', style: 'knight', palette: T.shieldCol || { main: '#3a3448', dark: '#1e1a28', light: '#5a5070', trim: '#c43ac4' } });
       ctx.drawImage(sh, Math.round(X + (flip ? 0 : -14)), Math.round(Y - 19));
     }
     if (T.bow) {
@@ -1311,7 +1337,7 @@ class Enemy extends Entity {
   }
   drawBossCleaver(ctx, X, Y, flip, a, f) {
     const h = Sprites.bigGoblinHand(a, f);
-    const icon = Icons.get({ kind: 'weapon', type: 'cleaver', palette: { blade: '#8a8a9a', bladeDark: '#4a4a5a', bladeLight: '#c8c8d8', hilt: '#4a2e18', grip: '#3a2414', glow: this.enraged ? '#ff3a3a' : undefined } });
+    const icon = Icons.get(this.T.bossWeapon || { kind: 'weapon', type: 'cleaver', palette: { blade: '#8a8a9a', bladeDark: '#4a4a5a', bladeLight: '#c8c8d8', hilt: '#4a2e18', grip: '#3a2414', glow: this.enraged ? '#ff3a3a' : undefined } });
     let ang = a === 'atk' ? (f === 0 ? -2.2 : 0.6) : 1.0;
     if (this.state === 'attack' && this.bossMove === 'cleave') ang = screenAngle(this.face);
     if (flip) ang = Math.PI - ang;
@@ -1322,7 +1348,7 @@ class Enemy extends Entity {
     ctx.drawImage(icon, -3, -12);
     ctx.restore();
   }
-  shadowSize() { if (this.submerged) return [0, 0]; const s = this.T.boss ? 2.6 : this.T.big || this.T.sprite === 'golem' ? 1.8 : 1; return [7 * s * (this.fly ? 0.6 : 1), 3 * s * (this.fly ? 0.6 : 1)]; }
+  shadowSize() { if (this.submerged) return [0, 0]; const s = this.T.boss ? 2.6 : this.T.scale ? this.T.scale * 0.9 : this.T.big || this.T.sprite === 'golem' ? 1.8 : 1; return [7 * s * (this.fly ? 0.6 : 1), 3 * s * (this.fly ? 0.6 : 1)]; }
 }
 
 // ============================================================ PROJECTILES

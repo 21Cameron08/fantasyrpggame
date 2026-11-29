@@ -314,6 +314,89 @@ const Quests = (() => {
       rewards: { xp: 260, gold: 60, items: ['boombow'], take: { cinder_core: 5 } },
       tree: { col: 6, row: 2 },
     },
+    // ------------------------------------------------------------ COPPERGULCH
+    sq_claim: {
+      type: 'side', title: 'Claim Jumpers', giver: 'tamsin', level: 4,
+      desc: "A gang of claim jumpers led by Snake-Eye Sal has been raiding the Coppergulch diggings and stole Foreman Hargan's mining claim. Marshal Tamsin wants them run out of the canyon.",
+      stages: [
+        { text: 'Drive the claim jumpers out of the canyon', obj: [{ type: 'kill', target: 'bandit', count: 5, label: 'Claim jumpers' }, { type: 'kill', target: 'snake_eye', count: 1, label: 'Defeat Snake-Eye Sal' }] },
+        { text: "Return the stolen deed to Foreman Hargan", obj: [{ type: 'talk', target: 'hargan', label: 'Talk to Foreman Hargan' }] },
+      ],
+      rewards: { xp: 320, gold: 160, items: ['snakebite'], take: { claim_deed: 1 } },
+      tree: { col: 7, row: 0 },
+    },
+    sq_goldfever: {
+      type: 'side', title: 'Gold Fever', giver: 'hargan', level: 4,
+      desc: 'With his claim back, Foreman Hargan needs gold ore to pay the miners. The richest veins glitter along the canyon walls, where the scorpions nest.',
+      prereq: ['sq_claim'],
+      stages: [
+        { text: 'Mine gold ore from the canyon veins', obj: [{ type: 'collect', target: 'gold_ore', count: 5, label: 'Gold Ore' }] },
+        { text: 'Bring the ore to Foreman Hargan', obj: [{ type: 'talk', target: 'hargan', label: 'Talk to Foreman Hargan' }] },
+      ],
+      rewards: { xp: 220, gold: 200, items: ['@miner_ring'], take: { gold_ore: 5 } },
+      tree: { col: 7, row: 1 },
+    },
+    sq_glimmer: {
+      type: 'side', title: 'A Glimmer of Magic', giver: 'zelda', level: 4,
+      desc: "Madame Zelda, Coppergulch's goblin fortune-teller, can pour magic into a blade. Her crystal ball cracked, though, and she needs fresh Cave Crystals before she can work.",
+      stages: [
+        { text: 'Gather Cave Crystals', obj: [{ type: 'collect', target: 'crystal', count: 3, label: 'Cave Crystals (Rotfang Den)' }] },
+        { text: 'Bring them to Madame Zelda', obj: [{ type: 'talk', target: 'zelda', label: 'Talk to Madame Zelda' }] },
+      ],
+      rewards: { xp: 180, gold: 0, items: ['potion_gold'], take: { crystal: 3 } },
+      tree: { col: 7, row: 2 },
+    },
+    sq_saloon: {
+      type: 'side', title: 'Hot Enough for Ya?', giver: 'brindle', level: 4,
+      desc: "Ma Brindle's famous Fire Chili needs a kick, and she swears by the venom sacs of canyon scorpions. 'Cooked proper, it's perfectly safe. Mostly.'",
+      stages: [
+        { text: 'Collect Scorpion Stingers', obj: [{ type: 'collect', target: 'scorpion_tail', count: 4, label: 'Scorpion Stingers' }] },
+        { text: 'Bring them to Ma Brindle', obj: [{ type: 'talk', target: 'brindle', label: 'Talk to Ma Brindle' }] },
+      ],
+      rewards: { xp: 160, gold: 40, items: ['chili', 'chili', 'chili', 'cactus_juice', 'cactus_juice'], take: { scorpion_tail: 4 } },
+      tree: { col: 7, row: 3 },
+    },
+    // ------------------------------------------------------------ GOBLIN COLISEUM
+    sq_bronze: {
+      type: 'side', title: 'Fresh Blood', giver: 'gizmo', level: 3,
+      desc: 'Beneath Coppergulch lies the Goblin Coliseum, where fighters battle for gold, glory and the roar of the crowd. Gizmo Goldtooth, the ringmaster, thinks you have potential. Prove it in the Bronze Cup.',
+      stages: [
+        { text: 'Win the Bronze Cup in the Goblin Coliseum', obj: [{ type: 'flag', target: 'arena_bronze', label: 'Win the Bronze Cup' }] },
+        { text: 'Collect your laurels from Gizmo', obj: [{ type: 'talk', target: 'gizmo', label: 'Talk to Gizmo Goldtooth' }] },
+      ],
+      rewards: { xp: 150, gold: 0, items: ['@gladiator_piece'] },
+      tree: { col: 8, row: 0 },
+    },
+    sq_silver: {
+      type: 'side', title: 'Rising Star', giver: 'gizmo', level: 5, prereq: ['sq_bronze'],
+      desc: "The crowd is starting to chant your name. Gizmo has booked you into the Silver Cup, where Sabine the Swift has never lost a bout.",
+      stages: [
+        { text: 'Win the Silver Cup', obj: [{ type: 'flag', target: 'arena_silver', label: 'Win the Silver Cup' }] },
+        { text: 'Report to Gizmo', obj: [{ type: 'talk', target: 'gizmo', label: 'Talk to Gizmo Goldtooth' }] },
+      ],
+      rewards: { xp: 260, gold: 0, items: ['@gladiator_piece', '@gladiator_piece'] },
+      tree: { col: 8, row: 1 },
+    },
+    sq_gold: {
+      type: 'side', title: 'Crowd Favorite', giver: 'gizmo', level: 7, prereq: ['sq_silver'],
+      desc: 'The Gold Cup is the big leagues: golems, knights and Ironjaw, the goblin who has never taken a step backwards in his life.',
+      stages: [
+        { text: 'Win the Gold Cup', obj: [{ type: 'flag', target: 'arena_gold', label: 'Win the Gold Cup' }] },
+        { text: 'Report to Gizmo', obj: [{ type: 'talk', target: 'gizmo', label: 'Talk to Gizmo Goldtooth' }] },
+      ],
+      rewards: { xp: 380, gold: 0, items: ['@gladiator_set'] },
+      tree: { col: 8, row: 2 },
+    },
+    sq_grand: {
+      type: 'side', title: 'The Undefeated', giver: 'gizmo', level: 9, prereq: ['sq_gold'],
+      desc: 'Three hundred bouts. Three hundred wins. Gorgrath the Undefeated has held the Grand Champion title for eleven years. Tonight, someone takes it from him.',
+      stages: [
+        { text: 'Win the Grand Melee and defeat Gorgrath', obj: [{ type: 'flag', target: 'arena_grand', label: 'Defeat Gorgrath the Undefeated' }] },
+        { text: 'Claim your title from Gizmo', obj: [{ type: 'talk', target: 'gizmo', label: 'Talk to Gizmo Goldtooth' }] },
+      ],
+      rewards: { xp: 700, gold: 0, items: ['champions_glory'] },
+      tree: { col: 8, row: 3 },
+    },
   };
   for (const id in DEFS) DEFS[id].id = id;
 
@@ -387,6 +470,9 @@ const Quests = (() => {
     if (spec === '@ranger_armor') return ['chest', 'legs'].map((sl) => { const a = Items.genArmor(L + 1, { rarity: 3, style: 'ranger', slot: sl }); a.name = 'Ashwatch ' + (sl === 'chest' ? 'Coat' : 'Leggings'); return a; });
     if (spec === '@goblin_set') return ['head', 'chest'].map((sl) => { const a = Items.genArmor(L + 1, { rarity: 3, style: 'goblin', slot: sl }); a.name = "Gutz's Clan " + (sl === 'head' ? 'Goggles' : 'Vest'); return a; });
     if (spec === '@bard_amulet') { const r = Items.genTrinket(L, { slot: 'amulet', rarity: 3 }); r.name = "Fizzwick's Lucky Pick"; r.stats.spi = (r.stats.spi || 0) + 3; r.stats.regen = (r.stats.regen || 0) + 0.8; return r; }
+    if (spec === '@miner_ring') { const r = Items.genTrinket(L, { slot: 'ring', rarity: 3 }); r.name = "Hargan's Lucky Nugget"; r.stats.gold = (r.stats.gold || 0) + 0.2; return r; }
+    if (spec === '@gladiator_piece') { const a = Items.genArmor(L + 1, { rarity: 2, style: 'gladiator', slot: U.pick(['head', 'hands', 'legs', 'feet', 'shield']) }); return a; }
+    if (spec === '@gladiator_set') return ['head', 'chest', 'legs'].map((sl) => { const a = Items.genArmor(L + 1, { rarity: 3, style: 'gladiator', slot: sl }); a.name = "Champion's " + a.name.split(' ').slice(-1)[0]; return a; });
     if (spec === '@lucky_ring') { const r = Items.genTrinket(L, { slot: 'ring', rarity: 2 }); r.name = "Mittens' Bell"; r.stats.move = (r.stats.move || 0) + 0.04; r.stats.gold = (r.stats.gold || 0) + 0.1; return r; }
     return Items.make(spec);
   }
@@ -409,7 +495,7 @@ const Quests = (() => {
         const need = o.count || 1;
         if (s.prog[k] >= need) return;
         if (o.type === 'kill' && type === 'kill') {
-          if (o.target === data.type || (o.target === 'camp' && data.camp) || (o.target === 'slime' && data.type.startsWith('slime') && data.type !== 'slime_king') || (o.target === 'wolf' && data.type.startsWith('wolf')) || (o.target === 'undead' && data.undead) || (o.target === 'bowkill' && data.bow)) { s.prog[k]++; changed = true; }
+          if (o.target === data.type || (o.target === 'camp' && data.camp) || (o.target === 'slime' && data.type.startsWith('slime') && data.type !== 'slime_king') || (o.target === 'wolf' && data.type.startsWith('wolf')) || (o.target === 'undead' && data.undead) || (o.target === 'bowkill' && data.bow) || (o.target === 'bandit' && data.type.startsWith('bandit'))) { s.prog[k]++; changed = true; }
         } else if (o.type === 'interact' && type === 'interact' && o.target === data) { s.prog[k]++; changed = true; }
         else if (o.type === 'enter' && type === 'enter' && o.target === data) { s.prog[k] = 1; changed = true; }
         else if (o.type === 'flag' && type === 'flag' && o.target === data) { s.prog[k] = 1; changed = true; }
@@ -428,6 +514,7 @@ const Quests = (() => {
     const stg = DEFS[id].stages[s.stage];
     let changed = false;
     stg.obj.forEach((o, k) => {
+      if (o.type === 'flag' && Game.flag(o.target) && !s.prog[k]) { s.prog[k] = 1; changed = true; return; }
       if (o.type !== 'collect') return;
       const c = Math.min(o.count, Game.countItem(o.target));
       if (c !== s.prog[k]) { if (c > s.prog[k]) Game.toast(`${o.label}: ${c}/${o.count}`, '#c8d8ff'); s.prog[k] = c; changed = true; }

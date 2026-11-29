@@ -157,6 +157,7 @@ const Items = (() => {
     { id: 'goblin', name: 'Goblinwork', lvl: 3, mult: 1.2, helm: 'goggles', pal: { main: '#7a8a4a', dark: '#4a5a2a', light: '#a8b86a', trim: '#c42a2a' } },
     { id: 'chain', name: 'Chainmail', lvl: 4, mult: 1.45, helm: 'helm', plate: false, pal: { main: '#9aa0b8', dark: '#5a6078', light: '#d0d4e4', trim: '#6a4a2a' } },
     { id: 'ranger', name: 'Ranger', lvl: 5, mult: 1.4, helm: 'hood', pal: { main: '#3a7a4a', dark: '#1a4a2a', light: '#6aaa6a', trim: '#c4a04a' } },
+    { id: 'gladiator', name: 'Gladiator', lvl: 6, mult: 1.75, helm: 'helm', plate: true, icon: 'plate', pal: { main: '#b4442a', dark: '#6a1a10', light: '#e87a5a', trim: '#ffd34a' } },
     { id: 'plate', name: 'Plate', lvl: 8, mult: 2.0, helm: 'helm', plate: true, pal: { main: '#b8c0d8', dark: '#6a7290', light: '#f0f4ff', trim: '#ffd34a' } },
     { id: 'knight', name: 'Knight', lvl: 11, mult: 2.5, helm: 'helm', plate: true, pal: { main: '#3a5ab0', dark: '#1a2a6a', light: '#8ab0ff', trim: '#ffd34a' } },
     { id: 'mystic', name: 'Mystic', lvl: 12, mult: 2.3, helm: 'wizard', pal: { main: '#6a3ab0', dark: '#3a1a6a', light: '#b48aff', trim: '#6ad8ff' } },
@@ -164,12 +165,12 @@ const Items = (() => {
     { id: 'royal', name: 'Royal', lvl: 18, mult: 3.4, helm: 'crown', plate: true, pal: { main: '#c42a3a', dark: '#6a0a1a', light: '#ff7a8a', trim: '#ffd34a' } },
   ];
   const ASLOTS = {
-    head: { name: 'Helm', names: { cloth: 'Cap', leather: 'Hood', goblin: 'Goggles', chain: 'Coif', ranger: 'Hood', plate: 'Helm', knight: 'Greathelm', mystic: 'Hat', bone: 'Skullhelm', royal: 'Crown' }, armor: 3, hp: 6 },
-    chest: { name: 'Armor', names: { cloth: 'Tunic', leather: 'Jerkin', goblin: 'Vest', chain: 'Hauberk', ranger: 'Coat', plate: 'Cuirass', knight: 'Plate', mystic: 'Robe', bone: 'Carapace', royal: 'Regalia' }, armor: 7, hp: 12 },
-    hands: { name: 'Gloves', names: { cloth: 'Wraps', leather: 'Gloves', goblin: 'Mitts', chain: 'Gauntlets', ranger: 'Bracers', plate: 'Gauntlets', knight: 'Gauntlets', mystic: 'Gloves', bone: 'Claws', royal: 'Gauntlets' }, armor: 2, hp: 3 },
-    legs: { name: 'Legs', names: { cloth: 'Trousers', leather: 'Leggings', goblin: 'Breeches', chain: 'Chausses', ranger: 'Leggings', plate: 'Greaves', knight: 'Legplates', mystic: 'Skirt', bone: 'Greaves', royal: 'Legguards' }, armor: 4, hp: 8 },
-    feet: { name: 'Boots', names: { cloth: 'Shoes', leather: 'Boots', goblin: 'Stompers', chain: 'Boots', ranger: 'Treads', plate: 'Sabatons', knight: 'Sabatons', mystic: 'Slippers', bone: 'Boots', royal: 'Boots' }, armor: 2, hp: 3 },
-    shield: { name: 'Shield', names: { cloth: 'Buckler', leather: 'Buckler', goblin: 'Pot Lid', chain: 'Round Shield', ranger: 'Buckler', plate: 'Kite Shield', knight: 'Tower Shield', mystic: 'Ward', bone: 'Skull Shield', royal: 'Aegis' }, armor: 5, hp: 0, block: 0.25 },
+    head: { name: 'Helm', names: { cloth: 'Cap', leather: 'Hood', goblin: 'Goggles', chain: 'Coif', ranger: 'Hood', plate: 'Helm', knight: 'Greathelm', mystic: 'Hat', bone: 'Skullhelm', royal: 'Crown', gladiator: 'Galea' }, armor: 3, hp: 6 },
+    chest: { name: 'Armor', names: { cloth: 'Tunic', leather: 'Jerkin', goblin: 'Vest', chain: 'Hauberk', ranger: 'Coat', plate: 'Cuirass', knight: 'Plate', mystic: 'Robe', bone: 'Carapace', royal: 'Regalia', gladiator: 'Harness' }, armor: 7, hp: 12 },
+    hands: { name: 'Gloves', names: { cloth: 'Wraps', leather: 'Gloves', goblin: 'Mitts', chain: 'Gauntlets', ranger: 'Bracers', plate: 'Gauntlets', knight: 'Gauntlets', mystic: 'Gloves', bone: 'Claws', royal: 'Gauntlets', gladiator: 'Cestus' }, armor: 2, hp: 3 },
+    legs: { name: 'Legs', names: { cloth: 'Trousers', leather: 'Leggings', goblin: 'Breeches', chain: 'Chausses', ranger: 'Leggings', plate: 'Greaves', knight: 'Legplates', mystic: 'Skirt', bone: 'Greaves', royal: 'Legguards', gladiator: 'Greaves' }, armor: 4, hp: 8 },
+    feet: { name: 'Boots', names: { cloth: 'Shoes', leather: 'Boots', goblin: 'Stompers', chain: 'Boots', ranger: 'Treads', plate: 'Sabatons', knight: 'Sabatons', mystic: 'Slippers', bone: 'Boots', royal: 'Boots', gladiator: 'Sandals' }, armor: 2, hp: 3 },
+    shield: { name: 'Shield', names: { cloth: 'Buckler', leather: 'Buckler', goblin: 'Pot Lid', chain: 'Round Shield', ranger: 'Buckler', plate: 'Kite Shield', knight: 'Tower Shield', mystic: 'Ward', bone: 'Skull Shield', royal: 'Aegis', gladiator: 'Parma' }, armor: 5, hp: 0, block: 0.25 },
   };
 
   // affixes: stat mods scale with level
@@ -252,6 +253,14 @@ const Items = (() => {
     scout_tag: { kind: 'quest', name: "Scout's Tag", icon: { kind: 'item', id: 'key' }, value: 0, stack: 5, desc: 'A small iron tag stamped with an Ashwatch scout\'s name.' },
     gutz_banner: { kind: 'quest', name: "Gutz's Clan Banner", icon: { kind: 'item', id: 'scroll' }, value: 0, stack: 1, rarity: 1, desc: 'Faded red cloth, stitched by a goblin mother long ago.' },
     pib_map: { kind: 'quest', name: "Pib's Treasure Map", icon: { kind: 'item', id: 'map' }, value: 0, stack: 1, desc: 'A big red X next to the old ruins. Smells like Rotfang.' },
+    // coppergulch
+    gold_ore: { kind: 'material', name: 'Gold Ore', icon: { kind: 'item', id: 'iron_ore' }, value: 40, stack: 99, rarity: 1, desc: 'Rock shot through with yellow veins. Coppergulch runs on this.' },
+    scorpion_tail: { kind: 'material', name: 'Scorpion Stinger', icon: { kind: 'item', id: 'rotfang_tooth' }, value: 14, stack: 99, desc: 'Still dripping. Hold it by the other end.' },
+    chili: { kind: 'consumable', name: "Ma Brindle's Fire Chili", icon: { kind: 'item', id: 'stew' }, value: 30, stack: 10, rarity: 1, use: { heal: 0.45, eat: true, buff: { id: 'chili', name: 'Fire in the Belly', dur: 90, dmgPct: 0.12, regen: 1 } }, desc: 'Beans, peppers and a secret. +12% damage. Your eyes will water.' },
+    cactus_juice: { kind: 'consumable', name: 'Cactus Juice', icon: { kind: 'item', id: 'potion_green' }, value: 16, stack: 20, use: { stamina: 1, cure: true, eat: true, buff: { id: 'cactus', name: 'Prickly', dur: 60, thorns: 4 } }, desc: 'Refills stamina and cures poison. Spiky aftertaste. Enemies that hit you get pricked.' },
+    sarsaparilla: { kind: 'consumable', name: 'Sarsaparilla', icon: { kind: 'item', id: 'grog' }, value: 10, stack: 10, use: { heal: 0.15, eat: true, buff: { id: 'sarsa', name: 'Fizzy', dur: 45, move: 0.1 } }, desc: 'Fizzy root soda. Ma swears it cures everything except bad manners.' },
+    arena_elixir: { kind: 'consumable', name: "Champion's Elixir", icon: { kind: 'item', id: 'potion_gold' }, value: 150, stack: 10, rarity: 3, use: { heal: 1, stamina: 1, buff: { id: 'champion', name: "Champion's Fury", dur: 90, dmgPct: 0.25, spdPct: 0.15, crit: 0.08 } }, desc: 'Full heal, plus +25% damage, +15% attack speed and +8% crit for 90s. Smells like victory. And sweat.' },
+    claim_deed: { kind: 'quest', name: 'Stolen Claim Deed', icon: { kind: 'item', id: 'scroll' }, value: 0, stack: 1, rarity: 1, desc: "Hargan's mining claim, signed and stamped. Snake-Eye Sal kept it in her boot." },
     totem_shard: { kind: 'quest', name: 'Totem Shard', icon: { kind: 'item', id: 'totem_shard' }, value: 0, stack: 10, desc: 'A splinter of a Rotfang war-totem.' },
   };
 
@@ -286,6 +295,14 @@ const Items = (() => {
     cinderfall: { type: 'claymore', name: 'Cinderfall', lvl: 8, rarity: 4, mat: 'obsidian', elem: 'fire', stats: { dmgPct: 0.45, critDmg: 0.5, str: 4 }, flavor: 'The Herald\'s blade. It still remembers its master\'s voice.', proc: 'explode' },
     boombow: { type: 'crossbow', name: "Sprocket's Boom-Bow", lvl: 6, rarity: 4, mat: 'goblin', elem: 'fire', stats: { dmgPct: 0.35, knock: 0.6 }, flavor: 'Bolts go in. Booms come out. Sprocket is not sure why either.', proc: 'explode' },
     ashwatch_bow: { type: 'longbow', name: "Veyra's Ashwatch Bow", lvl: 6, rarity: 3, mat: 'steel', elem: 'holy', stats: { crit: 0.1, agi: 3 }, flavor: 'Standard issue for the Ashwatch scouts. The string never frays.', proc: 'pierce' },
+    // ---- Coppergulch & the Goblin Coliseum
+    crowdpleaser: { type: 'scimitar', name: 'The Crowd-Pleaser', lvl: 5, rarity: 3, mat: 'steel', elem: 'fire', stats: { spdPct: 0.15, crit: 0.1, gold: 0.25 }, flavor: 'Every kill gets a cheer. Every cheer gets a coin.', proc: 'midas' },
+    bruggs_club: { type: 'club', name: "Brugg's Boulder-Breaker", lvl: 4, rarity: 3, mat: 'goblin', elem: 'none', stats: { dmgPct: 0.35, knock: 1.4, stun: 0.6 }, flavor: 'Brugg named it after the last thing it broke. It was a boulder.', icon: 'mace', proc: 'quake' },
+    sabines_whisper: { type: 'rapier', name: "Sabine's Whisper", lvl: 6, rarity: 4, mat: 'silver', elem: 'storm', stats: { spdPct: 0.25, crit: 0.12, agi: 3 }, flavor: 'She never needed more than one thrust. You might.', proc: 'chain' },
+    ironjaws_verdict: { type: 'warhammer', name: "Ironjaw's Verdict", lvl: 8, rarity: 4, mat: 'steel', elem: 'holy', stats: { dmgPct: 0.4, knock: 1, vit: 4 }, flavor: 'Guilty. Always guilty.', proc: 'thunder' },
+    gorgraths_grudge: { type: 'battleaxe', name: "Gorgrath's Grudge", lvl: 9, rarity: 4, mat: 'dragonbone', elem: 'fire', stats: { dmgPct: 0.5, critDmg: 0.6, str: 4 }, flavor: 'Three hundred bouts. Three hundred wins. One loss, and it was yours.', proc: 'explode' },
+    champions_glory: { type: 'claymore', name: "Champion's Glory", lvl: 10, rarity: 4, mat: 'celestial', elem: 'holy', stats: { dmgPct: 0.55, crit: 0.1, str: 5, gold: 0.3 }, flavor: 'Forged from melted-down trophies. It sparkles when the crowd roars.', proc: 'starfall' },
+    snakebite: { type: 'kukri', name: 'Snakebite', lvl: 6, rarity: 3, mat: 'goblin', elem: 'venom', stats: { crit: 0.14, critDmg: 0.5, agi: 2 }, flavor: "Snake-Eye Sal's favorite knife. It has a lot of notches.", proc: 'healkill' },
     hearthglaive: { type: 'glaive', name: 'Hearthglaive', lvl: 9, rarity: 4, mat: 'celestial', elem: 'fire', stats: { dmgPct: 0.4, regen: 1.2 }, flavor: 'Forged in the Hearthflame\'s second birth.', proc: 'explode' },
   };
   // uniques that can drop in the world (quest rewards are excluded)
@@ -422,7 +439,7 @@ const Items = (() => {
     if (suffix) names.push(suffix.name);
     return {
       uid: newUid(), kind: 'armor', slot, style: style.id, name: names.join(' '), rarity, lvl: ilvl, stats, count: 1, maxStack: 1,
-      icon: { kind: 'armor', slot, style: style.id, palette: style.pal },
+      icon: { kind: 'armor', slot, style: style.icon || style.id, palette: style.pal },
       look: { col: style.pal.main, trim: style.pal.trim, helm: style.helm, plate: !!style.plate },
       value: Math.round((8 + stats.armor * 4 + (stats.hp || 0)) * (1 + rarity * 0.8)),
     };

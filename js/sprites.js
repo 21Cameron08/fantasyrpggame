@@ -88,7 +88,8 @@ const Sprites = (() => {
     }
     // back arm (far side)
     const armTop = torsoTop + 1;
-    if (!back) R(tx0 - 1 + lean, armTop + armB + breath, 1, torsoH - 2, armD), R(tx0 - 1 + lean, armTop + torsoH - 2 + armB + breath, 1, 1, L.gloves || skinD);
+    if (!back && anim === 'cheer') R(tx0 - 1 + lean, armTop - 4, 1, 4, armD), R(tx0 - 1 + lean, armTop - 5, 1, 1, L.gloves || skinD);
+    else if (!back) R(tx0 - 1 + lean, armTop + armB + breath, 1, torsoH - 2, armD), R(tx0 - 1 + lean, armTop + torsoH - 2 + armB + breath, 1, 1, L.gloves || skinD);
     // torso
     const tx = tx0 + lean;
     R(tx, torsoTop + breath, torsoW, torsoH - breath, L.top);
@@ -124,7 +125,10 @@ const Sprites = (() => {
     }
     // front arm
     const fax = tx + torsoW;
-    if (anim !== 'atk') {
+    if (anim === 'cheer') {
+      R(fax, armTop - 4, 1 + (gob ? 0 : 1), 4, back ? armD : armCol);
+      R(fax, armTop - 5, 2, 1, L.gloves || L.skin);
+    } else if (anim !== 'atk') {
       R(fax, armTop + armA + breath, 1 + (gob ? 0 : 1), torsoH - 2, back ? armD : armCol);
       R(fax, armTop + torsoH - 2 + armA + breath, 2, 1, L.gloves || L.skin);
     } else {
@@ -132,7 +136,8 @@ const Sprites = (() => {
       if (frame === 0) { R(fax - 1, armTop - 2, 2, 3, armCol); R(fax - 1, armTop - 3, 2, 1, L.gloves || L.skin); }
       else { R(fax, armTop + 1, 3, 2, armCol); R(fax + 3, armTop + 1, 1, 2, L.gloves || L.skin); }
     }
-    if (back) { R(tx0 - 1 + lean, armTop + armB + breath, 1, torsoH - 2, armCol); R(tx0 - 1 + lean, armTop + torsoH - 2 + armB + breath, 1, 1, L.gloves || L.skin); }
+    if (back && anim === 'cheer') { R(tx0 - 1 + lean, armTop - 4, 1, 4, armCol); R(tx0 - 1 + lean, armTop - 5, 1, 1, L.gloves || L.skin); }
+    else if (back) { R(tx0 - 1 + lean, armTop + armB + breath, 1, torsoH - 2, armCol); R(tx0 - 1 + lean, armTop + torsoH - 2 + armB + breath, 1, 1, L.gloves || L.skin); }
 
     // head
     const hx = (gob ? -4 : -4) + lean, hy = headTop + breath * 0;
@@ -211,6 +216,8 @@ const Sprites = (() => {
       case 'straw': R(hx - 3, hy - 1, headW + 6, 2, '#e0b844'); R(hx, hy - 4, headW, 3, '#e0b844'); R(hx + 1, hy - 4, 3, 1, '#f4d86a'); R(hx, hy - 2, headW, 1, '#c42a2a'); break;
       case 'hood': R(hx - 1, hy - 2, headW + 1, 4, L.hatCol); R(hx - 1, hy + 2, 3, headH - 1, L.hatCol); R(hx, hy - 3, headW - 1, 1, L.hatCol); if (back) R(hx - 1, hy - 2, headW + 1, headH + 1, L.hatCol); break;
       case 'veil': R(hx - 1, hy - 2, headW + 2, 3, L.hatCol); R(hx - 1, hy + 1, 2, headH + 3, L.hatCol); if (back) R(hx - 1, hy - 2, headW + 2, headH + 4, L.hatCol); R(hx, hy - 2, headW, 1, '#ffffff'); break;
+      case 'cowboy': R(hx - 3, hy, headW + 6, 1, U.shade(L.hatCol, -0.25)); R(hx - 3, hy - 1, headW + 6, 1, L.hatCol); R(hx - 4, hy - 2, 2, 1, L.hatCol); R(hx + headW + 2, hy - 2, 2, 1, L.hatCol); R(hx, hy - 5, headW, 4, L.hatCol); R(hx + 1, hy - 6, headW - 2, 1, L.hatCol); R(hx + 3, hy - 6, 2, 1, U.shade(L.hatCol, -0.3)); R(hx + 1, hy - 5, 2, 3, U.shade(L.hatCol, 0.2)); R(hx, hy - 2, headW, 1, L.hatBand || '#c42a2a'); break;
+      case 'turban': R(hx - 1, hy - 4, headW + 2, 5, L.hatCol); R(hx, hy - 5, headW, 1, L.hatCol); R(hx, hy - 3, headW, 1, U.shade(L.hatCol, 0.25)); R(hx + 1, hy - 1, headW - 1, 1, U.shade(L.hatCol, -0.25)); if (!back) { R(hx + 3, hy - 3, 2, 2, L.hatGem || '#3ae0ff'); R(hx + 4, hy - 7, 1, 3, '#ffe066'); } break;
       case 'feather': R(hx, hy - 2, headW, 3, L.hatCol); R(hx - 2, hy, headW + 4, 1, L.hatCol); R(hx - 1, hy - 6, 1, 4, '#e8403a'); R(hx - 2, hy - 7, 1, 2, '#ff8a6a'); break;
     }
   }
@@ -353,14 +360,15 @@ const Sprites = (() => {
   }
 
   // ---------------------------------------------------------- boss goblin
-  function bigGoblin(view, anim, frame, enraged) {
-    const key = 'bg|' + view + '|' + anim + '|' + frame + '|' + (enraged ? 1 : 0);
+  function bigGoblin(view, anim, frame, enraged, variant) {
+    const key = 'bg|' + view + '|' + anim + '|' + frame + '|' + (enraged ? 1 : 0) + '|' + (variant || '');
+    const glad = variant === 'gladiator';
     let c = cache.get(key);
     if (c) return c;
     const raw = Px.canvas(56, 64), ctx = raw.ctx;
     const R = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
     const back = view === 'b';
-    const skin = enraged ? '#a8a23a' : '#6a9a3a', skinD = '#4a6a2a', skinL = '#8ab84a';
+    const skin = glad ? (enraged ? '#b0703a' : '#8a6a3a') : enraged ? '#a8a23a' : '#6a9a3a', skinD = glad ? '#5a4220' : '#4a6a2a', skinL = glad ? '#aa8a4a' : '#8ab84a';
     const by = 61;
     let bob = 0, la = 0, lb = 0;
     if (anim === 'walk') { const f = frame % 4; bob = f % 2 ? -1 : 0; if (f === 1) { la = -2; lb = 2; } if (f === 3) { la = 2; lb = -2; } }
@@ -392,6 +400,20 @@ const Sprites = (() => {
       R(22, hy + 5, 15, 1, '#d02a2a'); R(23, hy + 10, 4, 1, '#d02a2a');
       R(36, hy + 9, 5, 4, skin); R(39, hy + 11, 2, 2, skinD); // nose
       R(24, hy + 13, 12, 3, '#3a1010'); R(25, hy + 13, 2, 3, '#f0e8d4'); R(32, hy + 13, 2, 3, '#f0e8d4'); // tusks
+    }
+    if (glad) {
+      // gladiator kit: gold chest strap, bracers, a crested gold helm and a red cape
+      if (!back) { R(15, by - 33 + bob, 3, 18, '#c49a2a'); R(17, by - 31 + bob, 22, 2, '#c49a2a'); R(26, by - 26 + bob, 5, 4, '#ffd34a'); R(27, by - 25 + bob, 3, 2, '#c42a2a'); }
+      else { R(13, by - 36 + bob, 28, 26, '#8a1a1a'); R(13, by - 36 + bob, 28, 3, '#b42a2a'); R(36, by - 36 + bob, 5, 26, '#6a1010'); }
+      R(9, by - 20 + bob, 6, 3, '#c49a2a'); R(40, by - 22 + bob, 6, 3, '#ffd34a');
+      R(10, by - 36 + bob, 9, 6, '#c49a2a'); R(10, by - 36 + bob, 9, 2, '#ffd34a'); R(35, by - 36 + bob, 9, 6, '#a07a1a'); R(35, by - 36 + bob, 9, 2, '#e0b83a');
+      R(16, hy - 4, 22, 7, '#c49a2a'); R(18, hy - 6, 18, 2, '#ffd34a'); R(16, hy - 1, 22, 2, '#8a6a1a');
+      for (let k = 0; k < 9; k++) R(20 + k * 2, hy - 10 - Math.round(Math.sin(k / 8 * Math.PI) * 4), 2, 5 + Math.round(Math.sin(k / 8 * Math.PI) * 4), k % 2 ? '#c42a2a' : '#e83a3a');
+      if (!back) { R(22, hy - 2, 10, 2, '#1a1022'); R(26, hy - 4, 2, 6, '#ffd34a'); }
+      c = Px.outlined(raw, OUT);
+      c.ax = 28; c.ay = by + 1;
+      cache.set(key, c);
+      return c;
     }
     // skull helm with horns
     R(16, hy - 4, 22, 7, '#f0e8d4'); R(18, hy - 6, 18, 2, '#f0e8d4'); R(16, hy - 1, 22, 2, '#c8bea8');
@@ -460,6 +482,25 @@ const Sprites = (() => {
         else if (slam) { R(sx + (side < 0 ? 2 : 0), 24, 7, 18, st[1]); Px.ellipse(ctx, sx + (side < 0 ? 5 : 3), 44, 6, 4, st[2]); }
         else { R(sx, 22 + bob, 7, 16, st[1]); R(sx, 22 + bob, 2, 16, st[2]); Px.ellipse(ctx, sx + 3, 39 + bob, 5, 4, st[2]); R(sx + 2, 30 + bob, 2, 1, '#ff6a1a'); }
       }
+    });
+  }
+  function scorpion(frame, strike) {
+    return mk('scorp|' + frame + (strike ? 's' : ''), 34, 26, 17, 22, (ctx, R) => {
+      const pal = ['#4a1a10', '#7a3018', '#b0502a', '#e0844a', '#ffc08a'];
+      const f = frame % 2;
+      // legs
+      for (let k = 0; k < 4; k++) { const x = 10 + k * 4, o = (f ? 1 : -1) * (k % 2 ? 1 : -1); R(x + o, 18, 1, 3, pal[0]); R(x - 1 + o, 21, 1, 1, pal[0]); R(x + 2 - o, 18, 1, 3, pal[1]); R(x + 3 - o, 21, 1, 1, pal[1]); }
+      // claws
+      R(4, 14, 5, 3, pal[1]); R(2, 12, 4, 3, pal[2]); R(1, 11, 2, 2, pal[3]); R(4, 11, 2, 1, pal[3]);
+      R(25, 15, 5, 3, pal[1]); R(28, 13, 4, 3, pal[2]); R(31, 12, 2, 2, pal[3]); R(29, 12, 2, 1, pal[3]);
+      // body segments
+      Px.ellipse(ctx, 17, 16, 8, 4, pal[1]); Px.ellipse(ctx, 16, 15, 6.5, 3, pal[2]); R(12, 14, 6, 1, pal[3]);
+      R(10, 15, 1, 1, '#1a0e10'); R(13, 14, 1, 1, '#1a0e10');
+      // tail arching over the back
+      const tail = strike ? [[22, 14], [24, 10], [25, 6], [23, 3], [20, 2], [17, 3]] : [[22, 14], [25, 11], [27, 7], [26, 3], [23, 1], [20, 2]];
+      tail.forEach(([x, y], k) => { Px.ellipse(ctx, x, y, 2.4 - k * 0.15, 2, pal[k % 2 ? 1 : 2]); R(x - 1, y - 1, 1, 1, pal[3]); });
+      const [sx, sy] = tail[tail.length - 1];
+      R(sx - 3, sy + 1, 2, 2, '#e8dcc0'); R(sx - 4, sy + 3, 1, 1, '#7ae04a');
     });
   }
   function beetle(frame, charging) {
@@ -600,5 +641,5 @@ const Sprites = (() => {
     if (alpha !== undefined && alpha < 1) ctx.globalAlpha = 1;
   }
 
-  return { humanoid, handPos, slime, wolf, bat, shroom, bigGoblin, bigGoblinHand, imp, golem, beetle, worm, wraith, herald, chicken, cat, bird, blit, normLook };
+  return { humanoid, handPos, slime, wolf, bat, shroom, bigGoblin, bigGoblinHand, imp, golem, beetle, scorpion, worm, wraith, herald, chicken, cat, bird, blit, normLook };
 })();

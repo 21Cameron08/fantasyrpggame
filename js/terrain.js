@@ -6,7 +6,7 @@
 const T = {
   VOID: 0, GRASS: 1, FOREST: 2, MEADOW: 3, DIRT: 4, COBBLE: 5, SAND: 6, FARM: 7,
   WATER: 8, DEEP: 9, STONE: 10, WOOD: 11, MOSS: 12, ROCK: 13, BRIDGE: 14, PLAZA: 15, CAVE: 16, ASH: 17,
-  LAVA: 18, SCORCH: 19, OBSIDIAN: 20,
+  LAVA: 18, SCORCH: 19, OBSIDIAN: 20, REDROCK: 21, ARENA: 22,
 };
 
 const Terrain = (() => {
@@ -35,12 +35,15 @@ const Terrain = (() => {
   def(T.LAVA, { name: 'lava', pal: P(['#6a1408', '#b4300c', '#f05a14', '#ffa02a', '#fff0a0', '#2a1614', '#4a2620']), walk: false, prio: 0.5, sh: 'lava', z: -4, liquid: true, lava: true });
   def(T.SCORCH, { name: 'scorched grass', pal: P(['#2a2418', '#3e3424', '#56462c', '#706038', '#ff8a3a']), prio: 6, step: 'grass', tufts: 0.5, sh: 'scorch', lip: true });
   def(T.OBSIDIAN, { name: 'obsidian', pal: P(['#120c1a', '#1e1628', '#2c2238', '#443656', '#9a7ad0']), prio: 4, step: 'stone', sh: 'stone', side: 'rock', seed: 6 });
+  def(T.REDROCK, { name: 'red rock', pal: P(['#6a2a18', '#8e3e22', '#b0582e', '#cc7a42', '#e8a466']), prio: 4, step: 'stone', sh: 'redrock', side: 'redrock' });
+  def(T.ARENA, { name: 'arena sand', pal: P(['#8a6a44', '#a8845a', '#c4a070', '#dcbc8a', '#f0d8a8', '#7a2a24']), prio: 2.5, step: 'dirt', sh: 'arena', side: 'redrock' });
 
   const SIDES = {
     dirt: { L: P(['#4a2f1c', '#6e4a2e', '#8c6240', '#a87a52']), R: P(['#36210f', '#553621', '#6e4a2e', '#86603e']) },
     rock: { L: P(['#3a3350', '#564e6e', '#6f6890', '#8a84a8']), R: P(['#28223a', '#3d3654', '#544c6c', '#6a6488']) },
     wood: { L: P(['#3e2414', '#5e3a20', '#7a4c2a', '#94603a']), R: P(['#2c180c', '#472a16', '#5e3a20', '#744a2a']) },
     wall: { L: P(['#4d4660', '#6e6788', '#8a84a6', '#a8a2c2']), R: P(['#37314a', '#524b6a', '#6b6488', '#857ea2']) },
+    redrock: { L: P(['#6a2a18', '#9a4626', '#c06434', '#dc8a4e']), R: P(['#4a1c10', '#6e3018', '#8e4422', '#aa5a30']) },
   };
 
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -77,6 +80,28 @@ const Terrain = (() => {
         const v = Math.abs(U.fbm(x * 1.2, y * 1.2, 143, 2) - 0.5);
         if (v < 0.03) i = 4; else if (v < 0.06) i = Math.min(4, i + 1);
         if (crust > 0.6) i = 0;
+        return p[i];
+      }
+      case 'redrock': {
+        // layered sandstone: wavy strata bands + scattered pebbles
+        const band = Math.floor((x * 0.35 + y * 0.9 + U.fbm(x * 0.15, y * 0.15, 161, 2) * 3) * 1.6);
+        let i = [2, 3, 2, 1, 2, 3][((band % 6) + 6) % 6];
+        const n = U.fbm(x * 0.5, y * 0.5, 162, 3);
+        if (n > 0.66) i = Math.min(4, i + 1); else if (n < 0.32) i = Math.max(0, i - 1);
+        const cr = Math.abs(U.fbm(x * 0.8, y * 0.8, 163, 2) - 0.5);
+        if (cr < 0.015) i = 0;
+        if (H(px, py, 164) < 0.03) i = Math.min(4, i + 1);
+        else if (H(px, py + 1, 164) < 0.03) i = Math.max(0, i - 1);
+        return p[i];
+      }
+      case 'arena': {
+        // raked sand with old stains
+        const n = U.fbm(x * 0.35, y * 0.35, 171, 3);
+        let i = n < 0.4 ? 1 : n > 0.62 ? 3 : 2;
+        const rake = Math.sin((x + y) * 6 + n * 3);
+        if (rake > 0.9) i = Math.min(4, i + 1); else if (rake < -0.93) i = Math.max(0, i - 1);
+        if (U.fbm(x * 0.6, y * 0.6, 172, 2) > 0.72 && H(px, py, 173) < 0.5) return p[5];
+        if (H(px, py, 174) < 0.025) i = 0;
         return p[i];
       }
       case 'scorch': {

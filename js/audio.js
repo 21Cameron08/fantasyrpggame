@@ -1700,6 +1700,40 @@ const GameAudio = (() => {
     nburst(out, t, { type: 'bandpass', f: 2500, q: 1, a: 0.0005, d: 0.04, v: 0.2 });
     wet(out, 0.5);
   };
+  // crowd roar: a swelling wall of voices with a few whoops on top
+  SFX.cheer = (out, t, o, p) => {
+    const d = 2.2 * (o.long ? 1.5 : 1);
+    const g = gain(0, out);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5, t + 0.35); g.gain.linearRampToValueAtTime(0.32, t + d * 0.6); g.gain.linearRampToValueAtTime(0, t + d);
+    const bp = filter('bandpass', 900 * p, 0.9, g);
+    noise(nP, bp, t, t + d + 0.05);
+    const bp2 = filter('bandpass', 2200 * p, 2, gain(0.5, g));
+    noise(nW, bp2, t, t + d + 0.05);
+    for (let i = 0; i < 7; i++) {
+      const tt = t + rand(0.05, d * 0.6), f = rand(380, 900) * p;
+      tone(out, tt, { type: 'triangle', f, f1: f * rand(1.4, 2.1), sd: rand(0.15, 0.35), a: 0.03, d: rand(0.2, 0.45), v: rand(0.025, 0.06) });
+    }
+    wet(out, 0.35);
+  };
+  // brassy fanfare: three rising notes and a held top note
+  SFX.fanfare = (out, t, o, p) => {
+    const notes = o.sad ? [392, 370, 349, 262] : [262, 330, 392, 523];
+    notes.forEach((f, i) => {
+      const tt = t + i * (o.sad ? 0.32 : 0.16), dd = i === 3 ? (o.sad ? 1.1 : 0.9) : 0.14;
+      const g = gain(0, out);
+      g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(0.16, tt + 0.03); g.gain.linearRampToValueAtTime(0.11, tt + dd * 0.7); g.gain.linearRampToValueAtTime(0, tt + dd);
+      const lp = filter('lowpass', 1800 * p, 1.5, g);
+      osc('sawtooth', f * p, lp, tt, tt + dd + 0.02); osc('sawtooth', f * p * 1.005, lp, tt, tt + dd + 0.02);
+    });
+    wet(out, 0.4);
+  };
+  SFX.gong = (out, t, o, p) => {
+    const f = 98 * p;
+    const P = [[1, 0.35, 3.5], [1.48, 0.18, 2.6], [2.03, 0.14, 2.0], [2.74, 0.08, 1.4], [3.9, 0.05, 1.0]];
+    for (let i = 0; i < P.length; i++) tone(out, t, { f: f * P[i][0], f1: f * P[i][0] * 0.985, sd: P[i][2], a: 0.004, d: P[i][2], v: P[i][1] });
+    nburst(out, t, { buf: nB, type: 'lowpass', f: 300, q: 0, a: 0.002, d: 0.3, v: 0.4 });
+    wet(out, 0.6);
+  };
   SFX.shatter = (out, t, o, p) => {
     nburst(out, t, { type: 'highpass', f: 3000, q: 0, a: 0.0005, d: 0.25, v: 0.4 });
     nburst(out, t, { type: 'bandpass', f: 1800, q: 1, a: 0.0005, d: 0.05, v: 0.45 });

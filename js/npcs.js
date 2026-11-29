@@ -12,6 +12,7 @@ const NPCS = (() => {
   const opt = (t, n, act) => ({ t, n, act });
   const act = (fn) => ({ act: fn });
   const shop = (id) => act(() => UI.openShop(id));
+  const ENEMY_LOOK = (id) => Object.assign({}, ENEMIES[id].look);
 
   const N = {
     maren: {
@@ -538,6 +539,260 @@ const NPCS = (() => {
       barks: ['Back in my day…', 'Hmph.', 'Kids these days and their swords.'],
       talk() { if (Quests.at('sq_audience', 0) && !Quests.objDone('sq_audience', 'invite_villager2')) return [NPCS.me("Fizzwick is playing his new ballad at the Goblin Tavern tonight. You should come!"), NPCS.say("Music? Hmph. …Will there be free grog? …Fine. I'll come. But I won't enjoy it."), NPCS.act(() => Quests.emit('interact', 'invite_villager2'))]; return [say(U.pick(["In my day the Hearthflame burned so tall you could see it from the hills.", "There's old ruins in the forest. Older than the village. Older than me, even!", "Don't trust a Rotfang. Do trust a Mossbottom. Simple rule."]))]; },
     },
+    // =================================================== COPPERGULCH
+    tamsin: {
+      name: 'Marshal Tamsin', title: 'Coppergulch Lawkeeper', voice: 0.95,
+      look: { skin: '#c88a60', hair: '#6a2a1a', hairStyle: 'ponytail', top: '#5a3a24', topTrim: '#ffd34a', legs: '#3a3024', boots: '#2a1a10', hat: 'cowboy', hatCol: '#7a5a3a', hatBand: '#3a2414', cape: '#8a5a2a', gloves: '#3a2418', belt: '#2a1a10' },
+      portrait: { species: 'human', skin: '#c88a60', hair: { style: 'ponytail', color: '#6a2a1a' }, hat: 'cowboy', hatColor: '#7a5a3a', clothes: '#5a3a24', clothesTrim: '#ffd34a', expression: 'neutral', accessory: 'scar', eyes: '#5a8a4a', bg: '#7a3a1a' },
+      barks: ['Keep your blade sheathed in town.', 'Quiet day. I hate quiet days.', 'Sal is out there somewhere. Watching.'],
+      talk() {
+        if (Q().status('sq_claim') === 'available') return [
+          say("You're new. I'm Tamsin, marshal of Coppergulch. Such as it is."),
+          say("We dig gold here, and the gold digs up trouble. A gang of claim jumpers has been raiding the diggings out west. Their boss calls herself Snake-Eye Sal."),
+          say("Last week they hit Hargan's camp and walked off with his claim deed. Without it, any crook with a pen can file on his mine."),
+          ask("I've got one deputy, and he's asleep. Want the job?", [
+            opt("I'll run them out.", [say("Their camp is in the western canyon, past the cactus flats. Sal wears a black hat and fights dirty. Her knife is poisoned, so carry an antidote."), say("Bring the deed back to Hargan. He's at the mine office, north end of town."), act(() => Q().start('sq_claim'))]),
+            opt('Not right now.', [say("Suit yourself. Sal won't be going anywhere.")]),
+          ]),
+        ];
+        if (Q().isActive('sq_claim') && Q().stage('sq_claim') === 0) return [say("Claim jumpers are camped in the western canyon. Watch for the ones with crossbows up on the rocks."), say("And Sal... she'll come at you fast. Step aside when she lunges, and she'll run straight into the rocks.")];
+        if (Q().at('sq_claim', 1)) return [say("Sal's done? Ha! Take that deed to Hargan before it grows legs again.")];
+        return [ask(U.pick(["Marshal's office. What do you need?", "Trouble?", "Coppergulch is calm today. I don't trust it."]), [
+          opt("Tell me about Coppergulch.", [say("A mining town built in a canyon full of gold. Humans dig, goblins dig, and everyone drinks at Ma Brindle's."), say("And underneath it all is the Coliseum. Half the town's money goes through that place.")]),
+          opt("Tell me about the Coliseum.", [say("The goblins built it in an old mine cavern. Fights every night. Gizmo Goldtooth runs the show."), say("It's legal, mostly. Nobody dies, mostly. The healers are good. Go see for yourself. The stairs are by the plaza.")]),
+          opt('Goodbye.', []),
+        ])];
+      },
+    },
+    hargan: {
+      name: 'Foreman Hargan', title: 'Mine Foreman', voice: 0.7,
+      look: { skin: '#d8a070', hair: '#8a5a2a', hairStyle: 'short', top: '#6a5a4a', legs: '#4a3a2a', boots: '#2a1a10', helm: 'cap', helmCol: '#e0b030', beard: '#8a5a2a', gloves: '#5a3a1a', belt: '#3a2414' },
+      portrait: { species: 'human', skin: '#d8a070', hair: { style: 'short', color: '#8a5a2a' }, beard: 'full', beardColor: '#a86a2a', hat: 'cap', hatColor: '#e0b030', clothes: '#6a5a4a', expression: 'neutral', age: 'old', bg: '#5a4a2a' },
+      barks: ['Gold doesn\'t dig itself.', 'Mind the carts!', 'Back in my day, we dug with our teeth.'],
+      talk() {
+        if (Q().at('sq_claim', 1)) return [
+          me("Snake-Eye Sal won't be jumping any more claims. Here's your deed."),
+          say("...My deed. My granddad's signature, right there at the bottom. I thought I'd never see it again."),
+          say("You've saved this mine, friend. And the forty families who work it. Here. Sal's knife. I reckon you earned it more than she did."),
+          act(() => Q().advance('sq_claim')),
+        ];
+        if (Q().status('sq_goldfever') === 'available' && Q().isDone('sq_claim')) return [
+          say("With the claim back, I've got miners to pay and no ore to pay 'em with. The jumpers scared everyone off the good veins."),
+          ask("The richest gold glitters in the canyon walls. Bring me five chunks of gold ore and I'll make it worth your while?", [
+            opt("Five gold ore. On it.", [say("Hit the glittering rocks with your weapon until they crack. Watch the scorpions. They love the warm stone."), act(() => Q().start('sq_goldfever'))]),
+            opt('Maybe later.', []),
+          ]),
+        ];
+        if (Q().at('sq_goldfever', 1)) return [say("Look at that shine! Ha! The miners eat tonight."), say("Here, take this. My lucky nugget. Never found a bad vein while I wore it."), act(() => Q().advance('sq_goldfever'))];
+        return [ask(U.pick(["Need something? I'm busy. Always busy.", "Watch your step. Those rails bite.", "You looking for work?"]), [
+          opt("What's down the mine?", [say("Gold, rock and a lot of very angry scorpions. The main shaft collapsed last spring. We're digging around it.")]),
+          opt("Where do I find gold?", [say("The glittering rocks along the canyon walls. Smack 'em till they crack. They grow back slowly. Don't ask me how.")]),
+          opt('Goodbye.', []),
+        ])];
+      },
+    },
+    dorn: {
+      name: 'Dorn Copperbeard', title: 'Weaponsmith', voice: 0.65,
+      look: { skin: '#e0a878', hair: '#c4602a', hairStyle: 'bald', top: '#4a3a3a', apron: '#6a4424', legs: '#3a2a2a', boots: '#2a1a10', beard: '#c4602a', gloves: '#3a2418' },
+      portrait: { species: 'human', skin: '#e0a878', hair: { style: 'bald', color: '#c4602a' }, beard: 'long', beardColor: '#d4702a', clothes: '#4a3a3a', clothesTrim: '#6a4424', expression: 'happy', bg: '#7a2a1a' },
+      barks: ['*CLANG* *CLANG*', 'Steel sings in the heat.', 'Need an edge? I sell edges.'],
+      talk() {
+        return [ask(U.pick(["Copperbeard's Arms! Finest blades west of the Hearthflame.", "Back again? Good taste.", "What'll it be? Something sharp?"]), [
+          opt("Show me your weapons.", [shop('dorn')]),
+          opt("Why 'Copperbeard'?", [say("Because my beard is copper. I'm a smith, not a poet."), say("Fine, I'll tell you. I once dunked my whole head in molten copper on a bet. Lost the bet. Kept the beard.")]),
+          opt('Goodbye.', [say('Keep it sharp!')]),
+        ])];
+      },
+    },
+    ottilie: {
+      name: 'Ottilie Brannoc', title: 'Armorer', voice: 1.05,
+      look: { skin: '#a8704a', hair: '#1a1a1a', hairStyle: 'bun', top: '#5a5a6a', topTrim: '#c4a04a', legs: '#3a3a4a', boots: '#2a2a3a', apron: '#7a5a3a', gloves: '#4a4a5a', plate: true },
+      portrait: { species: 'human', skin: '#a8704a', hair: { style: 'bun', color: '#1a1a1a' }, clothes: '#5a5a6a', clothesTrim: '#c4a04a', expression: 'neutral', accessory: 'earring', bg: '#3a4a5a' },
+      barks: ['A dent is a story. A hole is a funeral.', 'Arms up. Let me see the fit.', 'Gladiators pay double. They also come back for repairs.'],
+      talk() {
+        return [ask(U.pick(["Brannoc Armory. Let's keep your insides on the inside.", "Need protection? I'm the best in the canyon.", "Arena fighter? I can tell by the bruises."]), [
+          opt("Show me your armor.", [shop('ottilie')]),
+          opt("What's Gladiator armor?", [say("Coliseum style. Red leather, bronze plates, lots of shine for the crowd. It's tougher than it looks."), say("Win a few cups and Gizmo might give you some for free. Or buy it from me. I'd prefer that.")]),
+          opt('Goodbye.', []),
+        ])];
+      },
+    },
+    brindle: {
+      name: 'Ma Brindle', title: 'Saloon Keeper', voice: 0.85,
+      look: { skin: '#e8b890', hair: '#c8c8d8', hairStyle: 'bun', top: '#8a2a3a', topTrim: '#f4ecd8', apron: '#f4ecd8', legs: '#4a2a3a', boots: '#2a1a1a' },
+      portrait: { species: 'human', skin: '#e8b890', hair: { style: 'bun', color: '#d0d0e0' }, clothes: '#8a2a3a', clothesTrim: '#f4ecd8', expression: 'happy', age: 'old', accessory: 'earring', bg: '#7a3a2a' },
+      barks: ['Chili\'s on!', 'Wipe your boots, sugar.', 'No brawling inside. Take it to the Coliseum.'],
+      talk() {
+        if (Q().status('sq_saloon') === 'available') return [
+          say("Well aren't you a tall drink of water. Welcome to the Dusty Boot, sugar. Best chili in the canyon."),
+          ask("Say, you look handy with that blade. My chili needs scorpion stingers, and my hunter ran off with a dancer from Emberwick. Bring me four?", [
+            opt("Scorpion stingers. Got it.", [say("The cactus flats are crawling with 'em. Mind the tail. Bring a cactus juice. It'll cure the venom."), act(() => Q().start('sq_saloon'))]),
+            opt("Just show me the menu.", [shop('saloon')]),
+          ]),
+        ];
+        if (Q().at('sq_saloon', 1)) return [say("Ooh, they're still twitching! Perfect."), say("*sizzle* *chop* *BANG* ...there. Fire Chili, the real recipe. Have a few bowls on the house."), act(() => Q().advance('sq_saloon'))];
+        return [ask(U.pick(["What'll it be, sugar?", "Pull up a stool.", "You look hungry. You always look hungry."]), [
+          opt("What's on the menu?", [shop('saloon')]),
+          opt("Any gossip?", [say(U.pick(["They say Gorgrath hasn't lost a fight in eleven years. They also say he cries at weddings.", "Madame Zelda read my palm once. Said I'd meet a tall stranger. Then you walked in. Spooky.", "Kesh the trader only comes through when the wind blows east. Buy something from him while he's here."]))]),
+          opt('Goodbye.', [say("Come back hungry!")]),
+        ])];
+      },
+    },
+    zelda: {
+      name: 'Madame Zelda', title: 'Goblin Fortune-Teller', voice: 1.35,
+      look: { species: 'goblin', skin: '#7a9a5a', hair: '#1a1a1a', hairStyle: 'long', top: '#5a2a7a', topTrim: '#ffd34a', legs: '#3a1a4a', boots: '#2a1a2a', hat: 'turban', hatCol: '#8a3aa0', hatGem: '#3ae0ff', cape: '#3a1a5a' },
+      portrait: { species: 'goblin', skin: '#7a9a5a', hair: { style: 'long', color: '#1a1a1a' }, hat: 'turban', hatColor: '#8a3aa0', clothes: '#5a2a7a', clothesTrim: '#ffd34a', expression: 'happy', accessory: 'earring', age: 'old', eyes: '#b46aff', bg: '#3a1a5a' },
+      barks: ['The cards say... buy something.', 'Ooooh. Your aura is very... sweaty.', 'I foresee a customer!'],
+      talk() {
+        const pd = Game.pd;
+        if (Q().status('sq_glimmer') === 'available') return [
+          say("Ahhh. I knew you would come. I also knew you would trip on the doormat. You did."),
+          say("I am Madame Zelda. Fortunes, curios, and enchantments. I can pour magic straight into a blade."),
+          ask("...Except my crystal ball cracked when Gorgrath walked past it. Bring me three Cave Crystals, and I will empower your weapons for life.", [
+            opt("Three Cave Crystals.", [say("They grow deep in the Rotfang Den, east of Emberwick's forest. Crack them with your weapon."), act(() => Q().start('sq_glimmer'))]),
+            opt("Just show me your curios.", [shop('zelda')]),
+          ]),
+        ];
+        if (Q().at('sq_glimmer', 1)) return [say("Ooooh, they sing! Listen. Hummmm."), say("*crackle* *FWOOM* My ball is whole again! Now I can empower your weapons. Bring gold, and a gem."), act(() => { Q().advance('sq_glimmer'); Game.setFlag('zelda_enchant'); })];
+        const w = Game.weapon();
+        const ench = Game.flag('zelda_enchant');
+        const emp = w ? (w.emp || 0) : 0;
+        const cost = 120 * (emp + 1);
+        const opts = [opt("Show me your curios.", [shop('zelda')])];
+        if (ench && w) {
+          if (emp >= 3) opts.push(opt('Empower my weapon (maxed)', [say("That blade holds all the magic it can. Any more and it would sing opera.")]));
+          else opts.push(opt(`Empower ${w.name} (+10% damage) · ${cost} gold + 1 gem`, [act(() => Game.empowerWeapon(cost))]));
+        }
+        opts.push(opt("Read my fortune.", [say(U.pick(["I see... a great champion. Standing in sand. Covered in sweat. Possibly yours.", "The cards say you will find gold. In a rock. That you hit. Very hard.", "Beware a man with a battleaxe and a broken heart.", "A crown of ash. Two moons. Wait, no, that's my lunch.", "You will pay me five gold. ...See? The cards never lie."]))]));
+        opts.push(opt('Goodbye.', [say("I knew you'd say that.")]));
+        return [ask(U.pick(["The spirits are restless today. Buying something will calm them.", "Welcome back. I saw you coming. Twice.", "Ah! My favorite customer. Don't tell the others."]), opts)];
+      },
+    },
+    kesh: {
+      name: 'Kesh the Trader', title: 'Caravan Merchant', voice: 0.9,
+      look: { skin: '#8a5a3a', hair: '#1a1a1a', hairStyle: 'short', top: '#3a6a7a', topTrim: '#ffd34a', legs: '#4a3a2a', boots: '#2a1a10', helm: 'hood', helmCol: '#c4a070', cape: '#a86a3a', beard: '#1a1a1a' },
+      portrait: { species: 'human', skin: '#8a5a3a', hair: { style: 'short', color: '#1a1a1a' }, beard: 'goatee', hat: 'hood', hatColor: '#c4a070', clothes: '#3a6a7a', clothesTrim: '#ffd34a', expression: 'happy', accessory: 'earring', bg: '#2a5a6a' },
+      barks: ['Rare goods! Rarer prices!', 'From beyond the dunes!', 'Everything has a price. Even me.'],
+      talk() {
+        return [ask(U.pick(["Ah, a connoisseur! My caravan carries wonders from beyond the dunes.", "New stock arrived with the morning wind!", "For you, special price. Higher than usual. Because you are special."]), [
+          opt("Show me your wonders.", [shop('kesh')]),
+          opt("Where are you from?", [say("Everywhere! Nowhere! South, mostly. Past the Glass Dunes, where the sand is so hot it turns to mirrors.")]),
+          opt('Goodbye.', [say("May the wind carry you to profit!")]),
+        ])];
+      },
+    },
+    gulch_miner: {
+      name: 'Dusty Pete', title: 'Miner', voice: 0.8,
+      look: { skin: '#d8a070', hair: '#3a2a1a', hairStyle: 'short', top: '#7a6a4a', legs: '#4a3a2a', boots: '#2a1a10', helm: 'cap', helmCol: '#c49a2a', beard: '#3a2a1a' },
+      portrait: { species: 'human', skin: '#d8a070', hair: { style: 'short', color: '#3a2a1a' }, beard: 'mustache', hat: 'cap', hatColor: '#c49a2a', clothes: '#7a6a4a', expression: 'neutral', bg: '#6a4a2a' },
+      barks: ['*cough* Dust.', 'Payday soon. Maybe.', 'I saw Ironjaw lift a minecart once. With his teeth.'],
+      talk() { return [say(U.pick(["Twelve hours in the dark, and then the Coliseum all night. Best life there is.", "Bet my whole week's pay on Brugg once. Never again.", "Don't hit the glittering rocks near the carts. That's Hargan's. ...Actually, he won't notice."]))]; },
+    },
+    gulch_gob: {
+      name: 'Knuckles', title: 'Goblin Prospector', voice: 1.5,
+      look: { species: 'goblin', skin: '#8aa84a', hair: '#5a3a20', hairStyle: 'mohawk', top: '#4a5a6a', legs: '#3a2a1a', boots: '#2a1a10', helm: 'goggles', helmCol: '#5a4a2a', gloves: '#3a2a1a' },
+      portrait: { species: 'goblin', skin: '#8aa84a', hair: { style: 'mohawk', color: '#5a3a20' }, clothes: '#4a5a6a', expression: 'happy', accessory: 'glasses', bg: '#4a5a3a' },
+      barks: ['Shiny!', 'Dig dig dig dig.', 'Gorgrath is my hero!'],
+      talk() { return [say(U.pick(["Mossbottoms? Never heard of 'em. We're Gulchgobs! We like gold and loud noises.", "Gizmo is my uncle's cousin's... boss. Everybody's boss, really.", "The crowd goes WILD when someone dodges at the last second. Try it!"]))]; },
+    },
+    gulch_kid: {
+      name: 'Little Rook', title: 'Coliseum Fan', voice: 1.7,
+      look: { skin: '#f0c8a0', hair: '#e0b040', hairStyle: 'spiky', top: '#c42a2a', legs: '#3a3a5a', boots: '#2a1a10' },
+      portrait: { species: 'human', skin: '#f0c8a0', hair: { style: 'spiky', color: '#e0b040' }, clothes: '#c42a2a', expression: 'surprised', age: 'young', accessory: 'freckles', bg: '#7a2a2a' },
+      barks: ['Are you a gladiator?!', 'WHOOSH! HYAH!', 'When I grow up I\'m gonna beat Gorgrath!'],
+      talk() {
+        if (Game.flag('arena_grand')) return [say("YOU BEAT GORGRATH! YOU'RE THE GRAND CHAMPION! Can I have your autograph? On my face? Please?")];
+        if (Game.flag('arena_bronze')) return [say("I saw you fight! You were all WHOOSH and HYAH and the crowd went AAAAAH! Do it again!")];
+        return [say(U.pick(["Have you been to the Coliseum? It's under the big skull arch! There's champions and fire and EVERYTHING!", "Brugg is the strongest. No, Ironjaw is. No, GORGRATH. Gorgrath beats everybody.", "My ma says I can't fight in the arena till I'm twelve. I'm nine and three-quarters."]))];
+      },
+    },
+    // --------------------------------------------------- the Goblin Coliseum
+    gizmo: {
+      name: 'Gizmo Goldtooth', title: 'Ringmaster of the Coliseum', voice: 1.4,
+      look: { species: 'goblin', skin: '#7cb342', hair: '#1a1a1a', hairStyle: 'short', top: '#a01a2a', topTrim: '#ffd34a', legs: '#1a1a2a', boots: '#1a1a1a', hat: 'feather', hatCol: '#1a1a2a', cape: '#6a0a1a', belt: '#ffd34a', gloves: '#f4ecd8' },
+      portrait: { species: 'goblin', skin: '#7cb342', hair: { style: 'short', color: '#1a1a1a' }, hat: 'cowboy', hatColor: '#1a1a2a', clothes: '#a01a2a', clothesTrim: '#ffd34a', expression: 'happy', accessory: 'monocle', bg: '#5a0a1a' },
+      barks: ['LAAADIES and GOBLINS!', 'Glory! Gold! GORE! ...light gore.', 'The crowd wants a show!'],
+      talk() {
+        const fin = (id, flag, line) => Q().at(id, 1) ? [say(line), act(() => Q().advance(id))] : null;
+        const done = fin('sq_bronze', 'arena_bronze', "WHAT A DEBUT! Did you hear them? They were chanting your name! Well, they were chanting 'THE NEW ONE', but that's basically your name.") ||
+          fin('sq_silver', 'arena_silver', "Sabine the Swift, DOWN! She's taken it well. She's sharpening her rapier and staring at a wall. Totally fine.") ||
+          fin('sq_gold', 'arena_gold', "IRONJAW TOOK A STEP BACKWARDS! First time in his life! The bookies are weeping! I'm weeping! These are tears of PROFIT!") ||
+          fin('sq_grand', 'arena_grand', "Ladies and goblins... the new GRAND CHAMPION OF THE GOBLIN COLISEUM! Here, the Champion's Glory. Melted down from Gorgrath's old trophies. He insisted.");
+        if (done) return done;
+        if (Q().status('sq_bronze') === 'available') return [
+          say("WELL WELL WELL! Fresh meat! Fresh FIGHTER, I mean. Gizmo Goldtooth, ringmaster, showman, and owner of this lovely gold tooth. *ting*"),
+          say("This is the Goblin Coliseum! Every night, fighters battle wave after wave of beasts and brutes. The crowd roars! The gold flows! Nobody dies! ...Mostly!"),
+          say("Win a cup and you take home gold, tokens and a trophy. Lose and you wake up in the lobby with a headache and a story. Easy!"),
+          ask("The Bronze Cup is perfect for a beginner. Brugg the Boulder is the champion. He's very big and very slow. Mostly slow. Want in?", [
+            opt("Sign me up!", [say("THAT'S THE SPIRIT! Pay the entry fee whenever you're ready, then step through the gate. The crowd is waiting!"), act(() => Q().start('sq_bronze'))]),
+            opt('Let me think about it.', [say("Think fast! Glory waits for no goblin!")]),
+          ]),
+        ];
+        for (const q of ['sq_silver', 'sq_gold', 'sq_grand']) if (Q().status(q) === 'available' && Game.pd.level >= Q().DEFS[q].level - 2) return [say(q === 'sq_silver' ? "The crowd LOVES you! Time for the Silver Cup. Sabine the Swift is waiting. She lunges faster than you can blink, so don't blink." : q === 'sq_gold' ? "Gold Cup time! Golems! Knights! And IRONJAW, the goblin wall. He blocks everything you swing at his front. EVERYTHING." : "It's time. The Grand Melee. Five rounds, every champion, and at the end... Gorgrath the Undefeated. Eleven years. Three hundred wins. Are you ready?"), act(() => Q().start(q))];
+        const cups = Arena.cupList();
+        const opts = cups.map((c) => opt(c.label, [act(() => Arena.tryEnter(c.id))]));
+        opts.push(opt('How does it work?', [say("Pay the fee, step into the sand, and survive every round! Beasts first, then brutes, then the CHAMPION."), say("Show off for the crowd! Dodge at the last second, string hits together, and don't get hit. The more hyped they are, the more tokens you earn."), say("Spend tokens with Brix, our quartermaster. Snaggle takes bets, if you're feeling lucky. And if you fall, the healers drag you out. No gold lost. Just pride.")]));
+        opts.push(opt('Goodbye.', [say("Come back soon! The crowd misses you already!")]));
+        return [ask(U.pick(["Ready to make some NOISE?", "The sand is raked! The crowd is drunk! Let's GO!", "Back for more glory?"]), opts)];
+      },
+    },
+    snaggle: {
+      name: 'Snaggle', title: 'Coliseum Bookie', voice: 1.6,
+      look: { species: 'goblin', skin: '#9ab84a', hair: '#3a2a1a', hairStyle: 'short', top: '#3a6a3a', topTrim: '#ffd34a', legs: '#2a2a1a', boots: '#1a1a10', helm: 'cap', helmCol: '#2a8a4a' },
+      portrait: { species: 'goblin', skin: '#9ab84a', hair: { style: 'short', color: '#3a2a1a' }, hat: 'cap', hatColor: '#2a8a4a', clothes: '#3a6a3a', clothesTrim: '#ffd34a', expression: 'happy', accessory: 'glasses', bg: '#2a4a2a' },
+      barks: ['Odds! Get yer odds!', 'Smart money\'s on the champ.', 'Psst. Wanna bet?'],
+      talk() {
+        const pd = Game.pd;
+        if (pd.arenaBet) return [say(`You've got ${pd.arenaBet} gold riding on your next cup. Win it and I pay double, or triple for the big ones. Lose it and... well, I buy a new hat.`)];
+        const bet = (n) => opt(`Bet ${n} gold on myself`, [act(() => Arena.placeBet(n))]);
+        return [ask(U.pick(["Snaggle's the name, odds are the game! Wanna bet on yourself?", "The smart money's on you. The rest is on the champion.", "Feeling lucky?"]), [
+          bet(50), bet(150), bet(400),
+          opt("How do bets work?", [say("You bet on yourself before a cup. Win the whole cup and I pay double. Win the Gold Cup or the Grand Melee and I pay TRIPLE."), say("Lose, and the gold's mine. One bet at a time. No refunds. No crying. Well, crying is allowed.")]),
+          opt('No thanks.', [say("Your loss! Literally, if you lose.")]),
+        ])];
+      },
+    },
+    brix: {
+      name: 'Brix', title: 'Coliseum Quartermaster', voice: 1.55,
+      look: { species: 'goblin', skin: '#6a9a3a', hair: '#c4602a', hairStyle: 'spiky', top: '#6a5a3a', apron: '#4a3a2a', legs: '#3a2a1a', helm: 'goggles', helmCol: '#5a4a2a', gloves: '#3a3a4a' },
+      portrait: { species: 'goblin', skin: '#6a9a3a', hair: { style: 'spiky', color: '#c4602a' }, hat: 'cap', hatColor: '#5a4a2a', clothes: '#6a5a3a', expression: 'neutral', accessory: 'glasses', bg: '#4a3a1a' },
+      barks: ['Tokens only!', 'No gold. Tokens.', 'Fresh from the champions\' vault!'],
+      talk() {
+        return [ask(`Brix's Token Exchange. You've got ⚜ ${Game.pd.tokens || 0} tokens. Tokens only! No gold!`, [
+          opt("Show me the goods.", [shop('brix')]),
+          opt("How do I get tokens?", [say("Win cups. Win them stylishly. The crowd's hype turns into tokens. Bigger cups, bigger piles.")]),
+          opt('Goodbye.', []),
+        ])];
+      },
+    },
+    brugg: {
+      name: 'Brugg the Boulder', title: 'Former Bronze Champion', voice: 0.5,
+      look: ENEMY_LOOK('champ_brugg'),
+      portrait: { species: 'goblin', skin: '#6a8a3a', hair: { style: 'bald', color: '#1a1a1a' }, hat: 'helm', hatColor: '#6a5a4a', clothes: '#8a5a2a', expression: 'happy', accessory: 'warpaint', bg: '#6a3a1a' },
+      barks: ['BRUGG LIKE YOU.', 'BRUGG TRAIN. SMASH ROCKS.', 'HUG?'],
+      talk() { return [say(U.pick(["YOU HIT BRUGG VERY HARD. BRUGG RESPECT. BRUGG ALSO HAVE HEADACHE.", "BRUGG TRAINING FOR REMATCH. BRUGG LIFT TWO ROCKS NOW. BIG ROCKS.", "BRUGG CLUB IS NAMED BOULDER-BREAKER. BRUGG SELL SPARE ONE TO BRIX. YOU BUY?"]))]; },
+    },
+    sabine: {
+      name: 'Sabine the Swift', title: 'Former Silver Champion', voice: 1.15,
+      look: ENEMY_LOOK('champ_sabine'),
+      portrait: { species: 'human', skin: '#f0c8a0', hair: { style: 'ponytail', color: '#e8e0f0' }, clothes: '#2a4a9a', clothesTrim: '#e8e0f0', expression: 'angry', accessory: 'scar', eyes: '#6a8ad0', bg: '#1a2a5a' },
+      barks: ['Again. From the top.', 'Footwork. It is always footwork.', 'Hmph.'],
+      talk() { return [say(U.pick(["You won because I hit a wall. Twice. It will not happen a third time.", "I lunge, you step aside, I hit the wall. A humiliating dance. I have been practising stopping.", "...Fine. You were good. Do not make me say it again."]))]; },
+    },
+    ironjaw: {
+      name: 'Ironjaw', title: 'Former Gold Champion', voice: 0.45,
+      look: ENEMY_LOOK('champ_ironjaw'),
+      portrait: { species: 'goblin', skin: '#5a7a3a', hair: { style: 'bald', color: '#1a1a1a' }, beard: 'full', beardColor: '#8a8a9a', hat: 'helm', hatColor: '#8a8a9a', clothes: '#7a7a8a', expression: 'neutral', bg: '#3a3a4a' },
+      barks: ['...', 'Hm.', 'Still standing.'],
+      talk() { return [say(U.pick(["...You went around the shield. Nobody goes around the shield.", "I took a step back. My father took one step back in his whole life. He was falling off a cliff.", "Respect."]))]; },
+    },
+    gorgrath: {
+      name: 'Gorgrath', title: 'Former Grand Champion', voice: 0.4,
+      look: { species: 'goblin', skin: '#8a6a3a', hair: '#1a1a1a', hairStyle: 'bald', top: '#8a1a1a', topTrim: '#ffd34a', plate: true, legs: '#4a2a1a', boots: '#2a1a10', helm: 'helm', helmCol: '#c49a2a', helmTrim: '#e83a3a', cape: '#8a1a1a', beard: '#3a2a1a' },
+      portrait: { species: 'goblin', skin: '#8a6a3a', hair: { style: 'bald', color: '#1a1a1a' }, beard: 'full', beardColor: '#3a2a1a', hat: 'helm', hatColor: '#c49a2a', clothes: '#8a1a1a', clothesTrim: '#ffd34a', expression: 'sad', accessory: 'scar', bg: '#5a1a1a' },
+      barks: ['Eleven years...', 'The sand remembers.', 'Train hard, champion.'],
+      talk() { return [say(U.pick(["Eleven years I held that title. I had forgotten what it feels like to lose. It feels... light. I think I needed it.", "Defend your title well, champion. One day someone will come to take it. Make them earn it.", "I am thinking of opening a bakery. Do not laugh. I make an excellent pie."]))]; },
+    },
   };
 
   function portraitOf(id) { const n = N[id]; return n ? n.portrait : null; }
@@ -573,14 +828,46 @@ const Shops = (() => {
       ['potion_red', 'potion_red', 'potion_big_red', 'potion_blue'].forEach((k) => items.push(Items.make(k, 1)));
     } else if (id === 'tavern') {
       ['stew', 'grog', 'bread', 'meat', 'pie', 'cheese', 'apple', 'potion_red'].forEach((k) => items.push(Items.make(k, 1)));
+    } else if (id === 'dorn') {
+      const rng = new U.RNG('shopd' + Game.pd.day);
+      const types = ['scimitar', 'kukri', 'battleaxe', 'saber', 'spear', 'halberd', 'trident', 'glaive', 'falchion', 'warhammer', 'rapier', 'crossbow', 'longbow', 'claymore', 'flail'];
+      for (let i = 0; i < 9; i++) items.push(Items.genWeapon(L, { rng: () => rng.next(), type: types[Math.floor(rng.next() * types.length)], rarity: rng.next() < 0.3 ? 2 : rng.next() < 0.6 ? 1 : 0 }));
+    } else if (id === 'ottilie') {
+      const rng = new U.RNG('shopo' + Game.pd.day);
+      for (let i = 0; i < 3; i++) items.push(Items.genArmor(L, { rng: () => rng.next(), style: 'gladiator', rarity: rng.next() < 0.3 ? 2 : 1 }));
+      for (let i = 0; i < 6; i++) items.push(Items.genArmor(L, { rng: () => rng.next(), rarity: rng.next() < 0.25 ? 2 : rng.next() < 0.6 ? 1 : 0 }));
+      items.push(Items.genArmor(L, { slot: 'shield', rng: () => rng.next(), rarity: rng.next() < 0.3 ? 2 : 1 }));
+    } else if (id === 'saloon') {
+      ['chili', 'cactus_juice', 'sarsaparilla', 'grog', 'meat', 'bread', 'potion_red', 'potion_red'].forEach((k) => items.push(Items.make(k, 1)));
+    } else if (id === 'zelda') {
+      ['potion_blue', 'potion_green', 'potion_gold', 'potion_big_red'].forEach((k) => items.push(Items.make(k, 1)));
+      const rng = new U.RNG('shopz' + Game.pd.day);
+      for (let i = 0; i < 4; i++) items.push(Items.genTrinket(L, { rng: () => rng.next(), rarity: rng.next() < 0.35 ? 3 : 2 }));
+      items.push(Items.genWeapon(L, { type: rng.next() < 0.5 ? 'wand' : 'staff', rng: () => rng.next(), rarity: 2 }));
+    } else if (id === 'kesh') {
+      const rng = new U.RNG('shopk' + Game.pd.day);
+      for (let i = 0; i < 3; i++) items.push(Items.genWeapon(L + 1, { rng: () => rng.next(), rarity: 3 }));
+      for (let i = 0; i < 2; i++) items.push(Items.genArmor(L + 1, { rng: () => rng.next(), rarity: 3 }));
+      items.push(Items.genTrinket(L + 1, { rng: () => rng.next(), rarity: 3 }));
+      if (rng.next() < 0.5) { const u = Items.rollUnique(L); if (u) items.push(u); }
+      items.forEach((it) => { it.value = Math.round(it.value * 1.4); });
+    } else if (id === 'brix') {
+      const tok = (it, n) => { it.tokenPrice = n; return it; };
+      items.push(tok(Items.make('arena_elixir'), 6), tok(Items.make('potion_big_red'), 2), tok(Items.make('potion_gold'), 3));
+      const rng = new U.RNG('shopb' + Game.pd.day);
+      for (let i = 0; i < 3; i++) { const r = rng.next() < 0.3 ? 3 : 2; items.push(tok(Items.genArmor(L + 1, { rng: () => rng.next(), style: 'gladiator', rarity: r }), r === 3 ? 14 : 8)); }
+      const F = Game.pd.flags;
+      for (const [u, n, f] of [['bruggs_club', 15, 'arena_bronze'], ['crowdpleaser', 20, 'arena_bronze'], ['sabines_whisper', 30, 'arena_silver'], ['ironjaws_verdict', 40, 'arena_gold'], ['gorgraths_grudge', 60, 'arena_grand']]) if (F[f] && !F['bought_' + u]) items.push(tok(Items.makeUnique(u), n));
     }
     items.forEach((it) => { it.infinite = ['consumable'].includes(it.kind); });
     stock[id] = { day: Game.pd.day, items };
   }
+  // drop a shop's cached stock (e.g. after unlocking new token rewards)
+  function reset(id) { delete stock[id]; }
   function get(id) {
     if (!stock[id] || stock[id].day !== Game.pd.day) gen(id);
     return stock[id].items;
   }
-  const names = { brenna: "Brenna's Forge", quill: "Quill's Curiosities", tavern: 'The Goblin Tavern', nettle: "Nettle's Hut", sprocket: "Sprocket's Workshop" };
-  return { get, names };
+  const names = { brenna: "Brenna's Forge", quill: "Quill's Curiosities", tavern: 'The Goblin Tavern', nettle: "Nettle's Hut", sprocket: "Sprocket's Workshop", dorn: "Copperbeard's Arms", ottilie: 'Brannoc Armory', saloon: 'The Dusty Boot Saloon', zelda: "Madame Zelda's Curios", kesh: "Kesh's Caravan", brix: "Brix's Token Exchange" };
+  return { get, names, reset };
 })();

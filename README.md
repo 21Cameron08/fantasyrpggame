@@ -34,8 +34,18 @@ Progress auto-saves to your browser's local storage. You can also save from the 
 - **Nettle the witch** lives in a hut by the Whisperwood pond and sells staves and wands.
 - **The Ashen Road**, a scorched volcanic badland east of Emberwick: lava rivers, falling ash, corrupted Hollow Spires, the Ashwatch scout outpost, and the sealed **Ashen Gate**, guarded by **the Ashen Herald**.
   - New enemies: Ash Imps, shield-blocking Hollowed Knights (hit them from behind or with heavy attacks), Cinder Golems, charging Scorch Beetles, burrowing Lava Worms and teleporting Ash Wraiths.
+- **Coppergulch**, a gold-mining town in the red canyons, down Emberwick's west road. Adobe shops, a saloon, a water tower, mine carts, cactus flats, Boot Hill and a claim jumpers' camp.
+  - Shops: Copperbeard's Arms (weapons), Brannoc Armory (armor, including the new Gladiator style), the Dusty Boot Saloon (chili, cactus juice, sarsaparilla), Madame Zelda's Curios (trinkets, potions, and weapon enchanting), and Kesh's Caravan (rare gear).
+  - People: Marshal Tamsin, Foreman Hargan, Ma Brindle, Madame Zelda the goblin fortune-teller, Kesh the trader, and the miners and fans of the town.
+  - New enemies: Canyon Scorpions (poisonous), Gulch Buzzards, Claim Jumpers and their crossbow sharpshooters, and the bandit boss **Snake-Eye Sal**.
+- **The Goblin Coliseum**, an underground combat tournament beneath Coppergulch.
+  - Four cups: Bronze, Silver, Gold and the Grand Melee. Each is several rounds of waves rising out of trapdoors, ending in a champion fight.
+  - Champions: Brugg the Boulder, Sabine the Swift (a lunging fencer), Ironjaw (blocks everything you swing at his front), and **Gorgrath the Undefeated**.
+  - Over 100 spectators cheer, jump, shout and do the wave. Dodging at the last second and long combos raise the **Crowd** meter, which pays out bonus Arena Tokens.
+  - Prizes: gold, loot, Arena Tokens and trophies. Brix trades tokens for gladiator gear, elixirs and the champions' own legendary weapons. Snaggle takes bets on your next cup.
+  - Losing a fight costs no gold: the healers drag you out to the lobby.
 - **Main story:** 4 chapters, ending at the Ashen Gate. Future chapters appear locked in the quest tree.
-- **25 side quests**, including bounty hunts (Grimtooth the Alpha, Skullcrusher Mog), Brenna's Masterwork (choose your own legendary), archery lessons, a treasure map, a haunted crypt, and a goblin dessert made of slime.
+- **33 side quests**, including bounty hunts (Grimtooth the Alpha, Skullcrusher Mog), Brenna's Masterwork (choose your own legendary), archery lessons, a treasure map, a haunted crypt, a goblin dessert made of slime, a gold rush, and a run through every Coliseum cup.
 - **Quest waypoint:** a gold arrow points to your current objective, even across maps.
 - **Combat:**
   - 7 weapon move-sets (blade, quick, heavy, thrust, polearm, blunt and iai), each with a 3-hit combo and its own finisher.
@@ -45,8 +55,9 @@ Progress auto-saves to your browser's local storage. You can also save from the 
 - **Loot:**
   - Weapons are generated from 37 types × 10 materials × 5 rarities, with prefixes, suffixes and elements (fire, frost, storm, venom, void, holy).
   - Ranged and magic: shortbows, longbows, crossbows, staves and wands. Hold attack for a piercing power shot or a magic nova.
-  - 25+ hand-made legendaries with special powers: freezing hits, chain lightning, falling stars, exploding kills and more.
-  - Armor comes in 6 slots × 10 styles. Equipped armor changes how your character looks.
+  - 30+ hand-made legendaries with special powers: freezing hits, chain lightning, falling stars, exploding kills and more.
+  - Armor comes in 6 slots × 11 styles. Equipped armor changes how your character looks.
+  - Madame Zelda can empower a weapon up to three times (+10% damage each) for gold and a gem.
   - There are also rings and amulets, plus hand-made legendaries.
 - **Character growth:** levels, 4 attributes, an inventory with stat comparison, shops, consumables and buffs.
 - **Atmosphere:**
@@ -71,9 +82,11 @@ js/fx.js            particles, sword trails, lighting, screen effects
 js/items.js         weapon/armor generator, move-sets, loot
 js/world.js         map class, collision, depth sorting, sky
 js/entities.js      player, enemies + AI + boss, NPCs, pickups, combat
+js/arena.js         Goblin Coliseum: cups, rounds, champions, crowd, prizes
 js/quests.js        quest definitions + quest engine
 js/npcs.js          NPCs, dialogue scripts, shops
-js/maps.js          Emberwick, Goblin Tavern, Whisperwood, Rotfang Den
+js/maps.js          every map: Emberwick, Goblin Tavern, Whisperwood, Rotfang Den,
+                    Ashen Road, Chapel Crypt, Coppergulch, Goblin Coliseum
 js/input.js         keyboard, mouse, gamepad, touch joystick
 js/ui.js            HUD, dialogue, inventory, quest tree, map, shop, title
 js/audio.js         procedural music + sound effects (Web Audio)
@@ -86,3 +99,4 @@ js/main.js          game state, progression, save/load, loop, rendering
 - **An NPC:** add them to `NPCS.N`, then place them in a map's `populate()` with `add.npc(id, x, y)`.
 - **A map:** add an entry to `MAPS` with a `build(m)` function (terrain and props) and a `populate(m, add)` function (NPCs, enemy spawners, interactables). Connect it with `m.exit(...)`.
 - **An enemy:** add it to `ENEMIES` in `js/entities.js`, then spawn it with `add.spawner({ type, x, y, r, count, lvl })`.
+- **A Coliseum cup:** add an entry to `CUPS` in `js/arena.js`. Each round is a list of waves, and each wave is a list of `[enemyType, count]` pairs.

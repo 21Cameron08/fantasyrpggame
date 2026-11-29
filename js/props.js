@@ -162,10 +162,11 @@ const Props = (() => {
 
   function rockSprite(kind, v) {
     const rng = new U.RNG('rock' + kind + v);
-    const big = kind === 'big' || kind === 'ore' || kind === 'silver' || kind === 'obsidian';
+    const big = kind === 'big' || kind === 'ore' || kind === 'silver' || kind === 'obsidian' || kind === 'gold' || kind === 'redbig';
     const W = big ? 30 : 18, Hh = big ? 26 : 14;
     const c = Px.canvas(W, Hh), ctx = c.ctx;
-    const pal = kind === 'obsidian' ? ['#0a0610', '#1a1226', '#2c2040', '#4a3a6a', '#b48aff'] : ['#2e2840', '#4a4262', '#675e82', '#8a82a6', '#b4aecb'];
+    const red = kind === 'gold' || kind === 'redbig' || kind === 'red';
+    const pal = kind === 'obsidian' ? ['#0a0610', '#1a1226', '#2c2040', '#4a3a6a', '#b48aff'] : red ? ['#4a1c10', '#7a3420', '#a04e2c', '#c8703e', '#e8a466'] : ['#2e2840', '#4a4262', '#675e82', '#8a82a6', '#b4aecb'];
     const cx = W / 2, cy = Hh - (big ? 10 : 6);
     const pts = [];
     const n = 9;
@@ -189,8 +190,8 @@ const Props = (() => {
         ctx.fillStyle = rng.chance(0.5) ? mp[3] : mp[2]; ctx.fillRect(x, y, 2, 1);
       }
     }
-    if (kind === 'ore' || kind === 'silver') {
-      const oc = kind === 'ore' ? ['#c47a4a', '#ffb070', '#7a3c1a'] : ['#c8d8f0', '#ffffff', '#6a7a98'];
+    if (kind === 'ore' || kind === 'silver' || kind === 'gold') {
+      const oc = kind === 'ore' ? ['#c47a4a', '#ffb070', '#7a3c1a'] : kind === 'gold' ? ['#f0c040', '#fff4b0', '#8a6010'] : ['#c8d8f0', '#ffffff', '#6a7a98'];
       for (let k = 0; k < 9; k++) {
         const x = rng.int(4, W - 6), y = rng.int(3, Hh - 8);
         if (ctx.getImageData(x, y, 1, 1).data[3] === 0) continue;
@@ -819,6 +820,255 @@ const Props = (() => {
     return { canvas: c, ax: an[0], ay: an[1] };
   }
 
+  // ----------------------------------------------------- coppergulch (desert canyon)
+  const CACTUS = ['#1a3e26', '#2a5e32', '#3e7e3e', '#64a650', '#a6d872'];
+  function cactusSprite(kind, v) {
+    const rng = new U.RNG('cactus' + kind + v);
+    const pal = CACTUS;
+    if (kind === 'small') {
+      const c = Px.canvas(16, 17), ctx = c.ctx;
+      Px.ellipse(ctx, 8, 10, 5, 6, pal[1]); Px.ellipse(ctx, 7, 9, 3.6, 4.6, pal[2]);
+      ctx.fillStyle = pal[3]; ctx.fillRect(5, 6, 1, 5);
+      ctx.fillStyle = pal[0]; ctx.fillRect(9, 5, 1, 10); ctx.fillRect(11, 7, 1, 7);
+      for (let k = 0; k < 8; k++) { ctx.fillStyle = '#f4ecd8'; ctx.fillRect(rng.int(4, 12), rng.int(5, 14), 1, 1); }
+      if (v % 2 === 0) { ctx.fillStyle = '#ff5a8a'; ctx.fillRect(6, 3, 4, 2); ctx.fillStyle = '#ffd0e0'; ctx.fillRect(7, 3, 2, 1); ctx.fillStyle = '#ffe066'; ctx.fillRect(7, 4, 2, 1); }
+      else { ctx.fillStyle = '#ffe066'; ctx.fillRect(7, 3, 2, 2); ctx.fillStyle = '#ff9a2a'; ctx.fillRect(8, 4, 1, 1); }
+      return finish(c, 8, 15);
+    }
+    const W = 28, Hh = 46;
+    const c = Px.canvas(W, Hh), ctx = c.ctx;
+    const cx = 14, base = Hh - 2;
+    const column = (x, y0, y1, w) => {
+      ctx.fillStyle = pal[1]; ctx.fillRect(x, y0 + 1, w, y1 - y0 - 1); ctx.fillRect(x + 1, y0, w - 2, 1);
+      ctx.fillStyle = pal[2]; ctx.fillRect(x + 1, y0 + 1, w - 3, y1 - y0 - 1);
+      ctx.fillStyle = pal[3]; ctx.fillRect(x + 1, y0 + 1, 1, y1 - y0 - 2);
+      ctx.fillStyle = pal[0]; ctx.fillRect(x + w - 1, y0 + 1, 1, y1 - y0 - 1);
+      for (let rx = x + 3; rx < x + w - 1; rx += 2) { ctx.fillStyle = pal[1]; ctx.fillRect(rx, y0 + 2, 1, y1 - y0 - 3); }
+    };
+    const h = 30 + rng.int(0, 8);
+    const armL = base - rng.int(13, 18), armR = base - rng.int(17, 23);
+    ctx.fillStyle = pal[1]; ctx.fillRect(cx - 8, armL, 6, 4); ctx.fillStyle = pal[2]; ctx.fillRect(cx - 7, armL + 1, 5, 2);
+    column(cx - 10, armL - rng.int(7, 11), armL + 4, 5);
+    if (v !== 1) { ctx.fillStyle = pal[1]; ctx.fillRect(cx + 3, armR, 6, 4); ctx.fillStyle = pal[2]; ctx.fillRect(cx + 4, armR + 1, 4, 2); column(cx + 6, armR - rng.int(6, 10), armR + 4, 5); }
+    column(cx - 3, base - h, base, 7);
+    for (let k = 0; k < 30; k++) { const x = rng.int(2, W - 3), y = rng.int(2, base - 2); if (ctx.getImageData(x, y, 1, 1).data[3] === 0) continue; ctx.fillStyle = '#f4ecd8'; ctx.fillRect(x, y, 1, 1); }
+    if (v === 2) { const ty = base - h; ctx.fillStyle = '#ff5a8a'; ctx.fillRect(cx - 2, ty - 2, 4, 2); ctx.fillStyle = '#ffd0e0'; ctx.fillRect(cx - 1, ty - 2, 2, 1); ctx.fillStyle = '#ffe066'; ctx.fillRect(cx - 1, ty - 1, 2, 1); }
+    return finish(c, cx, base);
+  }
+  function minecartSprite(full) {
+    const c = Px.canvas(36, 30), ctx = c.ctx;
+    const ox = 18, oy = 12;
+    const P = (x, y, z) => [ox + (x - y) * 16, oy + (x + y) * 8 - z];
+    const w = 0.42, d = 0.28;
+    for (const x of [-0.26, 0.26]) { const p = P(x, d, 3); Px.ellipse(ctx, p[0], p[1], 2.6, 2.6, '#2a2838'); ctx.fillStyle = '#7a7898'; ctx.fillRect(Math.round(p[0]), Math.round(p[1]), 1, 1); }
+    Px.fillPoly(ctx, [P(-w, d, 13), P(w, d, 13), P(w * 0.86, d, 4), P(-w * 0.86, d, 4)], '#7a4e34');
+    Px.fillPoly(ctx, [P(w, -d, 13), P(w, d, 13), P(w * 0.86, d, 4), P(w * 0.86, -d, 4)], '#54321e');
+    Px.fillPoly(ctx, [P(-w, -d, 13), P(w, -d, 13), P(w, d, 13), P(-w, d, 13)], '#24160e');
+    Px.line(ctx, ...P(-w, d, 12), ...P(w, d, 12), '#9a9ab0'); Px.line(ctx, ...P(-w * 0.9, d, 6), ...P(w * 0.9, d, 6), '#5a5a70');
+    Px.line(ctx, ...P(w, -d, 12), ...P(w, d, 12), '#7a7a90');
+    if (full) {
+      const t = P(0, 0, 14);
+      const rng = new U.RNG('cart');
+      for (let k = 0; k < 9; k++) { const x = t[0] + rng.range(-7, 7), y = t[1] + rng.range(-2, 1); Px.ellipse(ctx, x, y, 2.2, 1.6, rng.chance(0.4) ? '#d4a020' : '#a8582a'); ctx.fillStyle = rng.chance(0.5) ? '#fff0a0' : '#e89a5a'; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 1, 1); }
+    }
+    return finish(c, ox, oy);
+  }
+  function waterTowerSprite() {
+    const c = Px.canvas(46, 82), ctx = c.ctx;
+    const cx = 23, base = 78, tb = base - 42, tt = tb - 22;
+    const wood = ['#3e2414', '#5e3a20', '#86552e', '#a46c3c', '#c08850'];
+    // back legs, braces, front legs
+    ctx.fillStyle = wood[0]; ctx.fillRect(cx - 9, tb, 2, base - tb - 6); ctx.fillRect(cx + 7, tb, 2, base - tb - 6);
+    Px.line(ctx, cx - 14, base - 4, cx + 13, tb + 4, wood[1]); Px.line(ctx, cx + 13, base - 4, cx - 14, tb + 4, wood[1]);
+    Px.line(ctx, cx - 14, tb + 20, cx + 13, tb + 20, wood[1]);
+    ctx.fillStyle = wood[2]; ctx.fillRect(cx - 15, tb, 3, base - tb); ctx.fillRect(cx + 12, tb, 3, base - tb);
+    ctx.fillStyle = wood[3]; ctx.fillRect(cx - 15, tb, 1, base - tb); ctx.fillRect(cx + 12, tb, 1, base - tb);
+    // ladder
+    for (let y = tb + 4; y < base; y += 4) { ctx.fillStyle = wood[1]; ctx.fillRect(cx + 2, y, 5, 1); }
+    ctx.fillStyle = wood[2]; ctx.fillRect(cx + 2, tb, 1, base - tb); ctx.fillRect(cx + 7, tb, 1, base - tb);
+    // platform
+    Px.ellipse(ctx, cx, tb + 1, 19, 6, wood[1]); Px.ellipse(ctx, cx, tb, 19, 5.5, wood[3]);
+    // tank
+    ctx.fillStyle = wood[2]; ctx.fillRect(cx - 15, tt, 30, tb - tt);
+    for (let x = cx - 15; x < cx + 15; x += 3) { ctx.fillStyle = x < cx - 4 ? wood[3] : x > cx + 6 ? wood[1] : wood[2]; ctx.fillRect(x, tt, 2, tb - tt); ctx.fillStyle = wood[0]; ctx.fillRect(x + 2, tt, 1, tb - tt); }
+    Px.ellipse(ctx, cx, tb - 1, 15, 4.5, wood[1]);
+    ctx.fillStyle = wood[2]; ctx.fillRect(cx - 15, tt, 30, tb - tt - 3);
+    for (let x = cx - 15; x < cx + 15; x += 3) { ctx.fillStyle = x < cx - 4 ? wood[3] : x > cx + 6 ? wood[1] : wood[2]; ctx.fillRect(x, tt, 2, tb - tt - 3); ctx.fillStyle = wood[0]; ctx.fillRect(x + 2, tt, 1, tb - tt - 3); }
+    for (const y of [tt + 4, tb - 8]) { ctx.fillStyle = '#3a3a4a'; ctx.fillRect(cx - 15, y, 30, 2); ctx.fillStyle = '#7a7a90'; ctx.fillRect(cx - 14, y, 8, 1); }
+    // conical roof
+    Px.fillPoly(ctx, [[cx - 18, tt + 1], [cx, tt - 14], [cx + 18, tt + 1], [cx, tt + 5]], '#7a2a1a');
+    Px.fillPoly(ctx, [[cx - 18, tt + 1], [cx, tt - 14], [cx, tt + 5]], '#a8422a');
+    ctx.fillStyle = '#5a1a10'; ctx.fillRect(cx - 18, tt + 1, 36, 1);
+    ctx.fillStyle = '#ffd34a'; ctx.fillRect(cx, tt - 18, 1, 4);
+    // painted letters
+    Px.text(ctx, 'CG', cx - 3, tt + 9, '#f4ecd8');
+    // drip
+    ctx.fillStyle = '#4ab0e6'; ctx.fillRect(cx - 10, tb + 1, 1, 2);
+    return finish(c, cx, base - 2);
+  }
+  function torchSprite() {
+    const c = Px.canvas(10, 34), ctx = c.ctx;
+    ctx.fillStyle = '#4a2e18'; ctx.fillRect(4, 8, 2, 25); ctx.fillStyle = '#6a4424'; ctx.fillRect(4, 8, 1, 25);
+    ctx.fillStyle = '#3a3448'; ctx.fillRect(2, 5, 6, 4); ctx.fillStyle = '#5a5470'; ctx.fillRect(2, 5, 6, 1);
+    ctx.fillStyle = '#2a1a10'; ctx.fillRect(3, 4, 4, 1);
+    ctx.fillStyle = '#3a3448'; ctx.fillRect(3, 30, 4, 3);
+    return finish(c, 5, 32);
+  }
+  function cowSkullSprite() {
+    const c = Px.canvas(18, 10), ctx = c.ctx;
+    ctx.fillStyle = '#e8dcc0'; ctx.fillRect(6, 3, 6, 5); ctx.fillRect(7, 8, 4, 1);
+    ctx.fillStyle = '#fffbe8'; ctx.fillRect(6, 3, 3, 2);
+    ctx.fillStyle = '#e8dcc0'; ctx.fillRect(2, 2, 4, 2); ctx.fillRect(12, 2, 4, 2); ctx.fillRect(1, 0, 2, 2); ctx.fillRect(15, 0, 2, 2);
+    ctx.fillStyle = '#2a1a14'; ctx.fillRect(7, 4, 1, 2); ctx.fillRect(10, 4, 1, 2); ctx.fillRect(8, 7, 2, 1);
+    return finish(c, 9, 8);
+  }
+  function weaponRackSprite() {
+    const c = Px.canvas(36, 34), ctx = c.ctx;
+    const wood = ['#3e2414', '#6a4424', '#8f5e34'];
+    ctx.fillStyle = wood[1]; ctx.fillRect(4, 10, 2, 22); ctx.fillRect(30, 10, 2, 22);
+    ctx.fillStyle = wood[2]; ctx.fillRect(3, 12, 30, 2); ctx.fillRect(3, 26, 30, 2);
+    ctx.fillStyle = wood[0]; ctx.fillRect(3, 14, 30, 1); ctx.fillRect(3, 28, 30, 1);
+    const ws = [
+      { kind: 'weapon', type: 'spear', palette: { blade: '#c8c8d8', bladeDark: '#6a6a7a', bladeLight: '#ffffff', hilt: '#8a5a2a', grip: '#6a4a2a' } },
+      { kind: 'weapon', type: 'sword', palette: { blade: '#c8c8d8', bladeDark: '#6a6a7a', bladeLight: '#ffffff', hilt: '#c49a2a', grip: '#6a2a1a' } },
+      { kind: 'weapon', type: 'axe', palette: { blade: '#a8a8b8', bladeDark: '#5a5a6a', bladeLight: '#e8e8f8', hilt: '#6a4424', grip: '#4a2e18' } },
+      { kind: 'weapon', type: 'trident', palette: { blade: '#d4a020', bladeDark: '#8a6010', bladeLight: '#fff0a0', hilt: '#5a3a20', grip: '#3a2414' } },
+    ];
+    ws.forEach((spec, k) => {
+      const ic = Icons.get(spec);
+      ctx.save(); ctx.translate(9 + k * 6, 30); ctx.rotate(-Math.PI / 4); ctx.drawImage(ic, -3, -13); ctx.restore();
+    });
+    return finish(c, 18, 31);
+  }
+  // boarded-up mine shaft: timber frame set into the cliff. Footprint 2.4 (x) by 1 (y), opening on +y.
+  function mineShaftSprite() {
+    const c = Px.canvas(70, 70), ctx = c.ctx;
+    const ox = 35, oy = 46;
+    const P = (x, y, z) => [ox + (x - y) * 16, oy + (x + y) * 8 - z];
+    const rock = ['#4a1c10', '#7a3420', '#a04e2c', '#c8703e'];
+    // rock mound around the frame
+    Px.fillPoly(ctx, [P(-1.5, 0.5, 0), P(-1.3, 0.3, 26), P(-0.6, 0.1, 40), P(0.4, 0, 44), P(1.3, 0.2, 34), P(1.6, 0.5, 0)], rock[1]);
+    Px.fillPoly(ctx, [P(-1.3, 0.5, 0), P(-1.1, 0.4, 24), P(-0.5, 0.3, 36), P(0.2, 0.3, 38), P(0.3, 0.5, 0)], rock[2]);
+    Px.fillPoly(ctx, [P(-0.9, 0.45, 20), P(-0.4, 0.4, 32), P(0, 0.4, 33), P(-0.2, 0.45, 18)], rock[3]);
+    // dark opening
+    Px.fillPoly(ctx, [P(-0.75, 0.52, 0), P(0.75, 0.52, 0), P(0.75, 0.52, 24), P(-0.75, 0.52, 24)], '#120a08');
+    // timber frame
+    const beam = (x0, z0, x1, z1, col) => { const a = P(x0, 0.55, z0), b = P(x1, 0.55, z1); for (let k = -1; k <= 1; k++) Px.line(ctx, a[0] + k, a[1], b[0] + k, b[1], col); };
+    beam(-0.82, 0, -0.82, 26, '#5a3a20'); beam(0.82, 0, 0.82, 26, '#4a2e18');
+    const l0 = P(-1.0, 0.55, 26), l1 = P(1.0, 0.55, 26); for (let k = 0; k < 4; k++) Px.line(ctx, l0[0], l0[1] - k, l1[0], l1[1] - k, k === 0 ? '#3a2414' : k === 3 ? '#a06c40' : '#7a5030');
+    // planks nailed across + a warning sign
+    for (const [z0, z1, col] of [[6, 10, '#8f5e34'], [14, 11, '#7a5030'], [18, 21, '#a06c40']]) { const a = P(-0.85, 0.56, z0), b = P(0.85, 0.56, z1); for (let k = 0; k < 3; k++) Px.line(ctx, a[0], a[1] + k, b[0], b[1] + k, k === 1 ? col : '#4a2e18'); }
+    const sg = P(0, 0.57, 15); ctx.fillStyle = '#2a1408'; ctx.fillRect(Math.round(sg[0]) - 6, Math.round(sg[1]) - 4, 12, 7); ctx.fillStyle = '#e8d8b0'; ctx.fillRect(Math.round(sg[0]) - 5, Math.round(sg[1]) - 3, 10, 5);
+    ctx.fillStyle = '#c42a2a'; ctx.fillRect(Math.round(sg[0]) - 3, Math.round(sg[1]) - 2, 6, 1); ctx.fillRect(Math.round(sg[0]) - 2, Math.round(sg[1]), 4, 1);
+    // lantern hanging from the lintel
+    const ln = P(0.7, 0.6, 22); ctx.fillStyle = '#2a2838'; ctx.fillRect(Math.round(ln[0]), Math.round(ln[1]) - 2, 1, 2); ctx.fillRect(Math.round(ln[0]) - 1, Math.round(ln[1]), 3, 4); ctx.fillStyle = '#ffd36a'; ctx.fillRect(Math.round(ln[0]), Math.round(ln[1]) + 1, 1, 2);
+    // rubble
+    const rng = new U.RNG('shaft');
+    for (let k = 0; k < 8; k++) { const p = P(rng.range(-1.2, 1.2), rng.range(0.6, 0.9), 0); Px.ellipse(ctx, p[0], p[1] - 1, rng.range(1.5, 3), 1.5, rock[rng.int(1, 3)]); }
+    return finish(c, ox, oy);
+  }
+  // luminance → gold ramp (statues, trophies)
+  function goldify(src, ramp = ['#3a2408', '#7a5010', '#c48a20', '#f0c040', '#fff0a0']) {
+    const c = Px.canvas(src.width, src.height), ctx = c.ctx;
+    ctx.drawImage(src, 0, 0);
+    const img = ctx.getImageData(0, 0, c.width, c.height), d = img.data;
+    const R = ramp.map((h) => U.hexToRgb(h));
+    for (let k = 0; k < d.length; k += 4) {
+      if (!d[k + 3]) continue;
+      const l = (d[k] * 0.3 + d[k + 1] * 0.55 + d[k + 2] * 0.15) / 255;
+      const col = R[Math.min(R.length - 1, Math.floor(Math.pow(l, 0.8) * R.length * 1.15))];
+      d[k] = col[0]; d[k + 1] = col[1]; d[k + 2] = col[2];
+    }
+    ctx.putImageData(img, 0, 0);
+    return c;
+  }
+  function goldStatueSprite() {
+    const c = Px.canvas(40, 66), ctx = c.ctx;
+    const st = ['#5a4a3a', '#7e6a54', '#a08a70', '#c4ae90'];
+    Px.isoBox(ctx, 20, 48, 0.85, 0.85, 14, { top: st[3], left: st[2], right: st[1] });
+    const fig = Sprites.humanoid({ species: 'goblin', skin: '#8aa84a', hair: '#3a2a1a', hairStyle: 'mohawk', top: '#9a9aa8', plate: true, legs: '#6a6a7a', boots: '#4a4a5a', helm: 'horned', helmCol: '#8a8aa0', cape: '#c42a2a' }, 'f', 'atk', 0);
+    const g = goldify(fig);
+    ctx.drawImage(g, 20 - fig.ax, 36 - fig.ay);
+    // raised sword
+    const sw = goldify(Icons.get({ kind: 'weapon', type: 'greatsword', palette: { blade: '#e8e8f8', bladeDark: '#8a8a9a', bladeLight: '#ffffff', hilt: '#c49a2a', grip: '#6a2a1a' } }));
+    ctx.save(); ctx.translate(25, 18); ctx.rotate(-Math.PI / 4); ctx.drawImage(sw, -3, -13); ctx.restore();
+    // plaque
+    ctx.fillStyle = '#3a2408'; ctx.fillRect(14, 48, 12, 4); ctx.fillStyle = '#f0c040'; ctx.fillRect(15, 49, 10, 2);
+    return finish(c, 20, 56);
+  }
+  function portcullisSprite(open) {
+    const c = Px.canvas(48, 52), ctx = c.ctx;
+    const ox = 24, oy = 30;
+    const P = (x, y, z) => [ox + (x - y) * 16, oy + (x + y) * 8 - z];
+    const lift = open ? 26 : 0;
+    // stone posts
+    for (const x of [-1.1, 1.1]) Px.isoBox(ctx, ...P(x - 0.18, 0, 0), 0.36, 0.36, 34, { top: '#a08a70', left: '#7e6a54', right: '#5a4a3a' });
+    // bars along x, at y = 0
+    for (let k = 0; k <= 8; k++) {
+      const x = -0.9 + k * 0.225;
+      const a = P(x, 0, 30), b = P(x, 0, Math.max(lift, 0));
+      Px.line(ctx, a[0], a[1], b[0], b[1], '#2a2838');
+      Px.line(ctx, a[0] + 1, a[1], b[0] + 1, b[1], '#5a5870');
+      if (!open) { ctx.fillStyle = '#8a88a8'; ctx.fillRect(Math.round(b[0]), Math.round(b[1]) - 1, 1, 2); }
+    }
+    for (const z of open ? [28] : [26, 14, 4]) { const a = P(-0.95, 0, z), b = P(0.95, 0, z); Px.line(ctx, a[0], a[1], b[0], b[1], '#3a3850'); Px.line(ctx, a[0], a[1] - 1, b[0], b[1] - 1, '#6a6888'); }
+    // lintel
+    const L = [P(-1.3, -0.2, 38), P(1.3, -0.2, 38), P(1.3, 0.2, 38), P(-1.3, 0.2, 38)];
+    Px.fillPoly(ctx, [P(-1.3, 0.2, 38), P(1.3, 0.2, 38), P(1.3, 0.2, 32), P(-1.3, 0.2, 32)], '#7e6a54');
+    Px.fillPoly(ctx, L, '#c4ae90');
+    const sk = P(0, 0.2, 35); ctx.fillStyle = '#f0e8d4'; ctx.fillRect(Math.round(sk[0]) - 2, Math.round(sk[1]) - 2, 5, 4); ctx.fillStyle = '#1a0e10'; ctx.fillRect(Math.round(sk[0]) - 1, Math.round(sk[1]) - 1, 1, 1); ctx.fillRect(Math.round(sk[0]) + 1, Math.round(sk[1]) - 1, 1, 1);
+    return finish(c, ox, oy);
+  }
+  // The Goblin Coliseum entrance: a squat sandstone hall with an arch and stairs leading underground.
+  // Footprint 6 (x) by 3 (y); the arch opens on the +y face.
+  function colGateSprite() {
+    const W = 6, D = 3, H = 40;
+    const cw = (W + D) * 16 + 40, chh = (W + D) * 8 + H + 76;
+    const c = Px.canvas(cw, chh), ctx = c.ctx;
+    const ox = D * 16 + 20, oy = H + 62;
+    const P = (x, y, z) => [ox + (x - y) * 16, oy + (x + y) * 8 - z];
+    const st = ['#4a2a18', '#7a4a2a', '#a8703e', '#c8905a', '#e4b47a'];
+    const box = (x0, y0, w, d, z0, z1, cols) => {
+      Px.fillPoly(ctx, [P(x0, y0 + d, z1), P(x0 + w, y0 + d, z1), P(x0 + w, y0 + d, z0), P(x0, y0 + d, z0)], cols[0]);
+      Px.fillPoly(ctx, [P(x0 + w, y0, z1), P(x0 + w, y0 + d, z1), P(x0 + w, y0 + d, z0), P(x0 + w, y0, z0)], cols[1]);
+      Px.fillPoly(ctx, [P(x0, y0, z1), P(x0 + w, y0, z1), P(x0 + w, y0 + d, z1), P(x0, y0 + d, z1)], cols[2]);
+      for (let z = z0 + 5; z < z1; z += 6) { const a = P(x0, y0 + d, z), b = P(x0 + w, y0 + d, z); Px.line(ctx, a[0], a[1], b[0], b[1], st[1]); const e = P(x0 + w, y0, z), f = P(x0 + w, y0 + d, z); Px.line(ctx, e[0], e[1], f[0], f[1], st[0]); }
+    };
+    box(0.4, 0, 5.2, 2.6, 0, H - 10, [st[3], st[1], st[4]]);
+    for (let x = 0.5; x < 5.5; x += 0.75) box(x, 0.1, 0.4, 2.4, H - 10, H - 5, [st[3], st[1], st[4]]);
+    // arch opening + stairs down into the dark
+    const arch = [P(1.9, 2.6, 0), P(4.1, 2.6, 0), P(4.1, 2.6, 18), P(3.6, 2.6, 25), P(3, 2.6, 27), P(2.4, 2.6, 25), P(1.9, 2.6, 18)];
+    Px.fillPoly(ctx, arch, '#120a10');
+    for (let k = 0; k < 4; k++) { const a = P(2.05, 2.6 - k * 0.12, -k * 3 + 1), b = P(3.95, 2.6 - k * 0.12, -k * 3 + 1); Px.line(ctx, a[0], a[1], b[0], b[1], k === 0 ? '#8a5a3a' : k === 1 ? '#5a3a24' : '#2e1c14'); }
+    const glow = P(3, 2.6, 6); ctx.globalAlpha = 0.5; Px.ellipse(ctx, glow[0], glow[1], 10, 6, '#ff7a2a'); ctx.globalAlpha = 1;
+    // arch trim with keystone skull
+    for (let k = 0; k <= 10; k++) { const t = k / 10; const a = Math.PI * (1 - t); const px = 3 + Math.cos(a) * 1.25, pz = 18 + Math.sin(a) * 10; const p = P(px, 2.62, pz); ctx.fillStyle = k % 2 ? st[4] : st[2]; ctx.fillRect(Math.round(p[0]) - 1, Math.round(p[1]) - 1, 3, 3); }
+    const ks = P(3, 2.62, 30); ctx.fillStyle = '#f0e8d4'; ctx.fillRect(Math.round(ks[0]) - 3, Math.round(ks[1]) - 3, 7, 5); ctx.fillRect(Math.round(ks[0]) - 2, Math.round(ks[1]) + 2, 5, 2);
+    ctx.fillStyle = '#1a0e10'; ctx.fillRect(Math.round(ks[0]) - 2, Math.round(ks[1]) - 2, 2, 2); ctx.fillRect(Math.round(ks[0]) + 1, Math.round(ks[1]) - 2, 2, 2);
+    ctx.fillStyle = '#f0e8d4'; ctx.fillRect(Math.round(ks[0]) - 6, Math.round(ks[1]) - 5, 3, 1); ctx.fillRect(Math.round(ks[0]) + 4, Math.round(ks[1]) - 5, 3, 1); ctx.fillRect(Math.round(ks[0]) - 7, Math.round(ks[1]) - 7, 2, 2); ctx.fillRect(Math.round(ks[0]) + 6, Math.round(ks[1]) - 7, 2, 2);
+    // flanking pillars with fire bowls
+    for (const x of [1.2, 4.8]) {
+      box(x - 0.35, 2.5, 0.7, 0.5, 0, H - 6, [st[2], st[1], st[3]]);
+      const b = P(x, 2.75, H - 6); Px.ellipse(ctx, b[0], b[1], 6, 2.4, '#3a2418'); Px.ellipse(ctx, b[0], b[1] - 1, 4.5, 1.6, '#ff7a1a'); ctx.fillStyle = '#ffd34a'; ctx.fillRect(Math.round(b[0]) - 2, Math.round(b[1]) - 2, 4, 1);
+    }
+    // painted red stripes and goblin glyphs on the right face
+    for (let k = 0; k < 3; k++) { const a = P(6.0, 0.4 + k * 0.8, 22), b = P(6.0, 0.7 + k * 0.8, 12); ctx.fillStyle = '#c42a2a'; ctx.fillRect(Math.round(a[0]) - 1, Math.round(a[1]), 2, Math.round(b[1] - a[1])); }
+    // hanging banners on the +y face
+    for (const x of [0.75, 5.25]) { const t = P(x, 2.62, 28); for (let k = 0; k < 6; k++) { ctx.fillStyle = k === 0 ? '#5a1a5a' : '#8a2a8a'; ctx.fillRect(Math.round(t[0]) - 3 + k, Math.round(t[1]) + Math.floor(k / 2), 1, 16 - Math.abs(k - 2.5)); } ctx.fillStyle = '#ffd34a'; ctx.fillRect(Math.round(t[0]) - 1, Math.round(t[1]) + 6, 3, 3); }
+    // the big sign above the roof
+    const sp = P(W / 2, D / 2, H + 18);
+    const sw = 70, sh = 15, sx = Math.round(sp[0] - sw / 2), sy = Math.round(sp[1] - sh / 2);
+    ctx.fillStyle = '#3a2414'; ctx.fillRect(sx + 6, sy + sh, 2, 12); ctx.fillRect(sx + sw - 8, sy + sh, 2, 12);
+    ctx.fillStyle = '#2a1408'; ctx.fillRect(sx - 1, sy - 1, sw + 2, sh + 2);
+    ctx.fillStyle = '#7a2a1a'; ctx.fillRect(sx, sy, sw, sh);
+    ctx.fillStyle = '#a8422a'; ctx.fillRect(sx, sy, sw, 2);
+    for (let k = 0; k < 9; k++) { ctx.fillStyle = k % 2 ? '#ffe066' : '#ff9a2a'; ctx.fillRect(sx + 2 + k * 8, sy + sh - 2, 2, 1); }
+    Px.text(ctx, 'GOBLIN', sx + sw / 2, sy + 2, '#ffd34a', { align: 'center' });
+    Px.text(ctx, 'COLISEUM', sx + sw / 2, sy + 8, '#ffffff', { align: 'center' });
+    const an = P(W / 2, D / 2, 0);
+    return { canvas: c, ax: an[0], ay: an[1] };
+  }
+
   // ----------------------------------------------------- crypt / graveyard
   function coffinSprite(v) {
     const c = Px.canvas(44, 30), ctx = c.ctx;
@@ -987,6 +1237,20 @@ const Props = (() => {
   // ------------------------------------------------------------- BUILDINGS
   // opts: {w,d,wallH,roofH,ridge:'x'|'y', wall:'timber'|'stone'|'wood', wallCol, beamCol, roofCol:[dark,base,light],
   //        door:{side:'L'|'R', at:0..1, wide}, windows:n, chimney:{x,y}, sign, tower, stories}
+  function emblem(ctx, kind, x, y) {
+    const R = (a, b, ww, hh, c) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, ww, hh); };
+    switch (kind) {
+      case 'sword': R(0, -3, 1, 5, '#e8e8f8'); R(-2, 1, 5, 1, '#ffd34a'); R(0, 2, 1, 1, '#6a3a1a'); break;
+      case 'shield': R(-2, -3, 5, 4, '#c8c8d8'); R(-1, 1, 3, 1, '#c8c8d8'); R(0, 2, 1, 1, '#c8c8d8'); R(0, -3, 1, 5, '#c42a2a'); break;
+      case 'mug': R(-2, -2, 3, 5, '#ffd34a'); R(-2, -3, 3, 1, '#ffffff'); R(1, -1, 1, 3, '#ffd34a'); break;
+      case 'potion': R(0, -3, 1, 1, '#c8c8d8'); R(-1, -2, 3, 1, '#a0e0ff'); R(-2, -1, 5, 3, '#c42aff'); R(-1, 2, 3, 1, '#c42aff'); R(-1, -1, 1, 1, '#ffd0ff'); break;
+      case 'coin': R(-2, -2, 4, 4, '#ffd34a'); R(-1, -3, 2, 1, '#ffd34a'); R(-1, 2, 2, 1, '#ffd34a'); R(-1, -1, 1, 2, '#fff4b0'); break;
+      case 'pick': R(-3, -2, 7, 1, '#c8c8d8'); R(-3, -1, 1, 1, '#c8c8d8'); R(3, -1, 1, 1, '#c8c8d8'); R(0, -1, 1, 4, '#c08850'); break;
+      case 'star': R(0, -3, 1, 7, '#ffe066'); R(-3, 0, 7, 1, '#ffe066'); R(-1, -1, 3, 3, '#ffe066'); break;
+      case 'eye': R(-3, 0, 7, 1, '#ffffff'); R(-2, -1, 5, 3, '#ffffff'); R(0, -1, 1, 3, '#8a2aff'); break;
+      case 'bag': R(-2, -1, 5, 4, '#d4b886'); R(-1, -2, 3, 1, '#8a6e44'); R(0, 0, 1, 2, '#ffd34a'); break;
+    }
+  }
   function buildingSprite(o) {
     const w = o.w, d = o.d, wallH = o.wallH || 26, roofH = o.roofH || 20, e = 0.28;
     const top = wallH + roofH;
@@ -1031,6 +1295,15 @@ const Props = (() => {
           for (let t = (r % 2) * 0.5 / len; t < 1; t += 1 / (len * 2)) lineOn(side, t, z, t, Math.min(z + 5, wallH), isL ? stone[0] : '#3e3a52');
         }
         for (let k = 0; k < len * 6; k++) { const t = rng.next(), z = rng.range(1, wallH - 1); const p = isL ? P(t * w, d, z) : P(w, t * d, z); ctx.fillStyle = isL ? stone[2] : stone[1]; ctx.fillRect(Math.round(p[0]), Math.round(p[1]), 2, 1); }
+      } else if (o.wall === 'adobe') {
+        const ab = o.wallCol || '#d8a070';
+        const col = isL ? ab : U.shade(ab, -0.25);
+        face(side, 0, wallH + (o.ridge === 'flat' ? 4 : 0), col);
+        face(side, 0, 4, U.shade(col, -0.18));
+        const len = isL ? w : d;
+        for (let k = 0; k < len * 14; k++) { const t = rng.next(), z = rng.range(1, wallH + 2); const p = isL ? P(t * w, d, z) : P(w, t * d, z); ctx.fillStyle = U.shade(col, rng.chance(0.5) ? 0.1 : -0.1); ctx.fillRect(Math.round(p[0]), Math.round(p[1]), rng.chance(0.3) ? 2 : 1, 1); }
+        for (let k = 0; k < len; k++) if (rng.chance(0.6)) { let t = rng.next(), z = rng.range(8, wallH - 2); for (let s2 = 0; s2 < 5; s2++) { const p = isL ? P(t * w, d, z) : P(w, t * d, z); ctx.fillStyle = U.shade(col, -0.35); ctx.fillRect(Math.round(p[0]), Math.round(p[1]), 1, 1); t += rng.range(-0.02, 0.02); z -= 1; } }
+        if (o.ridge === 'flat') for (let k = 0; k < len * 2; k++) { const t = (k + 0.5) / (len * 2); const p = isL ? P(t * w, d, wallH - 2) : P(w, t * d, wallH - 2); ctx.fillStyle = '#4a2e18'; ctx.fillRect(Math.round(p[0]) - 1, Math.round(p[1]) - 1, 3, 2); ctx.fillStyle = '#7a5030'; ctx.fillRect(Math.round(p[0]) - 1, Math.round(p[1]) - 1, 1, 1); }
       } else if (o.wall === 'wood') {
         face(side, 0, wallH, isL ? '#a06a3a' : '#7a4e28');
         for (let z = 3; z < wallH; z += 3) lineOn(side, 0, z, 1, z, isL ? '#7a4e28' : '#5a3618');
@@ -1101,12 +1374,52 @@ const Props = (() => {
         : [P(w, (door.at - dw / 2 - 0.05) * d, 0), P(w, (door.at + dw / 2 + 0.05) * d, 0), P(w + 0.25, (door.at + dw / 2 + 0.05) * d, 0), P(w + 0.25, (door.at - dw / 2 - 0.05) * d, 0)];
       Px.fillPoly(ctx, s0, '#8a84a8');
     }
+    // striped awning over the door
+    if (o.awning) {
+      const dr = door, len = dr.side === 'L' ? w : d;
+      const half = 0.9 / len, t0 = Math.max(0.02, dr.at - half), t1 = Math.min(0.98, dr.at + half);
+      const zA = 25, zB = 18, out = 0.55, n = 6;
+      const Q = (t, o2, z) => dr.side === 'L' ? P(t * w, d + o2, z) : P(w + o2, t * d, z);
+      for (const t of [t0, t1]) { const a = Q(t, out, zB), b = Q(t, out, 0); Px.line(ctx, a[0], a[1], b[0], b[1], '#4a2e18'); }
+      for (let k = 0; k < n; k++) { const a = U.lerp(t0, t1, k / n), b = U.lerp(t0, t1, (k + 1) / n); Px.fillPoly(ctx, [Q(a, 0, zA), Q(b, 0, zA), Q(b, out, zB), Q(a, out, zB)], o.awning[k % 2]); }
+      for (let k = 0; k < n; k++) { const p = Q(U.lerp(t0, t1, (k + 0.5) / n), out, zB); ctx.fillStyle = o.awning[k % 2]; ctx.fillRect(Math.round(p[0]) - 2, Math.round(p[1]), 4, 2); }
+    }
+    // hanging shop sign
+    if (o.sign) {
+      const dr = door, len = dr.side === 'L' ? w : d;
+      const t = Math.min(0.94, dr.at + 1.2 / len);
+      const Q = (o2, z) => dr.side === 'L' ? P(t * w, d + o2, z) : P(w + o2, t * d, z);
+      const b0 = Q(0, 26), b1 = Q(0.45, 26);
+      Px.line(ctx, b0[0], b0[1], b1[0], b1[1], '#2a2030');
+      const sx = Math.round(b1[0]) - 5, sy = Math.round(b1[1]) + 1, sc = o.sign.col || '#8a5a2a';
+      ctx.fillStyle = '#2a2030'; ctx.fillRect(sx + 1, sy - 1, 1, 1); ctx.fillRect(sx + 8, sy - 1, 1, 1);
+      ctx.fillStyle = '#2a1408'; ctx.fillRect(sx - 1, sy, 12, 10);
+      ctx.fillStyle = sc; ctx.fillRect(sx, sy + 1, 10, 8);
+      ctx.fillStyle = U.shade(sc, 0.2); ctx.fillRect(sx, sy + 1, 10, 1);
+      emblem(ctx, o.sign.icon, sx + 5, sy + 5);
+    }
     // eave shadow on walls
     if (o.ridge === 'x') { lineOn('L', 0, wallH - 1, 1, wallH - 1, 'rgba(20,10,30,0.5)'); lineOn('L', 0, wallH - 2, 1, wallH - 2, 'rgba(20,10,30,0.35)'); }
 
     // --- roof
     const rd = roof[0], rb = roof[1], rl = roof[2];
-    if (o.ridge === 'x') {
+    if (o.ridge === 'flat') {
+      const zt = wallH + 4, e2 = 0.16, ab = o.wallCol || '#d8a070';
+      Px.fillPoly(ctx, [P(0, 0, zt), P(w, 0, zt), P(w, d, zt), P(0, d, zt)], U.shade(ab, 0.14));
+      Px.fillPoly(ctx, [P(e2, e2, zt - 3), P(w - e2, e2, zt - 3), P(w - e2, d - e2, zt - 3), P(e2, d - e2, zt - 3)], U.shade(ab, -0.22));
+      Px.fillPoly(ctx, [P(e2, e2, zt), P(w - e2, e2, zt), P(w - e2, e2, zt - 3), P(e2, e2, zt - 3)], U.shade(ab, -0.05));
+      Px.fillPoly(ctx, [P(e2, e2, zt), P(e2, d - e2, zt), P(e2, d - e2, zt - 3), P(e2, e2, zt - 3)], U.shade(ab, -0.3));
+      Px.fillPoly(ctx, [P(0, d - e2, zt), P(w, d - e2, zt), P(w, d, zt), P(0, d, zt)], U.shade(ab, 0.14));
+      Px.fillPoly(ctx, [P(w - e2, 0, zt), P(w, 0, zt), P(w, d, zt), P(w - e2, d, zt)], U.shade(ab, 0.06));
+      Px.line(ctx, ...P(0, d, zt), ...P(w, d, zt), U.shade(ab, 0.3));
+      // roof clutter: a water barrel and a drying rug
+      const b = P(w * 0.3, d * 0.35, zt - 3); Px.ellipse(ctx, b[0], b[1] - 4, 3, 1.5, '#6c4424'); ctx.fillStyle = '#8f5e34'; ctx.fillRect(Math.round(b[0]) - 3, Math.round(b[1]) - 4, 6, 4); ctx.fillStyle = '#3a3a4a'; ctx.fillRect(Math.round(b[0]) - 3, Math.round(b[1]) - 2, 6, 1); Px.ellipse(ctx, b[0], b[1] - 4, 2, 1, '#3aa0e0');
+      if (w > 3) { const r0 = P(w * 0.55, d * 0.3, zt - 3), r1 = P(w * 0.85, d * 0.3, zt - 3), r2 = P(w * 0.85, d * 0.7, zt - 3), r3 = P(w * 0.55, d * 0.7, zt - 3); Px.fillPoly(ctx, [r0, r1, r2, r3], rb); Px.line(ctx, r0[0], r0[1], r1[0], r1[1], rl); Px.line(ctx, r3[0], r3[1], r2[0], r2[1], rl); }
+      // ladder on the side
+      const l0 = P(w + 0.04, d * 0.78, 0), l1 = P(w + 0.04, d * 0.78, zt + 4), l2 = P(w + 0.04, d * 0.62, 0), l3 = P(w + 0.04, d * 0.62, zt + 4);
+      Px.line(ctx, l0[0], l0[1], l1[0], l1[1], '#5a3a20'); Px.line(ctx, l2[0], l2[1], l3[0], l3[1], '#5a3a20');
+      for (let z = 3; z < zt + 3; z += 4) { const a = P(w + 0.04, d * 0.78, z), c2 = P(w + 0.04, d * 0.62, z); Px.line(ctx, a[0], a[1], c2[0], c2[1], '#7a5030'); }
+    } else if (o.ridge === 'x') {
       // gable triangle on +x face
       Px.fillPoly(ctx, [P(w, 0, wallH), P(w, d, wallH), P(w, d / 2, top)], o.wall === 'stone' ? stone[0] : wallR);
       if (o.wall !== 'stone') { const g = P(w, d / 2, wallH + roofH * 0.45); ctx.fillStyle = '#3a2418'; ctx.fillRect(Math.round(g[0]) - 1, Math.round(g[1]) - 2, 3, 4); ctx.fillStyle = '#1c2a4a'; ctx.fillRect(Math.round(g[0]), Math.round(g[1]) - 1, 1, 2); lctx.fillStyle = '#ffcf5a'; lctx.fillRect(Math.round(g[0]), Math.round(g[1]) - 1, 1, 2); }
@@ -1289,6 +1602,22 @@ const Props = (() => {
     candles: { b: (v) => candlesSprite(v), box: { w: 0.4, d: 0.4 }, variants: 3, light: { z: 8, r: 40, color: '#ffc45a', a: 0.75, flicker: 0.12 }, fire: { z: 8, size: 0.22 } },
     soulbrazier: { b: () => brazierSprite(), col: { w: 1, d: 1 }, box: { w: 1, d: 1 }, light: { z: 22, r: 100, color: '#4aa8ff', a: 1, flicker: 0.12 }, fire: { z: 20, size: 1.2, cols: ['#1a3a9a', '#2a7ad0', '#6ad8ff', '#e8fbff'] } },
     tomb: { b: (v) => tombSprite(v), col: { r: 0.25 }, box: { w: 0.5, d: 0.3 }, shadow: { rx: 7, ry: 3 }, variants: 4 },
+    cactus: { b: (v) => cactusSprite('big', v), col: { r: 0.22 }, box: { w: 0.45, d: 0.45 }, shadow: { rx: 8, ry: 3 }, variants: 3 },
+    cactussmall: { b: (v) => cactusSprite('small', v), col: { r: 0.2 }, box: { w: 0.4, d: 0.4 }, shadow: { rx: 5, ry: 2 }, variants: 2 },
+    redrock: { b: (v) => rockSprite('red', v), col: { r: 0.25 }, box: { w: 0.5, d: 0.5 }, shadow: { rx: 7, ry: 3 }, variants: 3 },
+    redboulder: { b: (v) => rockSprite('redbig', v), col: { r: 0.45 }, box: { w: 0.9, d: 0.9 }, shadow: { rx: 14, ry: 5 }, variants: 3 },
+    goldore: { b: (v) => rockSprite('gold', v), col: { r: 0.45 }, box: { w: 0.9, d: 0.9 }, shadow: { rx: 14, ry: 5 }, variants: 3, glint: true },
+    minecart: { b: () => minecartSprite(true), col: { w: 0.9, d: 0.6 }, box: { w: 0.9, d: 0.6 }, shadow: { rx: 11, ry: 4 } },
+    minecartempty: { b: () => minecartSprite(false), col: { w: 0.9, d: 0.6 }, box: { w: 0.9, d: 0.6 }, shadow: { rx: 11, ry: 4 } },
+    watertower: { b: () => waterTowerSprite(), col: { r: 0.9 }, box: { w: 1.8, d: 1.8, h: 70 }, shadow: { rx: 22, ry: 9 } },
+    torch: { b: () => torchSprite(), col: { r: 0.12 }, box: { w: 0.25, d: 0.25 }, light: { z: 28, r: 70, color: '#ff9a3a', a: 0.95, flicker: 0.18 }, fire: { z: 28, size: 0.45 } },
+    cowskull: { b: () => cowSkullSprite(), box: { w: 0.4, d: 0.3 } },
+    weaponrack: { b: () => weaponRackSprite(), col: { w: 1.1, d: 0.3 }, box: { w: 1.1, d: 0.3 } },
+    goldstatue: { b: () => goldStatueSprite(), col: { w: 0.85, d: 0.85 }, box: { w: 0.85, d: 0.85, h: 60 }, shadow: { rx: 14, ry: 5 }, glint: true, light: { z: 30, r: 60, color: '#ffd34a', a: 0.5 } },
+    portcullis: { b: () => portcullisSprite(false), col: { w: 2.6, d: 0.3 }, box: { w: 2.6, d: 0.3, h: 40 } },
+    portcullisopen: { b: () => portcullisSprite(true), col: null, box: { w: 2.6, d: 0.3, h: 40 } },
+    mineshaft: { b: () => mineShaftSprite(), col: { w: 2.6, d: 1, oy: 0.5 }, box: { w: 2.6, d: 1, oy: 0.5, h: 44 }, light: { z: 20, r: 40, color: '#ffc45a', a: 0.7, night: true, flicker: 0.1 } },
+    colgate: { b: () => colGateSprite(), col: { w: 5.2, d: 2.6, oy: 1.5 }, box: { w: 5.2, d: 2.6, oy: 1.5, h: 70 }, light: { z: 30, r: 110, color: '#ff8a3a', a: 0.9, flicker: 0.12 } },
     witchpot: { b: () => cauldronSprite(), col: { r: 0.35 }, box: { w: 0.6, d: 0.6 }, light: { z: 2, r: 40, color: '#7ae04a', a: 0.7, flicker: 0.2 }, steam: true },
   };
 

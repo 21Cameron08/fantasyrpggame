@@ -105,6 +105,11 @@ const FX = (() => {
         p.x += Math.sin(p.t * 0.9 + p.ph) * 0.25 * dt; p.y += Math.cos(p.t * 0.7 + p.ph * 2) * 0.25 * dt; p.z += Math.sin(p.t * 1.3 + p.ph) * 4 * dt;
         continue;
       }
+      if (p.type === 'tumble') {
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vz -= p.g * dt; p.z += p.vz * dt;
+        if (p.z < 0) { p.z = 0; p.vz = U.rand(25, 60); }
+        continue;
+      }
       if (p.type === 'leaf') { p.x += (p.vx + Math.sin(p.t * 2 + p.ph) * 0.5) * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.z < 0) { p.z = 0; p.vz = 0; p.vx = 0; p.vy = 0; } continue; }
       if (p.drag) { const k = Math.exp(-p.drag * dt); p.vx *= k; p.vy *= k; if (p.type !== 'text') p.vz *= p.type === 'smoke' ? 1 : 1; }
       p.x += p.vx * dt; p.y += p.vy * dt;
@@ -219,6 +224,17 @@ const FX = (() => {
         case 'note':
           ctx.globalAlpha = a; ctx.fillStyle = p.col; const nx = X + Math.round(Math.sin(p.t * 4 + p.ph) * 2);
           ctx.fillRect(nx, Y, 2, 2); ctx.fillRect(nx + 1, Y - 4, 1, 4); ctx.fillRect(nx + 2, Y - 4, 1, 1); ctx.globalAlpha = 1; break;
+        case 'tumble': {
+          const r = p.size, rot = p.t * p.vx * 2.2 + p.ph, fade = Math.min(1, p.t * 2, (p.life - p.t) * 1.5);
+          ctx.globalAlpha = fade;
+          for (let k = 0; k < 14; k++) {
+            const a = rot + k * 2.4, rr = r * (0.45 + ((k * 37) % 10) / 18);
+            const px = Math.round(X + Math.cos(a) * rr), py = Math.round(Y - r + Math.sin(a) * rr * 0.9);
+            ctx.fillStyle = k % 3 ? p.col : '#6a4a24'; ctx.fillRect(px, py, 1, 1);
+          }
+          ctx.fillStyle = '#c49a5a'; ctx.fillRect(Math.round(X + Math.cos(rot) * r * 0.5), Math.round(Y - r + Math.sin(rot) * r * 0.4), 1, 1);
+          ctx.globalAlpha = 1; break;
+        }
         case 'heart':
           ctx.globalAlpha = a; ctx.fillStyle = p.col; ctx.fillRect(X - 2, Y - 1, 2, 2); ctx.fillRect(X + 1, Y - 1, 2, 2); ctx.fillRect(X - 1, Y + 1, 3, 1); ctx.fillRect(X, Y + 2, 1, 1); ctx.fillRect(X - 2, Y, 5, 1); ctx.globalAlpha = 1; break;
       }

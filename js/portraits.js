@@ -91,7 +91,7 @@ const Portraits = (() => {
     const hairStyle = hairStyles.includes(hairIn.style) ? hairIn.style : (species === 'goblin' ? 'bald' : 'short');
     let beardColor = col(spec.beardColor, hairColor);
     if (age === 'old') { hairColor = mix(hairColor, GREY_HAIR, 0.7); beardColor = mix(beardColor, GREY_HAIR, 0.75); }
-    const hat = ['none', 'hood', 'chef', 'bandana', 'helm', 'crown', 'circlet', 'witch', 'cap', 'skull', 'veil'].includes(spec.hat) ? spec.hat : 'none';
+    const hat = ['none', 'hood', 'chef', 'bandana', 'helm', 'crown', 'circlet', 'witch', 'cap', 'skull', 'veil', 'cowboy', 'turban'].includes(spec.hat) ? spec.hat : 'none';
     return {
       species, age, hat,
       skin: col(spec.skin, SKIN[species]),
@@ -494,6 +494,21 @@ const Portraits = (() => {
       for (let i = 0; i < cone.length; i++) { const y = by - 1 - i; if (y >= 0) P.hl(y, cone[i][0], cone[i][1], 'hat'); }
       P.hl(by - 1, 10, 21, 'hat2'); P.hl(by - 2, 10, 21, 'hat2');
       P.o(15, by - 1, '#ffd84a'); P.o(16, by - 1, '#ffd84a'); P.o(15, by - 2, '#ffd84a'); P.o(16, by - 2, '#ffd84a');
+    } else if (h === 'cowboy') {
+      const by = H;
+      P.hl(by + 1, 3, 28, 'hat2'); P.hl(by, 4, 27, 'hat');
+      P.m(2, by - 1, 'hat'); P.m(3, by - 1, 'hat'); P.m(28, by - 1, 'hat'); P.m(29, by - 1, 'hat'); P.m(2, by - 2, 'hat'); P.m(29, by - 2, 'hat');
+      for (let i = 1; i <= 6; i++) P.hl(by - i, i === 6 ? 11 : 9, i === 6 ? 20 : 22, 'hat');
+      P.hl(by - 1, 9, 22, 'hat2');
+      P.o(15, by - 6, darken(hc, 0.35)); P.o(16, by - 6, darken(hc, 0.35)); P.o(15, by - 5, darken(hc, 0.2)); P.o(16, by - 5, darken(hc, 0.2));
+      for (let x = 9; x <= 22; x++) P.o(x, by - 1, x % 3 ? '#c42a2a' : '#ffd34a');
+      for (let y = by - 5; y <= by - 2; y++) P.o(10, y, lighten(hc, 0.3));
+    } else if (h === 'turban') {
+      const by = H + 1;
+      for (let i = 0; i <= 7; i++) { const inset = i < 2 ? G.x0[Math.min(H, G.top + 2)] - 1 : i < 5 ? 7 + (i - 2) : 9 + (i - 5) * 2; P.hl(by - i, inset, W - 1 - inset, 'hat'); }
+      for (let i = 1; i <= 6; i += 2) for (let x = 6; x < W - 6; x++) if ((x + i * 2) % 5 === 0) P.o(x, by - i, darken(hc, 0.25));
+      P.o(15, by - 3, '#3ae0ff'); P.o(16, by - 3, '#3ae0ff'); P.o(15, by - 4, '#bff6ff'); P.o(16, by - 2, '#1a8ab0');
+      P.o(15, by - 8, '#ffe066'); P.o(15, by - 9, '#ffe066'); P.o(16, by - 10, '#ffe066');
     } else if (h === 'cap') {
       // soft floppy cap drooping to the right, short brim over the brow
       const T = G.top, X = (y) => G.x0[Math.max(T, Math.min(H, y))];

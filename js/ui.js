@@ -92,7 +92,7 @@ const UI = (() => {
 
   // minimap
   const miniCache = {};
-  const MINICOL = { 1: '#56b14a', 2: '#2a8559', 3: '#66bd50', 4: '#a97b52', 5: '#8f92a7', 6: '#dcc283', 7: '#744c2e', 8: '#2a8ccc', 9: '#1b5aa5', 10: '#504a6a', 11: '#8f5a32', 12: '#387a52', 13: '#6c6484', 14: '#a46c3c', 15: '#b5aa9c', 16: '#3f3556', 17: '#4a3634', 18: '#f05a14', 19: '#56462c', 20: '#2c2238' };
+  const MINICOL = { 1: '#56b14a', 2: '#2a8559', 3: '#66bd50', 4: '#a97b52', 5: '#8f92a7', 6: '#dcc283', 7: '#744c2e', 8: '#2a8ccc', 9: '#1b5aa5', 10: '#504a6a', 11: '#8f5a32', 12: '#387a52', 13: '#6c6484', 14: '#a46c3c', 15: '#b5aa9c', 16: '#3f3556', 17: '#4a3634', 18: '#f05a14', 19: '#56462c', 20: '#2c2238', 21: '#b0582e', 22: '#c4a070' };
   function miniFor(m) {
     if (miniCache[m.id]) return miniCache[m.id];
     const S = 2;
@@ -428,7 +428,7 @@ const UI = (() => {
       if (it.kind === 'consumable') actions += `<button class="pri" data-use="1">Use</button>`;
       if (!isEq && it.kind !== 'quest') actions += `<button data-drop="1">Drop</button>`;
     }
-    if (mode === 'buy') actions = `<button class="pri" data-buy="1">Buy · ● ${Items.buyValue(it)}</button>`;
+    if (mode === 'buy') actions = it.tokenPrice ? `<button class="pri" data-buy="1">Buy · ⚜ ${it.tokenPrice} tokens</button>` : `<button class="pri" data-buy="1">Buy · ● ${Items.buyValue(it)}</button>`;
     if (mode === 'sell') actions = it.kind === 'quest' ? '<div class="hint">Quest items cannot be sold</div>' : `<button class="pri" data-sell="1">Sell · ● ${Items.sellValue(it)}</button>${it.count > 1 ? `<button data-sellall="1">Sell all · ● ${Items.sellValue(it) * it.count}</button>` : ''}`;
     const procLine = it.proc && Items.PROCS[it.proc] ? `<div class="proc">✦ <b>${esc(Items.PROCS[it.proc].name)}</b> — ${esc(Items.PROCS[it.proc].desc)}</div>` : '';
     const elem = it.elem && it.elem !== 'none' ? `<div class="elem" style="color:${Items.ELEMENTS[it.elem].glow}">◈ ${Items.ELEMENTS[it.elem].name} — ${{ fire: 'burns foes over time', frost: 'slows foes', storm: 'chance to chain lightning', venom: 'poisons foes', void: 'drains life', holy: 'chance to smite for double' }[it.elem]}</div>` : '';
@@ -518,7 +518,7 @@ const UI = (() => {
       </div>
       <div class="col"><div class="sh">Combat</div>
         ${[['Damage', S.dmg.toFixed(1)], ['Attack Speed', S.atkSpd.toFixed(2) + '×'], ['Reach', S.reach.toFixed(1)], ['Crit Chance', Math.round(S.crit * 100) + '%'], ['Crit Damage', Math.round(S.critDmg * 100) + '%'], ['Armor', S.armor + ` (−${Math.round((S.armor / (S.armor + 40)) * 100)}% dmg)`], ['Block', Math.round(S.block * 60) + '%'], ['Max Health', S.maxHp], ['Max Stamina', S.maxSt], ['Health Regen', S.regen.toFixed(1) + '/s'], ['Move Speed', S.move.toFixed(1)], ['Lifesteal', Math.round(S.lifesteal * 100) + '%']].map(([k, v]) => `<div class="sl"><span>${k}</span><b>${v}</b></div>`).join('')}
-        <div class="sh">Record</div><div class="sl"><span>Foes defeated</span><b>${kills}</b></div><div class="sl"><span>Quests completed</span><b>${Object.values(pd.quests).filter((q) => q.state === 'done').length}</b></div><div class="sl"><span>Time played</span><b>${Math.floor(mins / 60)}h ${mins % 60}m</b></div>
+        <div class="sh">Record</div><div class="sl"><span>Foes defeated</span><b>${kills}</b></div><div class="sl"><span>Quests completed</span><b>${Object.values(pd.quests).filter((q) => q.state === 'done').length}</b></div><div class="sl"><span>Time played</span><b>${Math.floor(mins / 60)}h ${mins % 60}m</b></div><div class="sl"><span>Coliseum cups won</span><b>${Object.values(pd.arenaWins || {}).reduce((a, b) => a + b, 0)}</b></div><div class="sl"><span>Arena Tokens</span><b>⚜ ${pd.tokens || 0}</b></div>
       </div>
       <div class="col"><div class="sh">Skills</div>
         ${SKILLS.map((sk) => `<div class="skill ${pd.level >= sk.lvl ? '' : 'locked'}"><div class="si">${sk.icon}</div><div><b>${sk.name}</b> <small>${pd.level >= sk.lvl ? (Game.isTouch ? 'Unlocked' : 'Key: ' + sk.key) : 'Unlocks at Lv ' + sk.lvl}</small><p>${sk.desc}</p><small>${sk.cost} stamina · ${sk.cd}s cooldown</small></div></div>`).join('')}
@@ -577,7 +577,7 @@ const UI = (() => {
       const x = d.tree.col * 150 + 20, y = d.tree.row * 78 + 40;
       return `<div class="tn ${d.type} ${s}" style="left:${x}px;top:${y}px" data-quest="${id}" data-tid="${id}"><span class="qb">${questBadge(id)}</span><div><b>${s === 'locked' && d.locked ? '???' : esc(d.title)}</b><small>${d.type === 'main' ? 'Main' : 'Side'} · Lv ${d.level || 1}${d.type === 'side' && d.prereq && Quests.DEFS[d.prereq[0]].type === 'main' && Quests.status(id) === 'locked' ? ' · after Ch.1' : ''}</small></div></div>`;
     }).join('');
-    const heads = `<div class="th" style="left:20px">Main Story</div><div class="th" style="left:170px">Farmer Hobb</div><div class="th" style="left:320px">Forge & Gate</div><div class="th" style="left:470px">Goblin Tavern</div><div class="th" style="left:620px">Villagers</div><div class="th" style="left:770px">Chapel & Wilds</div><div class="th" style="left:920px">Ashen Road</div>`;
+    const heads = `<div class="th" style="left:20px">Main Story</div><div class="th" style="left:170px">Farmer Hobb</div><div class="th" style="left:320px">Forge & Gate</div><div class="th" style="left:470px">Goblin Tavern</div><div class="th" style="left:620px">Villagers</div><div class="th" style="left:770px">Chapel & Wilds</div><div class="th" style="left:920px">Ashen Road</div><div class="th" style="left:1070px">Coppergulch</div><div class="th" style="left:1220px">Goblin Coliseum</div>`;
     return `<div class="tree"><div class="tw"><svg id="treesvg"></svg>${heads}${nodes}</div></div>`;
   }
   function drawTreeLines() {
@@ -603,6 +603,8 @@ const UI = (() => {
     { id: 'rotfang_den', n: 'Rotfang Den', x: 0.6, y: 0.28, d: 'Lair of the Rotfang clan' },
     { id: 'crypt', n: 'Chapel Crypt', x: 0.22, y: 0.76, d: 'Beneath the chapel of Emberwick' },
     { id: 'ashen', n: 'The Ashen Road', x: 0.72, y: 0.52, d: 'Scorched lands and the sealed Ashen Gate' },
+    { id: 'coppergulch', n: 'Coppergulch', x: 0.1, y: 0.58, d: 'Canyon gold-mining town' },
+    { id: 'coliseum', n: 'Goblin Coliseum', x: 0.13, y: 0.71, d: 'Underground combat tournament' },
     { id: 'peaks', n: 'Crystal Peaks', x: 0.62, y: 0.12, d: '???', locked: true },
     { id: 'sunken', n: 'Sunken Kingdom', x: 0.15, y: 0.3, d: '???', locked: true },
     { id: 'throne', n: 'The Hollow Throne', x: 0.9, y: 0.2, d: '???', locked: true },
@@ -623,7 +625,7 @@ const UI = (() => {
       for (let k = 0; k < 18; k++) { Px.ellipse(ctx, rng.range(0, W), rng.range(0, H), rng.range(20, 60), rng.range(10, 24), '#1e2c4c'); }
       // landmasses
       const isle = (x, y, rx, ry, col) => { Px.ellipse(ctx, x, y + 4, rx, ry, '#3a2e50'); Px.ellipse(ctx, x, y, rx, ry, col); Px.ellipse(ctx, x - rx * 0.2, y - ry * 0.25, rx * 0.6, ry * 0.5, U.shade(col, 0.15)); };
-      isle(W * 0.38, H * 0.5, 80, 46, '#3a7a4a'); isle(W * 0.72, H * 0.42, 56, 34, '#6a5a6a'); isle(W * 0.15, H * 0.32, 30, 18, '#3a6a7a'); isle(W * 0.62, H * 0.13, 34, 14, '#7a8ab0'); isle(W * 0.9, H * 0.2, 24, 16, '#4a3a4a');
+      isle(W * 0.38, H * 0.5, 80, 46, '#3a7a4a'); isle(W * 0.72, H * 0.42, 56, 34, '#6a5a6a'); isle(W * 0.15, H * 0.32, 30, 18, '#3a6a7a'); isle(W * 0.62, H * 0.13, 34, 14, '#7a8ab0'); isle(W * 0.9, H * 0.2, 24, 16, '#4a3a4a'); isle(W * 0.1, H * 0.64, 34, 26, '#b0703a');
       for (let i = 0; i < WORLD.length - 1; i++) { const a = WORLD[i], b = WORLD[i + 1]; if (i > 1) break; ctx.strokeStyle = '#e8d8a0'; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(a.x * W, a.y * H); ctx.lineTo(b.x * W, b.y * H); ctx.stroke(); }
       ctx.setLineDash([]);
       for (const w of WORLD) {
@@ -696,7 +698,7 @@ const UI = (() => {
     const items = Shops.get(shopId);
     const pd = Game.pd;
     const sItem = shopSel ? (shopSel.side === 'buy' ? items.find((i) => i.uid === shopSel.uid) : pd.inv.find((i) => i.uid === shopSel.uid)) : null;
-    $('#shop').innerHTML = `<div class="panel"><div class="tabs"><div class="shopname">${esc(Shops.names[shopId])}</div><span class="gold">● ${U.fmt(pd.gold)}</span><button class="close" data-shopclose="1">✕</button></div>
+    $('#shop').innerHTML = `<div class="panel"><div class="tabs"><div class="shopname">${esc(Shops.names[shopId])}</div>${shopId === 'brix' ? `<span class="gold tok">⚜ ${pd.tokens || 0} tokens</span>` : ''}<span class="gold">● ${U.fmt(pd.gold)}</span><button class="close" data-shopclose="1">✕</button></div>
       <div class="body shopbody"><div class="col"><div class="sh">For Sale</div><div class="grid">${items.map((it) => cell(it, `data-buyi="${it.uid}"`).replace('class="cell', `class="cell ${shopSel && shopSel.uid === it.uid ? 'sel' : ''}`)).join('')}</div></div>
       <div class="col"><div class="sh">Your Bag <small>(tap to sell)</small></div><div class="grid">${pd.inv.map((it) => cell(it, `data-selli="${it.uid}"`).replace('class="cell', `class="cell ${shopSel && shopSel.uid === it.uid ? 'sel' : ''}`)).join('')}</div></div>
       <div class="col detail">${detail(sItem, shopSel ? shopSel.side : 'buy')}</div></div></div>`;

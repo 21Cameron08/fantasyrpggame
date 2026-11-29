@@ -1,5 +1,6 @@
 // ============================================================================
-// maps.js — map definitions: Emberwick, the Goblin Tavern, Whisperwood, Rotfang Den
+// maps.js — map definitions: Emberwick, the Goblin Tavern, Whisperwood, Rotfang Den,
+// the Ashen Road, the Chapel Crypt, Coppergulch and the Goblin Coliseum
 // build(m) creates terrain + static props; populate(m) spawns living things
 // ============================================================================
 'use strict';
@@ -38,7 +39,7 @@ function wallify(m, side = 'rock', tall = 2.5, short = 1) {
     for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
       const a = i + di, b = j + dj;
       if (a < 0 || b < 0 || a >= W || b >= H || !floor[b * W + a]) continue;
-      near = true; if (di > 0 || dj > 0) front = true;
+      near = true; if (di >= 0 && dj >= 0) front = true;
     }
     if (!near) continue;
     m.setT(i, j, T.ROCK, front ? tall : short);
@@ -72,7 +73,7 @@ MAPS.emberwick = {
     m.path([[22.5, 4], [22.5, 0]], 2.6, T.COBBLE);
     m.path([[27, 22.5], [45.5, 22.5]], 1.3, T.COBBLE);            // east road (to the Ashen Road)
     for (let j = 21; j <= 24; j++) for (let i = 34; i <= 40; i++) if (Terrain.TDEF[m.type(i, j)].liquid || m.type(i, j) === T.SAND) m.setT(i, j, T.BRIDGE);
-    m.path([[18, 22.5], [6, 24]], 1.2, T.COBBLE);                 // west road
+    m.path([[18, 22.5], [6, 24], [0, 24]], 1.2, T.COBBLE);        // west road (to Coppergulch)
     m.path([[22.5, 27], [22.5, 40]], 1.2, T.DIRT);                // south lane
     m.path([[22.5, 34], [12, 36], [8, 38]], 0.9, T.DIRT);
     m.path([[22.5, 34], [30, 36]], 0.9, T.DIRT);
@@ -142,7 +143,7 @@ MAPS.emberwick = {
     // overlook at the south cliff
     m.prop('bench', 22.5, 42.6); m.prop('lamp', 24.5, 42.4); m.prop('flowerbush', 20.3, 42.2);
     // trees: ring + scattered
-    treeRing(m, 4, ['oak', 'oak', 'birch', 'autumn', 'pine', 'oak'], 0.7, [[17, 0, 28, 5], [40, 20, 45, 25]]);
+    treeRing(m, 4, ['oak', 'oak', 'birch', 'autumn', 'pine', 'oak'], 0.7, [[17, 0, 28, 5], [40, 20, 45, 25], [0, 21, 5, 27]]);
     m.scatter([{ t: 'oak', w: 4 }, { t: 'birch', w: 2 }, { t: 'cherry', w: 1 }, { t: 'bush', w: 3 }, { t: 'flowerbush', w: 3 }, { t: 'berrybush', w: 1 }, { t: 'rock', w: 1.5 }, { t: 'stump', w: 0.6 }], 3, 3, 43, 43, 70, (x, y, i, j) => {
       const t = m.type(i, j);
       if (t !== T.GRASS && t !== T.MEADOW) return false;
@@ -159,6 +160,9 @@ MAPS.emberwick = {
     m.exit(18.6, -1, 26.4, 1.1, 'whisperwood', 'from_village', 'Whisperwood', T.COBBLE);
     m.exit(44.7, 20.6, 47, 24.4, 'ashen', 'from_village', 'Ashen Road', T.COBBLE);
     m.spawn('from_ashen', 43, 22.5, Math.PI * 0.9);
+    m.exit(-1, 21.8, 1.2, 26.2, 'coppergulch', 'from_emberwick', 'Coppergulch', T.COBBLE);
+    m.spawn('from_gulch', 3, 24, 0);
+    m.prop('sign', 3.6, 22.1, { interact: { label: 'Signpost', verb: 'Read' }, read: 'westsign' });
     m.prop('sign', 42.6, 24.3, { interact: { label: 'Signpost', verb: 'Read' }, read: 'eastsign' });
     m.prop('pillar', 18.4, 2.2, { v: 0 }); m.prop('pillar', 26.6, 2.2, { v: 1 });
     m.prop('sign', 25.2, 2.6, { interact: { label: 'Signpost', verb: 'Read' }, read: 'gatesign' });
@@ -185,8 +189,9 @@ MAPS.emberwick = {
     for (let k = 0; k < 6; k++) add.critter('butterfly', 8 + Math.random() * 30, 8 + Math.random() * 30);
   },
   reads: {
-    board: ['NOTICE BOARD', '• WANTED: Brave souls to deal with slimes. See Farmer Hobb.', '• LOST: Grey cat, answers to "Mittens". Grumpy. — Tilly', '• Wolves sighted past the north gate. — Capt. Rowan', '• Iron needed at the forge! Good pay. — Brenna', '• BOUNTIES: Grimtooth the Alpha, Skullcrusher Mog. See Capt. Rowan.', '• Strange sounds beneath the chapel at night. — Sister Elowen', '• Herbs, brews & curses removed. Ask for Nettle at the Whisperwood pond.'],
+    board: ['NOTICE BOARD', '• WANTED: Brave souls to deal with slimes. See Farmer Hobb.', '• LOST: Grey cat, answers to "Mittens". Grumpy. — Tilly', '• Wolves sighted past the north gate. — Capt. Rowan', '• Iron needed at the forge! Good pay. — Brenna', '• BOUNTIES: Grimtooth the Alpha, Skullcrusher Mog. See Capt. Rowan.', '• Strange sounds beneath the chapel at night. — Sister Elowen', '• Herbs, brews & curses removed. Ask for Nettle at the Whisperwood pond.', '• FIGHTERS WANTED! The Goblin Coliseum, Coppergulch (west road). — Gizmo Goldtooth'],
     tavernsign: ['THE GOBLIN TAVERN', '"Best stew in Aethermoor. Goblins welcome. Rotfangs NOT."'],
+    westsign: ['WEST ROAD: COPPERGULCH', 'A gold-mining town in the red canyons. Home of the GOBLIN COLISEUM.', 'Fights nightly! Glory! Gold! Mild injuries!'],
     eastsign: ['THE ASHEN ROAD', 'East, past the bridge: the scorched lands and the old Ashen Gate.', 'DANGER. Travelers should be Lv 5 or higher. — Capt. Veyra, Ashwatch Outpost'],
     gatesign: ['NORTH GATE', 'Follow the road through the stone gate to reach the Whisperwood.', 'Beware: wolves, slimes, and worse.'],
   },
@@ -583,6 +588,249 @@ MAPS.crypt = {
     add.spawner({ type: 'skeleton_archer', x: 15, y: 26, r: 2, count: 1, lvl: 2, respawn: 150 });
     add.spawner({ type: 'warden', x: 15, y: 3.6, r: 0.5, count: 1, lvl: 4, respawn: 99999, cond: () => !Game.flag('slain_warden') });
     add.spot('mittens2', 3.4, 13.4, { label: 'Mittens', verb: 'Pick up', kind: 'cat', cond: () => Quests.at('sq_mittens2', 0) });
+  },
+};
+
+// ======================================================= COPPERGULCH (desert canyon town)
+// mine-cart rails painted into the ground layer
+function railsDecal(ctx, P, pts) {
+  for (let k = 0; k < pts.length - 1; k++) {
+    const [ax, ay] = pts[k], [bx, by] = pts[k + 1];
+    const len = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / len, ny = (bx - ax) / len;
+    for (let s = 0; s <= len; s += 0.33) {
+      const x = U.lerp(ax, bx, s / len), y = U.lerp(ay, by, s / len);
+      const a = P(x - nx * 0.28, y - ny * 0.28), b = P(x + nx * 0.28, y + ny * 0.28);
+      Px.line(ctx, Math.round(a[0]), Math.round(a[1]), Math.round(b[0]), Math.round(b[1]), '#5a3a20');
+    }
+    for (const o of [-0.17, 0.17]) {
+      const a = P(ax + nx * o, ay + ny * o), b = P(bx + nx * o, by + ny * o);
+      Px.line(ctx, Math.round(a[0]), Math.round(a[1]), Math.round(b[0]), Math.round(b[1]), '#3a3850');
+      Px.line(ctx, Math.round(a[0]), Math.round(a[1]) - 1, Math.round(b[0]), Math.round(b[1]) - 1, '#8a88a8');
+    }
+  }
+}
+MAPS.coppergulch = {
+  id: 'coppergulch', name: 'Coppergulch', subtitle: 'Gold, grit and the Goblin Coliseum', w: 64, h: 56, seed: 7707, base: T.SAND,
+  env: { sky: true, skyCols: ['#3a6ab8', '#ffcf9a'], tint: '#fff0dc', music: 'village', ambience: { wind: 0.55, crowd: 0.1 }, tumble: 1, wind: 1.4, rays: 0.35 },
+  build(m) {
+    const W = m.w, H = m.h;
+    m.fill(T.SAND);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      if (U.fbm(i * 0.09, j * 0.09, 31) > 0.58) m.setT(i, j, T.REDROCK);
+      else if (U.fbm(i * 0.15, j * 0.15, 32) > 0.66) m.setT(i, j, T.DIRT);
+    }
+    // towering canyon walls to the north and west (the back of the view)
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const dn = 4.5 + U.valueNoise(i * 0.22, 3, 41) * 3.5 - j, dw = 4 + U.valueNoise(j * 0.22, 5, 42) * 3.5 - i;
+      const d = Math.max(dn, dw);
+      if (d > 0) { m.setT(i, j, T.REDROCK, d > 3.5 ? 5 : d > 2 ? 4 : d > 0.9 ? 3 : 2); m.sides[m.idx(i, j)] = 'redrock'; }
+    }
+    // south and east edges fall away into the haze
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const e = Math.min(W - 1 - i, H - 1 - j);
+      if (m.height(i, j) === 0 && e < U.valueNoise(i * 0.2, j * 0.2, 43) * 3 - 0.4) m.setT(i, j, T.VOID, 0);
+    }
+    // alcoves cut into the cliff: the Coliseum and the old mine
+    m.rect(34, 8, 46, 16, T.SAND, 0); m.rect(10, 9, 24, 18, T.DIRT, 0);
+    // ---- streets
+    m.path([[64, 28.2], [50, 28.4], [38, 28.6], [26, 29.2], [20, 30.5]], 1.5, T.DIRT, 0.6);
+    m.path([[20, 30.5], [14, 34], [10, 40], [11, 46]], 1.0, T.DIRT);
+    m.path([[38, 28.6], [40, 24], [40, 20]], 1.3, T.PLAZA, 0.3);
+    m.circle(40, 17.5, 4.4, T.PLAZA, 0, 1);
+    m.path([[20, 30.5], [19, 22], [19, 16]], 0.9, T.DIRT);
+    m.path([[32, 29], [32, 33]], 0.8, T.DIRT); m.path([[25, 29.5], [25.5, 35]], 0.8, T.DIRT);
+    m.path([[48, 28.4], [49, 33]], 0.9, T.DIRT);
+    // ---- Boot Hill
+    for (let j = 36; j <= 43; j++) for (let i = 12; i <= 20; i++) if (Math.hypot(i + 0.5 - 16, j + 0.5 - 39.5) < 3.4) { m.setT(i, j, T.REDROCK, 1); m.sides[m.idx(i, j)] = 'redrock'; }
+    m.setT(19, 39, T.DIRT, 0.5); m.setT(19, 40, T.DIRT, 0.5); m.setT(20, 39, T.DIRT, 0); m.setT(20, 40, T.DIRT, 0);
+    m.sides[m.idx(19, 39)] = 'redrock'; m.sides[m.idx(19, 40)] = 'redrock';
+    m.noTuftRect(0, 0, W - 1, H - 1);
+    m.decal((ctx, P) => railsDecal(ctx, P, [[15, 11.2], [17, 13.2], [20.5, 16.6], [24.5, 17.8]]));
+    // ---- buildings: adobe with flat roofs
+    const adobe = (x, y, w, d, name, col, extra = {}) => m.building(x, y, Object.assign({ name, w, d, wall: 'adobe', ridge: 'flat', wallH: 26, roofH: 6, wallCol: col, door: { side: 'L', at: 0.5 }, windowDensity: 0.4, seed: x * 7 + y }, extra));
+    adobe(43, 21, 6, 4, 'The Dusty Boot Saloon', '#d89a6a', { wallH: 36, stories: 2, awning: ['#c42a2a', '#f4ecd8'], sign: { icon: 'mug', col: '#8a3a2a' }, door: { side: 'L', at: 0.45, wide: true }, windowDensity: 0.5 });
+    adobe(51, 22, 4, 3, "Marshal's Office", '#c8a080', { sign: { icon: 'star', col: '#4a3a2a' } });
+    adobe(33, 22, 4, 3, "Copperbeard's Arms", '#c88a5a', { sign: { icon: 'sword', col: '#5a3a2a' }, awning: ['#5a5a6a', '#c8c8d8'] });
+    adobe(27, 22, 4, 3, 'Brannoc Armory', '#d0a478', { sign: { icon: 'shield', col: '#3a4a6a' }, awning: ['#2a4a8a', '#e0d8c0'] });
+    adobe(21, 23, 3, 3, "Madame Zelda's Curios", '#b48ea4', { sign: { icon: 'eye', col: '#4a1a5a' }, awning: ['#6a2a8a', '#ffd34a'] });
+    adobe(17, 12, 4, 3, 'Mine Office', '#c49a70', { sign: { icon: 'pick', col: '#5a4a2a' } });
+    adobe(30, 33, 4, 3, 'House', '#dcae80', { door: { side: 'R', at: 0.5 } });
+    adobe(37, 34, 3, 3, 'House', '#cc9c74');
+    adobe(24, 35, 3, 3, 'House', '#d4a87c', { door: { side: 'R', at: 0.5 } });
+    adobe(55, 31, 3, 3, 'House', '#d8a478');
+    // ---- the Goblin Coliseum entrance
+    m.prop('colgate', 40, 11.5, { id: 'colgate' });
+    m.exits.push({ x0: 38.9, y0: 12.65, x1: 41.1, y1: 13.4, to: 'coliseum', spawn: 'entrance', label: 'The Goblin Coliseum', door: true });
+    m.prop('torch', 36.6, 13.6); m.prop('torch', 43.4, 13.6);
+    m.prop('banner', 35.4, 15.6, { bcol: '#8a2a8a' }); m.prop('banner', 44.6, 15.6, { bcol: '#8a2a8a' });
+    m.prop('board', 37.2, 19.2, { interact: { label: 'Fight Card', verb: 'Read' }, read: 'fightcard' });
+    m.prop('goldstatue', 40, 18.6);
+    m.prop('barrel', 35.2, 12.6); m.prop('crate', 44.8, 12.4); m.prop('crate', 45.4, 13.2);
+    // water tower + well
+    m.prop('watertower', 47.5, 15.8); m.prop('well', 34.6, 18.4);
+    // ---- the mine
+    let shaftJ = 0; for (let i = 13; i <= 16; i++) { let j = 0; while (j < 12 && m.height(i, j) > 0) j++; shaftJ = Math.max(shaftJ, j); }
+    m.prop('mineshaft', 15, shaftJ + 0.5, { interact: { label: 'Collapsed Mine', verb: 'Read' }, read: 'mine' });
+    m.prop('minecart', 17.4, 13.4); m.prop('minecart', 20.6, 16.6); m.prop('minecartempty', 23.8, 17.6);
+    m.prop('goldore', 11.6, 11, { mine: 'gold_ore' }); m.prop('goldore', 24.6, 10.4, { mine: 'gold_ore' }); m.prop('goldore', 12.2, 16.2, { mine: 'gold_ore' });
+    m.prop('crate', 21.8, 12.6); m.prop('crate', 22.4, 13.4); m.prop('barrel', 13, 13.4); m.prop('sack', 23.6, 14.2); m.prop('lamp', 16.4, 15.8);
+    // gold veins out in the canyon
+    for (const [x, y] of [[8.6, 22], [8.2, 31.5], [56.5, 10.5], [51.2, 9.2], [7.6, 43], [30.5, 8.6]]) m.prop('goldore', x, y, { mine: 'gold_ore' });
+    // ---- shopfronts
+    m.prop('forge', 37.9, 23.4); m.prop('anvil', 38, 25.6); m.prop('weaponrack', 33.6, 26.2); m.prop('barrel', 32.4, 25.6);
+    m.prop('weaponrack', 27.6, 26.2); m.prop('crate', 31.2, 25.4);
+    m.prop('crystalp', 20.4, 26.8); m.prop('pot', 24.3, 26.4, { v: 0 }); m.prop('candles', 23.6, 26.9);
+    m.prop('bench', 44, 26.2); m.prop('barrel', 49.6, 25.4); m.prop('keg', 49.6, 24.6); m.prop('fencex', 50.5, 26.9); m.prop('fencex', 51.5, 26.9);
+    m.prop('board', 55.6, 25.9, { interact: { label: 'Wanted Posters', verb: 'Read' }, read: 'wanted' });
+    m.prop('stall', 34.5, 31.6, { v: 0 }); m.prop('stall', 42, 31.4, { v: 2 }); m.prop('sack', 36.2, 31.2); m.prop('crate', 43.8, 31.2);
+    // Kesh's caravan
+    m.prop('tent', 51.4, 35.2, { v: 1 }); m.prop('cart', 47.4, 34.2); m.prop('stall', 49.2, 32.4, { v: 3 });
+    m.prop('crate', 53.4, 33.2); m.prop('crate', 53.6, 34); m.prop('barrel', 46, 35.6); m.prop('sack', 45.2, 34.6);
+    // houses + yards
+    m.prop('laundry', 33.6, 37.6); m.prop('hay', 28.6, 37.4); m.prop('barrel', 29.2, 32.6); m.prop('pot', 36.6, 33.4, { v: 1 }); m.prop('cactussmall', 40.6, 35.4, { v: 0 }); m.prop('cactussmall', 27.4, 36.6, { v: 1 });
+    // street lights
+    for (const [x, y] of [[31.6, 26.6], [36.4, 26.8], [41.8, 26.6], [50.2, 26.6], [57.2, 27], [25.2, 27.2], [44.2, 30.4], [37.4, 30.6], [22, 31.6], [58.6, 29.8]]) m.prop('torch', x, y);
+    // welcome sign
+    m.prop('sign', 60.4, 26.4, { interact: { label: 'Signpost', verb: 'Read' }, read: 'gulchsign' });
+    m.prop('cowskull', 60.8, 30.6); m.prop('cactus', 61.4, 24.6, { v: 0 });
+    // Boot Hill
+    for (const [x, y, v] of [[14.5, 38.2, 0], [16.2, 37.6, 1], [17.6, 38.8, 2], [14.2, 40.6, 3], [16.8, 41.4, 0]]) m.prop('tomb', x, y, { v });
+    m.prop('deadtree', 15.4, 39.6); m.prop('cowskull', 18.2, 41); m.prop('sign', 18.6, 38.2, { interact: { label: 'Boot Hill', verb: 'Read' }, read: 'boothill' });
+    // ---- claim jumpers' camp (south-west)
+    m.circle(11.5, 47, 4.2, T.DIRT, 0, 1.5);
+    m.prop('tent', 9, 45.4, { v: 0 }); m.prop('tent', 14.4, 49.4, { v: 1 }); m.prop('campfire', 11.6, 47.6);
+    m.prop('crate', 15.4, 45.2); m.prop('crate', 16, 46); m.prop('barrel', 7.8, 48.6); m.prop('sack', 13.6, 44.6); m.prop('cart', 16.2, 48);
+    m.prop('goldchest', 8.4, 50.4, { id: 'gulch_chest_camp', chest: { tier: 3 } });
+    for (const [x, y, ax] of [[6.6, 44.5, 'y'], [6.6, 45.5, 'y'], [6.6, 46.5, 'y'], [7.5, 43.6, 'x'], [8.5, 43.6, 'x'], [17.4, 50.5, 'y'], [17.4, 51.5, 'y']]) m.prop('palisade' + ax, x, y, { v: Math.floor(x * 3 + y) });
+    m.prop('bones', 13, 51); m.prop('cowskull', 10.4, 51.6);
+    m.prop('chest', 54.5, 44.5, { id: 'gulch_chest_flats', chest: { tier: 2 } });
+    // ---- desert scatter
+    const busy = (x, y) => (x > 18 && x < 60 && y > 9 && y < 38) || Math.hypot(x - 11.5, y - 47) < 5.5 || Math.hypot(x - 16, y - 39.5) < 4.2;
+    m.scatter([{ t: 'cactus', w: 4 }, { t: 'cactussmall', w: 3 }, { t: 'redrock', w: 3 }, { t: 'redboulder', w: 2 }, { t: 'deadtree', w: 0.8 }, { t: 'cowskull', w: 0.6 }, { t: 'bones', w: 0.4 }], 4, 6, 62, 54, 120, (x, y, i, j) => !busy(x, y) && m.type(i, j) !== T.DIRT && m.type(i, j) !== T.PLAZA);
+    m.scatter([{ t: 'cactussmall', w: 3 }, { t: 'redrock', w: 2 }, { t: 'cactus', w: 1 }], 18, 9, 60, 38, 22, (x, y, i, j) => m.type(i, j) === T.SAND && !m.nearProp(x, y, 1.6));
+    // spawns + exits
+    m.spawn('from_emberwick', 60.6, 28.2, Math.PI);
+    m.spawn('from_coliseum', 40, 14.4, Math.PI / 2);
+    m.exit(62.4, 25.8, 65, 30.6, 'emberwick', 'from_gulch', 'Emberwick', T.DIRT);
+    m.light(40, 12.8, 18, 90, '#ff8a3a', 0.7, { flicker: 0.12 });
+  },
+  populate(m, add) {
+    add.npc('tamsin', 53.2, 26.4, { behavior: 'idle', face: Math.PI * 0.6 });
+    add.npc('brindle', 46.4, 26.1, { behavior: 'idle', face: Math.PI * 0.55 });
+    add.npc('dorn', 37.6, 26.4, { behavior: 'work', face: 0.2 });
+    add.npc('ottilie', 29.2, 26.3, { behavior: 'idle', face: Math.PI * 0.5 });
+    add.npc('zelda', 22.4, 27.1, { behavior: 'idle', face: Math.PI * 0.5 });
+    add.npc('kesh', 49.2, 33.5, { behavior: 'idle', face: -Math.PI * 0.6, talkRange: 2 });
+    add.npc('hargan', 18.4, 16, { behavior: 'idle', face: Math.PI * 0.4 });
+    add.npc('gulch_miner', 22, 18.8, { behavior: 'wander', radius: 2 });
+    add.npc('gulch_gob', 13.6, 14, { behavior: 'wander', radius: 1.8 });
+    add.npc('gulch_kid', 38.6, 21.2, { behavior: 'wander', radius: 2.5, speed: 2.4 });
+    add.spawner({ type: 'scorpion', x: 26, y: 45, r: 4, count: 3, lvl: 4, respawn: 90 });
+    add.spawner({ type: 'scorpion', x: 37, y: 47, r: 4, count: 3, lvl: 5, respawn: 90 });
+    add.spawner({ type: 'scorpion', x: 50, y: 44, r: 3, count: 2, lvl: 4, respawn: 90 });
+    add.spawner({ type: 'scorpion', x: 9, y: 27, r: 2.5, count: 2, lvl: 4, respawn: 120 });
+    add.spawner({ type: 'buzzard', x: 30, y: 42, r: 5, count: 2, lvl: 4, respawn: 90 });
+    add.spawner({ type: 'buzzard', x: 8, y: 35, r: 3, count: 2, lvl: 4, respawn: 120 });
+    add.spawner({ type: 'bandit', x: 12.6, y: 45.6, r: 2.2, count: 3, lvl: 4, respawn: 150 });
+    add.spawner({ type: 'bandit_xbow', x: 10, y: 43.6, r: 1.6, count: 2, lvl: 4, respawn: 150 });
+    add.spawner({ type: 'bandit', x: 19, y: 46.5, r: 2, count: 2, lvl: 4, respawn: 150 });
+    add.spawner({ type: 'snake_eye', x: 11.5, y: 48.6, r: 0.5, count: 1, lvl: 5, respawn: 99999, cond: () => !Game.flag('slain_snake_eye') || Quests.at('sq_claim', 0) });
+    for (let k = 0; k < 4; k++) add.critter('chicken', 28 + Math.random() * 3, 37 + Math.random() * 2);
+    add.critter('cat', 45.6, 26.8, { col: '#d0a060' });
+    for (let k = 0; k < 4; k++) add.critter('bird', 34 + Math.random() * 10, 16 + Math.random() * 6);
+  },
+  reads: {
+    gulchsign: ['WELCOME TO COPPERGULCH', 'Pop. 212 (and counting goblins: 340).', 'Visit the GOBLIN COLISEUM! Fights nightly! Glory! Gold! Mild injuries!', 'East: Emberwick.'],
+    wanted: ['WANTED: SNAKE-EYE SAL', 'Leader of the claim jumpers. Poisoned knife. Black hat. Bad attitude.', 'Last seen: the western canyon, past the cactus flats.', 'REWARD: see Marshal Tamsin.', '', 'ALSO WANTED: whoever keeps stealing Ma Brindle\'s pies.'],
+    fightcard: ['TONIGHT AT THE GOBLIN COLISEUM', '• BRONZE CUP: Brugg the Boulder (Lv 3+)', '• SILVER CUP: Sabine the Swift (Lv 5+)', '• GOLD CUP: Ironjaw, the Goblin Wall (Lv 7+)', '• GRAND MELEE: GORGRATH THE UNDEFEATED (Lv 9+)', 'Talk to Gizmo Goldtooth to enter. Bets with Snaggle. Tokens with Brix.'],
+    mine: ['MINE SHAFT 1: CLOSED', 'Collapsed last spring. Scorpion nest. KEEP OUT.', '— Foreman Hargan'],
+    boothill: ['BOOT HILL', '"Here lies Lucky Jim. Wasn\'t."', '"Bet on the slime. The slime won."', '"Gorgrath\'s first sparring partner. We miss you, Dave."'],
+  },
+};
+
+// ======================================================= THE GOBLIN COLISEUM (underground)
+MAPS.coliseum = {
+  id: 'coliseum', name: 'The Goblin Coliseum', subtitle: 'Glory! Gold! Mild injuries!', w: 32, h: 30, seed: 8808, base: T.ARENA,
+  env: { sky: false, indoor: true, music: 'tavern', ambience: { crowd: 0.45, cave: 0.25, fire: 0.3 }, ambient: '#a88c94' },
+  build(m) {
+    m.fill(T.VOID);
+    const C = Arena.C, R = Arena.R;
+    for (let j = 0; j < m.h; j++) for (let i = 0; i < m.w; i++) {
+      const dx = i + 0.5 - C.x, dy = j + 0.5 - C.y, d = Math.hypot(dx, dy), back = dx + dy < 1;
+      const k = m.idx(i, j);
+      if (d < R) m.setT(i, j, T.ARENA, 0);
+      else if (d < R + 1.3) { m.setT(i, j, T.STONE, back ? 1.5 : 1); m.sides[k] = 'wall'; }
+      else if (back && d < R + 4.6) { const tier = Math.min(2, Math.floor((d - R - 1.3) / 1.1)); m.setT(i, j, T.WOOD, 2 + tier * 0.75); m.sides[k] = 'wood'; }
+      else if (!back && i >= 3 && j >= 3 && i <= m.w - 4 && j <= m.h - 3) m.setT(i, j, T.PLAZA, 0);
+    }
+    // the gate through the front wall
+    for (const [i, j] of Arena.gateTiles()) { m.setT(i, j, T.ARENA, 0); m.sides[m.idx(i, j)] = null; }
+    wallify(m, 'wall', 5.5, 1.2);
+    m.noTuftRect(0, 0, m.w - 1, m.h - 1);
+    // trapdoors, the center mark and a rug for the lobby
+    m.decal((ctx, P) => {
+      for (const s of Arena.SPAWNS) {
+        const q = [P(s.x - 0.42, s.y - 0.42), P(s.x + 0.42, s.y - 0.42), P(s.x + 0.42, s.y + 0.42), P(s.x - 0.42, s.y + 0.42)];
+        Px.fillPoly(ctx, q, '#3a3448');
+        const q2 = [P(s.x - 0.32, s.y - 0.32), P(s.x + 0.32, s.y - 0.32), P(s.x + 0.32, s.y + 0.32), P(s.x - 0.32, s.y + 0.32)];
+        Px.fillPoly(ctx, q2, '#4a2e18');
+        const a = P(s.x - 0.32, s.y), b = P(s.x + 0.32, s.y); Px.line(ctx, Math.round(a[0]), Math.round(a[1]), Math.round(b[0]), Math.round(b[1]), '#2a1a10');
+      }
+      const c0 = P(C.x, C.y);
+      Px.ellipseRing(ctx, c0[0], c0[1], 40, 20, 2, '#7a2a24');
+      Px.ellipseRing(ctx, c0[0], c0[1], 14, 7, 1, '#7a2a24');
+      const [x, y] = P(C.x, C.y + R + 3); Props.rugDecal(ctx, x, y, 3, 2, ['#5a0a1a', '#a01a2a', '#ffd34a']);
+    });
+    // gate + its portcullis
+    m.prop('portcullisopen', C.x, C.y + R, { id: 'arena_gate' });
+    // torches on the ring wall
+    for (let k = 0; k < 10; k++) {
+      const a = -Math.PI / 2 + (k / 10) * U.TAU + 0.31;
+      const x = C.x + Math.cos(a) * (R + 0.6), y = C.y + Math.sin(a) * (R + 0.6);
+      if (Math.abs(x - C.x) < 1.6 && y > C.y) continue;
+      m.prop('torch', x, y);
+    }
+    // chandeliers over the sand
+    m.prop('chandelier', C.x - 2.2, C.y - 1.8); m.prop('chandelier', C.x + 2.2, C.y + 1.6); m.prop('chandelier', C.x - 1.6, C.y + 2.6);
+    // banners along the top of the stands
+    for (let k = 0; k < 7; k++) {
+      const a = Math.PI * 0.62 + (k / 6) * Math.PI * 1.26;
+      const x = C.x + Math.cos(a) * (R + 4.1), y = C.y + Math.sin(a) * (R + 4.1);
+      if (m.type(Math.floor(x), Math.floor(y)) === T.WOOD) m.prop('banner', x, y, { bcol: ['#8a2a8a', '#c49a2a', '#c42a2a'][k % 3] });
+    }
+    // lobby
+    m.prop('goldstatue', C.x + 3.6, C.y + R + 4.6);
+    m.prop('stall', C.x - 5, C.y + R + 2.1, { v: 1 });
+    m.prop('stall', C.x + 5, C.y + R + 1.9, { v: 3 });
+    m.prop('weaponrack', C.x + 7.8, C.y + 2.2); m.prop('weaponrack', C.x - 7.6, C.y + 8.8);
+    m.prop('board', C.x + 7.6, C.y + 4.6, { interact: { label: 'Hall of Champions', verb: 'Read' }, read: 'records' });
+    m.prop('cage', C.x + 8.8, C.y - 1.4); m.prop('cage', C.x + 9.6, C.y + 0.2);
+    m.prop('barrel', C.x + 9.2, C.y - 3); m.prop('crate', C.x + 8.4, C.y + 6.6); m.prop('crate', C.x - 8.2, C.y + 7.6); m.prop('keg', C.x - 6.8, C.y + 10.2);
+    m.prop('bench', C.x - 2.8, C.y + R + 4.4); m.prop('bench', C.x + 6.6, C.y + 8.2);
+    for (const [x, y] of [[C.x - 3.6, C.y + R + 1.4], [C.x + 3.4, C.y + R + 1.4], [C.x + 9.4, C.y + 3], [C.x - 7.2, C.y + 10.8], [C.x + 6.8, C.y + 9.6]]) m.prop('torch', x, y);
+    m.spawn('entrance', C.x, C.y + R + 5, -Math.PI / 2);
+    m.spawn('lobby', C.x + 1.4, C.y + R + 2.6, -Math.PI / 2);
+    m.spawn('arena', C.x, C.y + 3.6, -Math.PI * 0.75);
+    m.exit(C.x - 1.5, m.h - 1.6, C.x + 1.5, m.h + 1, 'coppergulch', 'from_coliseum', 'Coppergulch', T.PLAZA);
+    m.light(C.x, C.y, 70, 180, '#ffd8a0', 0.75);
+  },
+  populate(m, add) {
+    const C = Arena.C, R = Arena.R;
+    Arena.populate(m, add);
+    add.npc('gizmo', C.x + 2.4, C.y + R + 2.2, { behavior: 'idle', face: -Math.PI * 0.7, talkRange: 2 });
+    add.npc('snaggle', C.x - 5, C.y + R + 1.1, { behavior: 'idle', face: Math.PI / 2, talkRange: 2.5 });
+    add.npc('brix', C.x + 5, C.y + R + 0.9, { behavior: 'idle', face: Math.PI / 2, talkRange: 2.5 });
+    add.npc('brugg', C.x + 8.6, C.y + 2.8, { behavior: 'idle', face: Math.PI, cond: () => Game.flag('arena_bronze') });
+    add.npc('sabine', C.x + 9, C.y - 2.6, { behavior: 'wander', radius: 0.8, cond: () => Game.flag('arena_silver') });
+    add.npc('ironjaw', C.x - 6.6, C.y + 9.6, { behavior: 'idle', face: -Math.PI / 4, cond: () => Game.flag('arena_gold') });
+    add.npc('gorgrath', C.x - 2, C.y + R + 5.2, { behavior: 'idle', face: -Math.PI / 2, cond: () => Game.flag('arena_grand') });
+  },
+  reads: {
+    records: () => {
+      const W = Game.pd.arenaWins || {};
+      const line = (id, name, champ) => `• ${name}: ${Game.flag('arena_' + id) ? 'WON' + (W[id] > 1 ? ` (x${W[id]})` : '') + ' — you beat ' + champ : 'Champion: ' + champ}`;
+      return ['HALL OF CHAMPIONS', line('bronze', 'Bronze Cup', 'Brugg the Boulder'), line('silver', 'Silver Cup', 'Sabine the Swift'), line('gold', 'Gold Cup', 'Ironjaw'), line('grand', 'Grand Melee', Game.flag('arena_grand') ? 'Gorgrath (dethroned!)' : 'Gorgrath the Undefeated, 300 wins'), `Arena Tokens: ${Game.pd.tokens || 0}`];
+    },
   },
 };
 
