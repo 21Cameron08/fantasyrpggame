@@ -361,7 +361,15 @@ const Arena = (() => {
     },
 
     // ------------------------------------------------------------ gate
-    gateTiles() { return [[C.x - 1, Math.floor(C.y + R)], [C.x, Math.floor(C.y + R)]]; },
+    // every ring-wall tile in the two gate columns (the wall is more than one tile thick)
+    gateTiles() {
+      const out = [];
+      for (const i of [C.x - 1, C.x]) for (let j = Math.floor(C.y + R - 1); j <= Math.floor(C.y + R + 2); j++) {
+        const d = Math.hypot(i + 0.5 - C.x, j + 0.5 - C.y);
+        if (d >= R && d < R + 1.3) out.push([i, j]);
+      }
+      return out;
+    },
     closeGate() {
       const m = Game.map; if (!m || m.id !== 'coliseum') return;
       for (const [i, j] of A.gateTiles()) m.walkOverride[m.idx(i, j)] = 1;

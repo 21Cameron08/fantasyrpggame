@@ -782,7 +782,7 @@ MAPS.coliseum = {
       const [x, y] = P(C.x, C.y + R + 3); Props.rugDecal(ctx, x, y, 3, 2, ['#5a0a1a', '#a01a2a', '#ffd34a']);
     });
     // gate + its portcullis
-    m.prop('portcullisopen', C.x, C.y + R, { id: 'arena_gate' });
+    m.prop('portcullisopen', C.x, C.y + R + 0.5, { id: 'arena_gate' });
     // torches on the ring wall
     for (let k = 0; k < 10; k++) {
       const a = -Math.PI / 2 + (k / 10) * U.TAU + 0.31;
