@@ -97,9 +97,9 @@ const Props = (() => {
       speckle(c, rng, 0.06, pal[4], pal[0], { y0: 0, y1: base - 9 });
       return finish(c, cx, base);
     }
-    if (kind === 'dead') {
-      const pal = PAL.dead;
-      trunk(ctx, cx - 2, base, 4, 22, PAL.barkDark);
+    if (kind === 'dead' || kind === 'charred') {
+      const pal = kind === 'charred' ? ['#0e0a10', '#1e161c', '#2e2228', '#3e2e34', '#4e3a40'] : PAL.dead;
+      trunk(ctx, cx - 2, base, 4, 22, kind === 'charred' ? ['#0e0a10', '#1e161c', '#2e2228'] : PAL.barkDark);
       const branch = (x, y, a, len, w) => {
         for (let i = 0; i < len; i++) {
           x += Math.cos(a); y += Math.sin(a);
@@ -109,6 +109,7 @@ const Props = (() => {
         }
       };
       branch(cx, base - 20, -1.57 - 0.5, 16, 2); branch(cx, base - 18, -1.57 + 0.6, 14, 2); branch(cx, base - 22, -1.57, 12, 1);
+      if (kind === 'charred') for (let k = 0; k < 9; k++) { const x = cx - 2 + rng.int(0, 3), y = base - rng.int(2, 20); ctx.fillStyle = rng.chance(0.5) ? '#ff7a2a' : '#ffc04a'; ctx.fillRect(x, y, 1, 1); }
       return finish(c, cx, base);
     }
     let pal = PAL.oak, bark = PAL.bark, th = 13, rx = 20, ry = 16;
@@ -161,10 +162,10 @@ const Props = (() => {
 
   function rockSprite(kind, v) {
     const rng = new U.RNG('rock' + kind + v);
-    const big = kind === 'big' || kind === 'ore' || kind === 'silver';
+    const big = kind === 'big' || kind === 'ore' || kind === 'silver' || kind === 'obsidian';
     const W = big ? 30 : 18, Hh = big ? 26 : 14;
     const c = Px.canvas(W, Hh), ctx = c.ctx;
-    const pal = ['#2e2840', '#4a4262', '#675e82', '#8a82a6', '#b4aecb'];
+    const pal = kind === 'obsidian' ? ['#0a0610', '#1a1226', '#2c2040', '#4a3a6a', '#b48aff'] : ['#2e2840', '#4a4262', '#675e82', '#8a82a6', '#b4aecb'];
     const cx = W / 2, cy = Hh - (big ? 10 : 6);
     const pts = [];
     const n = 9;
@@ -735,6 +736,89 @@ const Props = (() => {
     ctx.fillStyle = '#ff7a1a'; ctx.fillRect(6, 17, 8, 1); ctx.fillStyle = '#ffd34a'; ctx.fillRect(8, 17, 3, 1);
     return finish(c, 10, 16);
   }
+  // ----------------------------------------------------- ashen road
+  function spireSprite(v, broken) {
+    const rng = new U.RNG('spire' + v);
+    const c = Px.canvas(30, 58), ctx = c.ctx;
+    const pal = ['#0a0612', '#1c1028', '#2e1a44', '#4a2a6a'];
+    const glow = ['#c43ac4', '#ff6ae0', '#ffd0f8'];
+    if (broken) {
+      for (let k = 0; k < 4; k++) { const bx = 9 + k * 4, h = rng.int(5, 12); Px.fillPoly(ctx, [[bx - 3, 55], [bx, 55 - h], [bx + 3, 55]], pal[1 + (k % 2)]); }
+      ctx.fillStyle = '#5a2a5a'; ctx.fillRect(12, 50, 5, 1);
+      return finish(c, 15, 55);
+    }
+    // main spike + side shards
+    Px.fillPoly(ctx, [[8, 55], [13, 8], [15, 2], [17, 8], [22, 55]], pal[1]);
+    Px.fillPoly(ctx, [[10, 55], [14, 6], [15, 2], [15, 55]], pal[2]);
+    Px.fillPoly(ctx, [[3, 55], [6, 30], [10, 55]], pal[2]); Px.fillPoly(ctx, [[20, 55], [25, 34], [27, 55]], pal[1]);
+    // glowing veins
+    let x = 15, y = 50;
+    for (let k = 0; k < 40; k++) { ctx.fillStyle = glow[k % 7 === 0 ? 2 : k % 3 === 0 ? 1 : 0]; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); y -= 1.1; x += rng.range(-0.6, 0.6); x = U.clamp(x, 12, 18); }
+    for (let k = 0; k < 10; k++) { ctx.fillStyle = glow[1]; ctx.fillRect(rng.int(5, 25), rng.int(30, 54), 1, 1); }
+    ctx.fillStyle = '#3a1a3a'; ctx.fillRect(2, 55, 26, 2);
+    return finish(c, 15, 55);
+  }
+  function ventSprite() {
+    const c = Px.canvas(26, 14), ctx = c.ctx;
+    for (let k = 0; k < 10; k++) { const a = (k / 10) * U.TAU; const x = 13 + Math.cos(a) * 10, y = 7 + Math.sin(a) * 5; ctx.fillStyle = k % 2 ? '#2a2030' : '#3e3044'; ctx.fillRect(Math.round(x) - 2, Math.round(y) - 2, 4, 3); }
+    Px.ellipse(ctx, 13, 7, 6, 3, '#ff6a1a'); Px.ellipse(ctx, 13, 7, 4, 2, '#ffc04a'); Px.ellipse(ctx, 13, 7, 1.8, 1, '#fff4c0');
+    return finish(c, 13, 8);
+  }
+  function burnedCartSprite() {
+    const base = cartSprite();
+    const c = Px.canvas(base.canvas.width, base.canvas.height);
+    c.ctx.drawImage(base.canvas, 0, 0);
+    c.ctx.globalCompositeOperation = 'source-atop';
+    c.ctx.fillStyle = 'rgba(20,12,16,0.72)'; c.ctx.fillRect(0, 0, c.width, c.height);
+    c.ctx.globalCompositeOperation = 'source-over';
+    const rng = new U.RNG('bcart');
+    for (let k = 0; k < 10; k++) { c.ctx.fillStyle = rng.chance(0.5) ? '#ff7a2a' : '#ffc04a'; c.ctx.fillRect(rng.int(8, c.width - 8), rng.int(6, c.height - 8), 1, 1); }
+    return { canvas: c, ax: base.ax, ay: base.ay };
+  }
+  // The Ashen Gate: two towers and a sealed rune door. Footprint 10 (x) by 3 (y), door on the +y face.
+  function ashGateSprite() {
+    const W = 10, D = 3, H = 64;
+    const cw = (W + D) * 16 + 40, chh = (W + D) * 8 + H + 70;
+    const c = Px.canvas(cw, chh), ctx = c.ctx;
+    const ox = D * 16 + 20, oy = H + 56;
+    const P = (x, y, z) => [ox + (x - y) * 16, oy + (x + y) * 8 - z];
+    const st = ['#1a1424', '#2c2238', '#3e3250', '#54466a', '#6e5e88'];
+    const box = (x0, y0, w, d, z0, z1, cols) => {
+      Px.fillPoly(ctx, [P(x0, y0 + d, z1), P(x0 + w, y0 + d, z1), P(x0 + w, y0 + d, z0), P(x0, y0 + d, z0)], cols[0]);
+      Px.fillPoly(ctx, [P(x0 + w, y0, z1), P(x0 + w, y0 + d, z1), P(x0 + w, y0 + d, z0), P(x0 + w, y0, z0)], cols[1]);
+      Px.fillPoly(ctx, [P(x0, y0, z1), P(x0 + w, y0, z1), P(x0 + w, y0 + d, z1), P(x0, y0 + d, z1)], cols[2]);
+      for (let z = z0 + 6; z < z1; z += 7) { const a = P(x0, y0 + d, z), b = P(x0 + w, y0 + d, z); Px.line(ctx, a[0], a[1], b[0], b[1], st[0]); const e = P(x0 + w, y0, z), f = P(x0 + w, y0 + d, z); Px.line(ctx, e[0], e[1], f[0], f[1], st[0]); }
+    };
+    // curtain wall + door
+    box(2.2, 0.6, 5.6, 1.8, 0, H - 14, [st[3], st[1], st[4]]);
+    // crenellations
+    for (let x = 2.4; x < 7.8; x += 0.8) box(x, 0.6, 0.45, 1.8, H - 14, H - 8, [st[3], st[1], st[4]]);
+    // the sealed door (arched) on +y face
+    const door = [P(3.6, 2.4, 0), P(6.4, 2.4, 0), P(6.4, 2.4, 26), P(5.7, 2.4, 34), P(5, 2.4, 36), P(4.3, 2.4, 34), P(3.6, 2.4, 26)];
+    Px.fillPoly(ctx, door, '#0a0610');
+    const door2 = [P(3.85, 2.4, 0), P(6.15, 2.4, 0), P(6.15, 2.4, 25), P(5.55, 2.4, 32), P(5, 2.4, 33.5), P(4.45, 2.4, 32), P(3.85, 2.4, 25)];
+    Px.fillPoly(ctx, door2, '#2a1a34');
+    // glowing seal runes
+    const rune = (x, z, s2) => { const p = P(x, 2.4, z); ctx.fillStyle = '#ff6ae0'; ctx.fillRect(Math.round(p[0]) - s2, Math.round(p[1]), s2 * 2 + 1, 1); ctx.fillRect(Math.round(p[0]), Math.round(p[1]) - s2, 1, s2 * 2 + 1); ctx.fillStyle = '#ffd0f8'; ctx.fillRect(Math.round(p[0]), Math.round(p[1]), 1, 1); };
+    rune(5, 18, 4); rune(4.4, 8, 2); rune(5.6, 8, 2); rune(4.4, 27, 1); rune(5.6, 27, 1);
+    const a1 = P(5, 2.4, 0), a2 = P(5, 2.4, 30); Px.line(ctx, a1[0], a1[1], a2[0], a2[1], '#c43ac4');
+    // towers
+    for (const tx of [0, 7.8]) {
+      box(tx, 0, 2.2, 3, 0, H, [st[2], st[1], st[3]]);
+      for (let k = 0; k < 3; k++) box(tx + k * 0.75, 0, 0.5, 3, H, H + 8, [st[2], st[1], st[3]]);
+      const w1 = P(tx + 1.1, 3, H - 20); ctx.fillStyle = '#0a0610'; ctx.fillRect(Math.round(w1[0]) - 2, Math.round(w1[1]) - 6, 4, 8); ctx.fillStyle = '#ff6ae0'; ctx.fillRect(Math.round(w1[0]) - 1, Math.round(w1[1]) - 4, 2, 3);
+      // braziers on top
+      const b = P(tx + 1.1, 1.5, H + 8); ctx.fillStyle = '#2a2030'; ctx.fillRect(Math.round(b[0]) - 4, Math.round(b[1]) - 2, 8, 3);
+    }
+    // chains + skulls
+    for (const x of [2.6, 7.4]) { const q = P(x, 2.4, H - 20); for (let k = 0; k < 8; k++) { ctx.fillStyle = k % 2 ? '#5a5470' : '#3a3450'; ctx.fillRect(Math.round(q[0]), Math.round(q[1]) + k * 2, 1, 2); } }
+    // cracks with hollow glow
+    const rng = new U.RNG('gate');
+    for (let k = 0; k < 14; k++) { const x = rng.range(0.3, 9.7), z = rng.range(4, H - 6); const p = P(x, x < 2.2 || x > 7.8 ? 3 : 2.4, z); ctx.fillStyle = rng.chance(0.5) ? '#c43ac4' : '#6a2a6a'; ctx.fillRect(Math.round(p[0]), Math.round(p[1]), 1, rng.int(2, 5)); }
+    const an = P(W / 2, D / 2, 0);
+    return { canvas: c, ax: an[0], ay: an[1] };
+  }
+
   // ----------------------------------------------------- crypt / graveyard
   function coffinSprite(v) {
     const c = Px.canvas(44, 30), ctx = c.ctx;
@@ -1194,6 +1278,13 @@ const Props = (() => {
     bed: { b: () => bedSprite(), col: { w: 0.9, d: 1.8 }, box: { w: 0.9, d: 1.8 } },
     chandelier: { b: () => chandelierSprite(), box: { w: 0.1, d: 0.1, z0: 56, h: 2 }, light: { z: 56, r: 110, color: '#ffc45a', a: 0.9, flicker: 0.05 }, hang: 58 },
     trophy: { b: () => trophySprite(), box: { w: 0.2, d: 0.1 }, wall: 26 },
+    charredtree: { b: (v) => treeSprite('charred', v), col: { r: 0.25 }, box: { w: 0.5, d: 0.5 }, shadow: { rx: 8, ry: 4 }, variants: 4 },
+    obsidian: { b: (v) => rockSprite('obsidian', v), col: { r: 0.45 }, box: { w: 0.9, d: 0.9 }, shadow: { rx: 14, ry: 5 }, variants: 4, glint: true },
+    hollowspire: { b: (v) => spireSprite(v, false), col: { r: 0.4 }, box: { w: 0.8, d: 0.8 }, shadow: { rx: 12, ry: 5 }, variants: 3, light: { z: 26, r: 80, color: '#c43ac4', a: 0.9, flicker: 0.1 }, glint: true },
+    spirebroken: { b: (v) => spireSprite(v, true), col: { r: 0.3 }, box: { w: 0.6, d: 0.6 }, variants: 2 },
+    lavavent: { b: () => ventSprite(), col: { r: 0.4 }, box: { w: 0.8, d: 0.8 }, light: { z: 4, r: 55, color: '#ff7a2a', a: 0.9, flicker: 0.25 }, fire: { z: 2, size: 0.55 } },
+    burnedcart: { b: () => burnedCartSprite(), col: { w: 1.6, d: 0.9 }, box: { w: 1.6, d: 0.9 }, shadow: { rx: 18, ry: 6 } },
+    ashgate: { b: () => ashGateSprite(), col: { w: 10, d: 3 }, box: { w: 10, d: 3, h: 80 }, light: { z: 18, r: 140, color: '#c43ac4', a: 1, flicker: 0.08 } },
     coffin: { b: (v) => coffinSprite(v), col: { w: 0.9, d: 2 }, box: { w: 0.9, d: 2 }, shadow: { rx: 16, ry: 6 }, variants: 2 },
     candles: { b: (v) => candlesSprite(v), box: { w: 0.4, d: 0.4 }, variants: 3, light: { z: 8, r: 40, color: '#ffc45a', a: 0.75, flicker: 0.12 }, fire: { z: 8, size: 0.22 } },
     soulbrazier: { b: () => brazierSprite(), col: { w: 1, d: 1 }, box: { w: 1, d: 1 }, light: { z: 22, r: 100, color: '#4aa8ff', a: 1, flicker: 0.12 }, fire: { z: 20, size: 1.2, cols: ['#1a3a9a', '#2a7ad0', '#6ad8ff', '#e8fbff'] } },

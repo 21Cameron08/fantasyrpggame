@@ -622,6 +622,13 @@ const ENEMIES = {
   warden: { name: 'The Restless Warden', hp: 560, dmg: 18, spd: 2.4, r: 0.42, xp: 240, gold: [60, 100], aggro: 8, range: 2.1, ai: 'warden', undead: true, miniboss: true, elite: true, music: true, look: { skin: '#e8e0cc', hairStyle: 'bald', top: '#5a5a7a', plate: true, legs: '#4a4a62', boots: '#3a3a4a', bones: true, eyes: '#ff5a3a', helm: 'horned', helmCol: '#4a4a62', cape: '#4a1a2a', belt: '#2a2030' }, weapon: { kind: 'weapon', type: 'greatsword', palette: { blade: '#4a3a6a', bladeDark: '#1a1030', bladeLight: '#9a7ad0', hilt: '#2a2030', grip: '#6a1a3a', glow: '#b46aff' } }, weaponScale: 1.35, loot: { bone: 1, potion_big_red: 0.6 }, height: 24, blood: '#e8e0cc', windup: 0.55, weight: 0.15, lootRoll: 0.6 },
   grimtooth: { name: 'Grimtooth the Alpha', hp: 300, dmg: 16, spd: 5.2, r: 0.42, xp: 130, gold: [40, 60], aggro: 9, range: 2.8, ai: 'lunger', elite: true, named: true, miniboss: true, pal: ['#4a4a5a', '#b8b8c8', '#e0e0ec', '#ffffff', '#ff3a3a'], loot: { wolf_pelt: 1 }, height: 18, blood: '#c42a3a', windup: 0.34, weight: 0.3, lootRoll: 0.3 },
   skullcrusher: { name: 'Skullcrusher Mog', hp: 420, dmg: 22, spd: 2.5, r: 0.4, xp: 180, gold: [50, 80], aggro: 8, range: 1.9, ai: 'melee', heavy: true, elite: true, named: true, miniboss: true, look: { species: 'goblin', skin: '#8a6a2a', hair: '#1a1a1a', hairStyle: 'mohawk', top: '#7a2a2a', plate: true, legs: '#3a2a1a', boots: '#2a1a10', paint: true, helm: 'horned', helmCol: '#3a3a4a' }, weapon: { kind: 'weapon', type: 'warhammer', palette: { blade: '#6a6a7a', bladeDark: '#3a3a4a', bladeLight: '#9a9aaa', hilt: '#4a2e18', grip: '#3a2414', glow: '#ff5a3a' } }, weaponScale: 1.3, loot: { rotfang_tooth: 1, potion_big_red: 0.5 }, height: 22, blood: '#c42a3a', windup: 0.65, weight: 0.2, lootRoll: 0.3 },
+  imp: { name: 'Ash Imp', hp: 30, dmg: 10, spd: 3.2, r: 0.26, xp: 17, gold: [2, 6], aggro: 8, range: 6, ai: 'wisp', proj: 'fireball', projSpd: 5.5, fly: true, sprite: 'imp', loot: { cinder_core: 0.25 }, height: 14, blood: '#ff7a2a', windup: 0.6, weight: 1, light: { r: 40, col: '#ff7a2a', a: 0.7 } },
+  hollow_knight: { name: 'Hollowed Knight', hp: 95, dmg: 15, spd: 2.4, r: 0.3, xp: 32, gold: [4, 10], aggro: 7, range: 1.6, ai: 'melee', shield: true, look: { skin: '#6a6478', hair: '#1a1a1a', hairStyle: 'bald', top: '#2e2838', plate: true, legs: '#241e2c', boots: '#16121c', helm: 'helm', helmCol: '#3a3448', helmTrim: '#c43ac4', hollow: true, cape: '#2a0e1a', belt: '#120c18' }, weapon: { kind: 'weapon', type: 'longsword', palette: { blade: '#4a3a6a', bladeDark: '#1a1030', bladeLight: '#9a7ad0', hilt: '#2a2030', grip: '#6a1a3a', glow: '#c43ac4' } }, loot: { potion_red: 0.1 }, height: 21, blood: '#c43ac4', windup: 0.5, weight: 0.5, lootRoll: 0.18 },
+  cinder_golem: { name: 'Cinder Golem', hp: 230, dmg: 20, spd: 1.5, r: 0.5, xp: 58, gold: [6, 14], aggro: 6.5, range: 2.2, ai: 'warden', sprite: 'golem', noSummon: true, slamCol: '#ff7a2a', heavy: true, loot: { cinder_core: 0.7 }, height: 34, blood: '#ff7a2a', windup: 0.75, weight: 0.12, light: { r: 50, col: '#ff6a1a', a: 0.6 }, lootRoll: 0.2 },
+  scorch_beetle: { name: 'Scorch Beetle', hp: 52, dmg: 13, spd: 2.2, r: 0.34, xp: 21, gold: [2, 6], aggro: 7.5, range: 6, ai: 'charger', sprite: 'beetle', loot: { cinder_core: 0.25 }, height: 12, blood: '#ff7a2a', windup: 0.6, weight: 0.5 },
+  lava_worm: { name: 'Lava Worm', hp: 72, dmg: 12, spd: 3.2, r: 0.4, xp: 29, gold: [3, 8], aggro: 8, range: 5, ai: 'burrower', sprite: 'worm', loot: { cinder_core: 0.4 }, height: 26, blood: '#ff7a2a', windup: 0.5, weight: 0.08, light: { r: 40, col: '#ff6a1a', a: 0.7 } },
+  ash_wraith: { name: 'Ash Wraith', hp: 56, dmg: 14, spd: 2.2, r: 0.28, xp: 27, gold: [3, 8], aggro: 8, range: 1.4, ai: 'blinker', sprite: 'wraith', undead: true, fly: true, loot: { bone: 0.3 }, height: 22, blood: '#8a8a9a', windup: 0.4, weight: 0.8 },
+  herald: { name: 'The Ashen Herald', hp: 1500, dmg: 24, spd: 2.6, r: 0.7, xp: 750, gold: [220, 320], aggro: 14, range: 2.8, ai: 'herald', sprite: 'herald', boss: true, loot: {}, height: 52, blood: '#c43ac4', windup: 0.6, weight: 0.1, light: { r: 70, col: '#ff6ae0', a: 0.6 } },
   grubnak: { name: 'Chief Grubnak Rotfang', hp: 900, dmg: 20, spd: 2.7, r: 0.7, xp: 400, gold: [120, 180], aggro: 11, range: 2.6, ai: 'boss', loot: {}, height: 44, blood: '#c42a3a', windup: 0.6, weight: 0.12, boss: true },
 };
 
@@ -639,7 +646,8 @@ class Enemy extends Entity {
     this.wander = null; this.stun = 0; this.alert = 0;
     this.spawner = opts.spawner || null;
     this.name = T.name;
-    if (this.fly) this.z = 14;
+    if (this.fly) this.z = T.sprite === 'wraith' ? 4 : 14;
+    if (T.ai === 'burrower') this.submerged = true;
     this.phase = 0;
   }
   get kind() { return 'enemy'; }
@@ -658,6 +666,12 @@ class Enemy extends Entity {
     this.cd -= dt; this.st += dt;
     if (this.alert > 0) this.alert -= dt;
     const T = this.T;
+    if (T.ai === 'burrower') {
+      const stt = this.state;
+      this.submerged = stt === 'idle' || stt === 'chase' || stt === 'return' || (stt === 'recover' && this.st > 0.3) || (stt === 'windup' && this.st < this.windupT * 0.35);
+      if (this.submerged && stt === 'chase' && Math.random() < 0.3) FX.ember(this.x, this.y, 2);
+    }
+    if (T.ai === 'blinker') this.z = 4 + Math.sin(this.t * 3) * 2;
     const playerAlive = P.state !== 'dead';
     // leash
     const homeD = Math.hypot(this.x - this.home.x, this.y - this.home.y);
@@ -784,10 +798,28 @@ class Enemy extends Entity {
       if (this.cd <= 0 && dist < T.range) { this.state = 'windup'; this.st = 0; this.windupT = T.windup; }
       return;
     }
+    if (T.ai === 'charger') {
+      if (dist > 2.2 && (dist > T.range * 0.9 || !map.los(this.x, this.y, P.x, P.y))) this.walk(map, dx / dist, dy / dist, T.spd * slow, dt);
+      else this.anim = 'idle';
+      if (this.cd <= 0 && dist < T.range && map.los(this.x, this.y, P.x, P.y)) { this.state = 'windup'; this.st = 0; this.windupT = T.windup; GameAudio.play('charge', { vol: 0.3, pitch: 1.6 }); }
+      return;
+    }
+    if (T.ai === 'burrower') {
+      // tunnel toward a spot a few tiles from the player
+      if (dist > 3) this.walk(map, dx / dist, dy / dist, T.spd * slow, dt);
+      if (dist < 3.6 && this.cd <= 0) { this.state = 'windup'; this.st = 0; this.windupT = T.windup + 0.4; GameAudio.play('slam', { vol: 0.35, pitch: 1.6 }); FX.dust(this.x, this.y, 8, '#6a4a3a'); FX.shake(2, 0.2); }
+      return;
+    }
+    if (T.ai === 'blinker') {
+      if (dist > 1.5) this.walk(map, dx / dist, dy / dist, T.spd * slow, dt);
+      if (this.cd <= 0 && dist < 7) { this.state = 'windup'; this.st = 0; this.windupT = T.windup; for (let k = 0; k < 6; k++) FX.smoke(this.x, this.y, 8, { col: '#3a3440', a: 0.6, size: 2.5, life: 0.8 }); }
+      return;
+    }
+    if (T.ai === 'herald') { this.heraldThink(dt, map, P, dist, toP, slow); return; }
     if (T.ai === 'warden') {
       const hpK = this.hp / this.maxHp;
-      if (!this.sum1 && hpK < 0.66) { this.sum1 = true; this.summonUndead(3); }
-      if (!this.sum2 && hpK < 0.33) { this.sum2 = true; this.summonUndead(4); }
+      if (!T.noSummon && !this.sum1 && hpK < 0.66) { this.sum1 = true; this.summonUndead(3); }
+      if (!T.noSummon && !this.sum2 && hpK < 0.33) { this.sum2 = true; this.summonUndead(4); }
       if (dist > T.range * 0.85) this.walk(map, dx / dist, dy / dist, T.spd * (hpK < 0.33 ? 1.3 : 1) * slow, dt); else this.anim = 'idle';
       if (dist < T.range + 0.6 && this.cd <= 0) {
         this.wmove = this.wmove === 'slam' ? 'cleave' : Math.random() < 0.4 ? 'slam' : 'cleave';
@@ -816,8 +848,31 @@ class Enemy extends Entity {
     if (T.ai === 'hopper') { this.attacking = true; this.vz = T.big ? 200 : 150; this.z = 0.01; const d = Math.min(dist, T.range + 0.5); this.kx = Math.cos(toP) * d * 2.4; this.ky = Math.sin(toP) * d * 2.4; this.state = 'recover'; this.recT = 0.9; this.cd = U.rand(1.2, 2); GameAudio.play('swing', { pitch: 1.5, vol: 0.4 }); return; }
     if (T.ai === 'lunger') { this.kx = Math.cos(toP) * 12; this.ky = Math.sin(toP) * 12; this.atkDur = 0.3; GameAudio.play('swing', { pitch: 1.3, vol: 0.5 }); return; }
     if (T.ai === 'flyer') { this.kx = Math.cos(toP) * 10; this.ky = Math.sin(toP) * 10; this.atkDur = 0.3; return; }
+    if (T.ai === 'charger') {
+      this.chargeDir = toP; this.atkDur = 0.85; this.hitDone = false;
+      GameAudio.play('dash', { pitch: 0.7 }); FX.dust(this.x, this.y, 6, '#8a6a4a');
+      return;
+    }
+    if (T.ai === 'burrower') {
+      for (let k = -1; k <= 1; k++) { const pr = new Projectile('fireball', this.x, this.y, toP + k * 0.28, 5, this.dmg, this); pr.z = 20; Game.map.entities.push(pr); }
+      GameAudio.play('fireball'); FX.burst(this.x, this.y, 22, 10, { col: ['#ffe066', '#ff8a2a'], glow: true, sp: 2, vz: 60 });
+      this.atkDur = 2.2; this.spat2 = false;
+      return;
+    }
+    if (T.ai === 'blinker') {
+      const bx = P.x - Math.cos(P.face) * 1.1, by = P.y - Math.sin(P.face) * 1.1;
+      for (let k = 0; k < 6; k++) FX.smoke(this.x, this.y, 8, { col: '#2a2630', a: 0.6, size: 2.5, life: 0.7 });
+      if (!Game.map.solidAt(bx, by) && Game.map.walkableTile(Math.floor(bx), Math.floor(by))) { this.x = bx; this.y = by; }
+      else { const [nx, ny] = Game.map.findEmpty(P.x, P.y, 1.5); this.x = nx; this.y = ny; }
+      for (let k = 0; k < 6; k++) FX.smoke(this.x, this.y, 8, { col: '#2a2630', a: 0.6, size: 2.5, life: 0.7 });
+      GameAudio.play('teleport', { vol: 0.5 });
+      this.face = Math.atan2(P.y - this.y, P.x - this.x);
+      this.atkDur = 0.55; this.hitDone = false; this.struck = false;
+      return;
+    }
+    if (T.ai === 'herald') { this.heraldAttackStart(P, toP, dist); return; }
     if (T.ai === 'wisp') {
-      const pr = new Projectile('soul', this.x, this.y, toP, 4.2, this.dmg, this);
+      const pr = new Projectile(T.proj || 'soul', this.x, this.y, toP, T.projSpd || 4.2, this.dmg, this);
       pr.z = this.z; Game.map.entities.push(pr);
       GameAudio.play('teleport', { vol: 0.35, pitch: 1.6 });
       FX.ring(this.x, this.y, 10, '#b0e8ff', 0.3, 1, this.z);
@@ -826,14 +881,16 @@ class Enemy extends Entity {
     }
     if (T.ai === 'warden') {
       if (this.wmove === 'slam') {
-        FX.ring(this.x, this.y, 40, '#b46aff', 0.45, 3); FX.ring(this.x, this.y, 24, '#ffffff', 0.3, 2); FX.crack(this.x, this.y, 1.8);
-        FX.burst(this.x, this.y, 4, 16, { col: ['#8a84a8', '#5a5470', '#b46aff'], sp: 3.5, vz: 110 });
+        const sc = T.slamCol || '#b46aff';
+        FX.ring(this.x, this.y, 40, sc, 0.45, 3); FX.ring(this.x, this.y, 24, '#ffffff', 0.3, 2); FX.crack(this.x, this.y, 1.8);
+        FX.burst(this.x, this.y, 4, 16, { col: ['#8a84a8', '#5a5470', sc], sp: 3.5, vz: 110 });
+        if (T.slamCol) { FX.scorch(this.x, this.y, 1.4); for (let k = 0; k < 14; k++) FX.ember(this.x, this.y, 4); }
         FX.shake(6, 0.3); GameAudio.play('slam'); GameAudio.play('explosion', { vol: 0.4, pitch: 0.7 });
         if (dist < 2.5 + P.r) P.hurt(this.dmg * 1.25, toP, 10, this);
         this.state = 'recover'; this.st = 0; this.recT = 0.9; this.cd = U.rand(1.2, 2);
       } else {
         this.atkDur = 0.3; this.hitDone = false; this.kx = Math.cos(toP) * 4; this.ky = Math.sin(toP) * 4;
-        FX.smear({ x: this.x, y: this.y, z: this.gz + 10, a0: toP - 1.2, a1: toP + 1.2, r0: 0.4, r1: 2.4, dur: 0.16, fade: 0.2, cols: ['#3a1a6a', '#b46aff', '#f0d8ff'], follow: this });
+        FX.smear({ x: this.x, y: this.y, z: this.gz + 10, a0: toP - 1.2, a1: toP + 1.2, r0: 0.4, r1: 2.4, dur: 0.16, fade: 0.2, cols: T.slamCol ? ['#8a1a0a', '#ff7a2a', '#ffe8a0'] : ['#3a1a6a', '#b46aff', '#f0d8ff'], follow: this });
         GameAudio.play('swingBig', { pitch: 0.75 });
         this.state = 'attack'; this.st = 0;
       }
@@ -877,6 +934,37 @@ class Enemy extends Entity {
   attackUpdate(dt, map, P, dist, toP) {
     const T = this.T;
     if (T.ai === 'boss') { this.bossAttackUpdate(dt, map, P, dist, toP); return; }
+    if (T.ai === 'herald') { this.heraldAttackUpdate(dt, map, P, dist, toP); return; }
+    if (T.ai === 'charger') {
+      const sp = 10, ox = this.x, oy = this.y;
+      map.move(this, Math.cos(this.chargeDir) * sp * dt, Math.sin(this.chargeDir) * sp * dt);
+      this.animDist += sp * dt; this.face = this.chargeDir; this.anim = 'walk';
+      if (Math.random() < 0.7) FX.ember(this.x, this.y, 2);
+      if (!this.hitDone && Math.hypot(P.x - this.x, P.y - this.y) < 0.75 + P.r) { if (P.hurt(this.dmg, this.chargeDir, 9, this)) this.hitDone = true; }
+      const blocked = Math.hypot(this.x - ox, this.y - oy) < sp * dt * 0.3;
+      if (this.st > this.atkDur || blocked) {
+        if (blocked) { this.stun = 1.1; FX.shake(2.5, 0.15); GameAudio.play('hitMetal', { vol: 0.4 }); FX.text(this.x, this.y, 20, 'DAZED', '#ffe066'); }
+        this.state = 'recover'; this.st = 0; this.recT = 0.7; this.cd = U.rand(1.6, 2.6);
+      }
+      return;
+    }
+    if (T.ai === 'burrower') {
+      this.anim = 'atk';
+      if (this.st > 1.1 && !this.spat2) { this.spat2 = true; this.attackStart(P, toP, dist); this.st = 1.11; this.atkDur = 2.2; }
+      if (this.st >= this.atkDur) { this.state = 'recover'; this.st = 0; this.recT = 0.8; this.cd = U.rand(1.5, 2.5); }
+      return;
+    }
+    if (T.ai === 'blinker') {
+      this.anim = 'atk';
+      if (!this.struck && this.st > 0.25) {
+        this.struck = true;
+        FX.smear({ x: this.x, y: this.y, z: this.gz + 12, a0: this.face - 1, a1: this.face + 1, r0: 0.3, r1: 1.7, dur: 0.1, fade: 0.15, cols: ['#2a2630', '#ff9a2a', '#fff4c0'], follow: this });
+        GameAudio.play('swing', { pitch: 1.3 });
+        if (dist < T.range + 0.5 + P.r) P.hurt(this.dmg, Math.atan2(P.y - this.y, P.x - this.x), 5, this);
+      }
+      if (this.st >= this.atkDur) { this.state = 'recover'; this.st = 0; this.recT = 0.8; this.cd = U.rand(2.5, 3.6); }
+      return;
+    }
     this.anim = 'atk'; this.animFrame = 1;
     if (!this.hitDone && dist < (T.ai === 'melee' || T.ai === 'warden' ? T.range + 0.3 : 0.9) + P.r) {
       const ang = Math.atan2(P.y - this.y, P.x - this.x);
@@ -886,6 +974,81 @@ class Enemy extends Entity {
     if (this.st >= (this.atkDur || 0.3)) { this.state = 'recover'; this.st = 0; this.recT = T.heavy ? 0.8 : 0.5; this.cd = U.rand(1.0, 1.8); }
   }
 
+  // ------------------------------------------------------------ the Ashen Herald
+  heraldThink(dt, map, P, dist, toP, slow) {
+    const hpK = this.hp / this.maxHp;
+    this.enraged = hpK < 0.35;
+    if (!this.h1 && hpK < 0.66) { this.h1 = true; this.summonImps(3); }
+    if (!this.h2 && hpK < 0.35) { this.h2 = true; this.summonImps(4); GameAudio.play('bossRoar'); FX.shake(8, 0.6); FX.flash('#ff6ae0', 0.3); UI.toast('The Herald burns with Hollow fire!', '#ff8ae0'); }
+    const spd = this.T.spd * (this.enraged ? 1.3 : 1) * slow;
+    if (dist > 2.4) this.walk(map, Math.cos(toP), Math.sin(toP), spd, dt); else this.anim = 'idle';
+    this.face = toP;
+    if (this.cd > 0) return;
+    const r = Math.random();
+    if (dist > 5 && r < 0.5) this.hmove = 'blink';
+    else if (r < 0.28) this.hmove = 'wave';
+    else if (r < 0.5) this.hmove = 'pillars';
+    else if (this.enraged && r < 0.7) this.hmove = 'blink';
+    else this.hmove = 'cleave';
+    this.state = 'windup'; this.st = 0;
+    this.windupT = { cleave: 0.55, wave: 0.8, pillars: 0.5, blink: 0.45 }[this.hmove] * (this.enraged ? 0.75 : 1);
+    GameAudio.play(this.hmove === 'cleave' ? 'swingBig' : 'charge', { vol: 0.5, pitch: 0.8 });
+  }
+  heraldAttackStart(P, toP, dist) {
+    this.hitDone = false; this.atkDur = 0.3;
+    const col = ['#6a1a4a', '#ff6ae0', '#ffe8f8'];
+    if (this.hmove === 'cleave') {
+      this.combo2 = this.combo2 ? 0 : 1;
+      const a0 = toP - 1.4, a1 = toP + 1.4;
+      FX.smear({ x: this.x, y: this.y, z: this.gz + 20, a0: this.combo2 ? a1 : a0, a1: this.combo2 ? a0 : a1, r0: 0.5, r1: 3.1, dur: 0.16, fade: 0.2, cols: ['#8a1a0a', '#ff7a2a', '#ffe8a0'], follow: this });
+      this.kx = Math.cos(toP) * 5; this.ky = Math.sin(toP) * 5;
+      GameAudio.play('swingBig', { pitch: 0.65 });
+    } else if (this.hmove === 'wave') {
+      FX.ring(this.x, this.y, 50, '#ff7a2a', 0.5, 3); FX.ring(this.x, this.y, 30, '#ffe066', 0.3, 2); FX.shake(6, 0.3); FX.crack(this.x, this.y, 2);
+      GameAudio.play('slam'); GameAudio.play('explosion', { vol: 0.5 });
+      const n = this.enraged ? 12 : 8;
+      for (let k = 0; k < n; k++) { const a = toP + (k / n) * U.TAU; const pr = new Projectile('fireball', this.x, this.y, a, 5.2, this.dmg * 0.7, this); pr.z = 12; Game.map.entities.push(pr); }
+      if (dist < 2.6 + P.r) P.hurt(this.dmg, toP, 10, this);
+      this.atkDur = 0.4;
+    } else if (this.hmove === 'pillars') {
+      const n = this.enraged ? 5 : 3;
+      for (let k = 0; k < n; k++) {
+        const ox = k === 0 ? 0 : U.rand(-2.2, 2.2), oy = k === 0 ? 0 : U.rand(-2.2, 2.2);
+        Game.map.entities.push(new Hazard(P.x + ox + (P.kx || 0) * 0.1, P.y + oy, 1.1, this.dmg * 1.1, 0.95 + k * 0.12, this));
+      }
+      GameAudio.play('fireball', { pitch: 0.6 });
+      this.atkDur = 0.5;
+    } else if (this.hmove === 'blink') {
+      for (let k = 0; k < 10; k++) FX.smoke(this.x, this.y, 20, { col: '#3a1a3a', a: 0.6, size: 3.5, life: 0.8 });
+      const bx = P.x - Math.cos(P.face) * 1.8, by = P.y - Math.sin(P.face) * 1.8;
+      if (!Game.map.solidAt(bx, by)) { this.x = bx; this.y = by; } else { const [nx, ny] = Game.map.findEmpty(P.x, P.y, 2.5); this.x = nx; this.y = ny; }
+      for (let k = 0; k < 10; k++) FX.smoke(this.x, this.y, 20, { col: '#3a1a3a', a: 0.6, size: 3.5, life: 0.8 });
+      GameAudio.play('teleport'); FX.flash('#ff6ae0', 0.12);
+      this.hmove = 'cleave'; this.face = Math.atan2(P.y - this.y, P.x - this.x);
+      this.state = 'windup'; this.st = 0; this.windupT = 0.3;
+      return;
+    }
+  }
+  heraldAttackUpdate(dt, map, P, dist, toP) {
+    this.anim = 'atk'; this.animFrame = 1;
+    if (this.hmove === 'cleave') {
+      if (!this.hitDone && dist < 3.2 + P.r && Math.abs(U.angleDiff(this.face, Math.atan2(P.y - this.y, P.x - this.x))) < 1.6) { if (P.hurt(this.dmg, toP, 10, this)) this.hitDone = true; }
+      if (this.st > this.atkDur) {
+        if (this.combo2 && Math.random() < (this.enraged ? 0.85 : 0.55)) { this.st = 0; this.heraldAttackStart(P, toP, dist); return; }
+        this.state = 'recover'; this.st = 0; this.recT = this.enraged ? 0.4 : 0.7; this.cd = U.rand(0.8, 1.5);
+      }
+      return;
+    }
+    if (this.st > this.atkDur) { this.state = 'recover'; this.st = 0; this.recT = 0.6; this.cd = U.rand(0.9, 1.6); }
+  }
+  summonImps(n) {
+    GameAudio.play('bossRoar', { pitch: 1.2 }); UI.toast('The Herald summons ash imps!', '#ffb04a');
+    for (let i = 0; i < n; i++) {
+      const [x, y] = Game.map.findEmpty(this.x, this.y, 5);
+      const e = new Enemy('imp', x, y, this.lvl - 1); e.state = 'chase'; Game.map.entities.push(e);
+      FX.burst(x, y, 10, 14, { col: ['#ff7a2a', '#ffe066', '#3a1a1a'], glow: true, sp: 2.5, vz: 80 }); FX.ring(x, y, 14, '#ff7a2a', 0.4, 2);
+    }
+  }
   summonUndead(n) {
     GameAudio.play('bossRoar', { pitch: 0.6 }); FX.flash('#b46aff', 0.2);
     UI.toast(this.name + ' raises the dead!', '#d0a0ff');
@@ -1027,7 +1190,7 @@ class Enemy extends Entity {
     Game.onEnemyDeath(this);
     Game.pd.kills[this.type] = (Game.pd.kills[this.type] || 0) + 1;
     if (this.spawner) this.spawner.alive = this.spawner.alive.filter((e) => e !== this);
-    if (T.boss) Game.onBossDefeated(this);
+    if (T.boss) { if (this.type === 'herald') Game.onHeraldDefeated(this); else Game.onBossDefeated(this); }
   }
 
   draw(ctx, X, Y) {
@@ -1041,7 +1204,9 @@ class Enemy extends Entity {
     if (this.dead) return;
     const anim = this.anim || 'idle';
     let frame = anim === 'walk' ? Math.floor(this.animDist * 3) % 4 : Math.floor(this.t * 2) % 2;
-    if (T.ai === 'hopper') {
+    if (T.sprite) {
+      this.drawCustom(ctx, X, Yz, view, flip, flash, alpha, anim, frame);
+    } else if (T.ai === 'hopper') {
       let sq = 0;
       if (this.z > 0.5) sq = -1; if (this.squashT > 0) { sq = 1; this.squashT -= 1 / 60; }
       if (this.state === 'windup') sq = 1;
@@ -1080,8 +1245,49 @@ class Enemy extends Entity {
     }
     if (this.alert > 0 && !T.boss) { const a = Math.floor(this.alert * 10) % 2; Px.text(ctx, '!', X + 1, Yz - this.height - 10 - (a ? 1 : 0), '#ffe066', { outline: '#170e22', align: 'center', scale: 1 }); }
   }
+  drawCustom(ctx, X, Yz, view, flip, flash, alpha, anim, frame) {
+    const T = this.T, sp = T.sprite;
+    if (sp === 'imp') Sprites.blit(ctx, Sprites.imp(Math.floor(this.t * 12) % 3), X, Yz, flip, flash, alpha);
+    else if (sp === 'beetle') {
+      const charging = this.state === 'attack' || this.state === 'windup';
+      const shake = this.state === 'windup' ? Math.round(Math.sin(this.t * 60)) : 0;
+      Sprites.blit(ctx, Sprites.beetle(Math.floor(this.animDist * 6 + (this.state === 'windup' ? this.t * 20 : 0)) % 2, charging), X + shake, Yz, flip, flash, alpha);
+    } else if (sp === 'golem') {
+      const a = this.state === 'windup' ? 'atk' : this.state === 'attack' ? 'atk' : anim === 'walk' ? 'walk' : 'idle';
+      const f = this.state === 'windup' ? 0 : this.state === 'attack' ? 1 : frame;
+      Sprites.blit(ctx, Sprites.golem(a, f), X, Yz, flip, flash, alpha);
+    } else if (sp === 'worm') {
+      let k = 0;
+      if (this.state === 'windup') k = U.clamp(this.st / this.windupT, 0, 1);
+      else if (this.state === 'attack') k = 1;
+      else if (this.state === 'recover') k = U.clamp(1 - this.st / 0.5, 0, 1);
+      if (this.stun > 0 && !this.submerged) k = 1;
+      Sprites.blit(ctx, Sprites.worm(k, this.state === 'attack' && this.st < 0.4 || (this.spat2 && this.st > 1.1 && this.st < 1.5)), X, Yz, flip, flash, alpha);
+    } else if (sp === 'wraith') {
+      let a = alpha;
+      if (this.state === 'windup') a *= 1 - 0.8 * U.clamp(this.st / this.windupT, 0, 1);
+      Sprites.blit(ctx, Sprites.wraith(Math.floor(this.t * 3) % 2, this.state === 'attack'), X, Yz, flip, flash, a * 0.92);
+    } else if (sp === 'herald') {
+      const a = this.state === 'windup' ? 'atk' : anim;
+      const f = this.state === 'windup' ? 0 : this.state === 'attack' ? 1 : frame;
+      const blade = () => {
+        const icon = Icons.get({ kind: 'weapon', type: 'greatsword', palette: { blade: '#2a1a3a', bladeDark: '#0a0412', bladeLight: '#ff6ae0', hilt: '#c49a2a', grip: '#4a0a1a', glow: this.enraged ? '#ffe066' : '#ff7a2a' } });
+        let ang = a === 'atk' ? (f === 0 ? -2.3 : 0.5) : 1.1;
+        if (this.state === 'attack' && this.hmove === 'cleave') ang = screenAngle(this.face);
+        if (flip) ang = Math.PI - ang;
+        ctx.save(); ctx.translate(Math.round(X + (flip ? -17 : 17)), Math.round(Yz + (a === 'atk' && f === 0 ? -56 : -26))); ctx.rotate(ang + Math.PI / 4); ctx.scale(2.4, 2.4); ctx.drawImage(icon, -3, -12); ctx.restore();
+      };
+      if (view === 'b') blade();
+      Sprites.blit(ctx, Sprites.herald(view, a, f, this.enraged), X, Yz, flip, flash, alpha);
+      if (view !== 'b') blade();
+    }
+  }
   drawHeld(ctx, X, Y, flip, view) {
     const T = this.T;
+    if (T.shield && view !== 'b') {
+      const sh = Icons.get({ kind: 'armor', slot: 'shield', style: 'knight', palette: { main: '#3a3448', dark: '#1e1a28', light: '#5a5070', trim: '#c43ac4' } });
+      ctx.drawImage(sh, Math.round(X + (flip ? 0 : -14)), Math.round(Y - 19));
+    }
     if (T.bow) {
       const hx = X + (flip ? -5 : 5), hy = Y - 10;
       ctx.fillStyle = '#7a5030';
@@ -1116,7 +1322,7 @@ class Enemy extends Entity {
     ctx.drawImage(icon, -3, -12);
     ctx.restore();
   }
-  shadowSize() { const s = this.T.boss ? 2.6 : this.T.big ? 1.8 : 1; return [7 * s * (this.fly ? 0.6 : 1), 3 * s * (this.fly ? 0.6 : 1)]; }
+  shadowSize() { if (this.submerged) return [0, 0]; const s = this.T.boss ? 2.6 : this.T.big || this.T.sprite === 'golem' ? 1.8 : 1; return [7 * s * (this.fly ? 0.6 : 1), 3 * s * (this.fly ? 0.6 : 1)]; }
 }
 
 // ============================================================ PROJECTILES
@@ -1186,7 +1392,7 @@ class Bolt extends Entity {
     if (this.pk === 'magic' || this.pk === 'orb') { if (Math.random() < 0.8) FX.P('pix', this.x - Math.cos(this.ang) * 0.2, this.y - Math.sin(this.ang) * 0.2, this.z + U.rand(-2, 2), { vz: U.rand(-5, 5), g: 0, life: 0.35, col: U.pick(c), glow: true, size: this.pk === 'orb' ? 2 : 1 }); }
     else if (this.power || Math.random() < 0.25) FX.P('pix', this.x, this.y, this.z, { g: 0, life: 0.25, col: this.power ? c[1] : c[2], glow: this.power });
     for (const e of map.entities) {
-      if (!(e instanceof Enemy) || e.dead || this.hit.has(e)) continue;
+      if (!(e instanceof Enemy) || e.dead || e.submerged || this.hit.has(e)) continue;
       if (Math.hypot(e.x - this.x, e.y - this.y) > e.r + this.r + 0.12) continue;
       this.hit.add(e);
       if (this.aoe) { this.explode(map); return; }
@@ -1234,6 +1440,43 @@ class Bolt extends Entity {
   }
   light() { return this.pk === 'magic' || this.pk === 'orb' || this.power ? { x: this.x, y: this.y, z: this.z, r: this.pk === 'orb' ? 50 : 30, col: this.cols[1], a: 0.85 } : null; }
   shadowSize() { return [2, 1]; }
+}
+
+// ============================================================ HAZARDS (telegraphed flame pillars)
+class Hazard extends Entity {
+  constructor(x, y, r, dmg, delay, owner) {
+    super(x, y); this.R = r; this.dmg = dmg; this.delay = delay; this.owner = owner; this.solid = false; this.height = 2; this.r = 0.1; this.fired = false;
+  }
+  get kind() { return 'hazard'; }
+  update(dt) {
+    this.t += dt;
+    if (!this.fired && this.t >= this.delay) {
+      this.fired = true;
+      const P = Game.player;
+      for (let k = 0; k < 26; k++) FX.P('ember', this.x + U.rand(-this.R, this.R) * 0.6, this.y + U.rand(-this.R, this.R) * 0.6, 2, { vz: U.rand(80, 190), g: 30, drag: 0.6, life: U.rand(0.5, 1), col: U.pick(['#ffe066', '#ff8a2a', '#ff6ae0', '#ffffff']), glow: true, size: Math.random() < 0.4 ? 2 : 1 });
+      FX.ring(this.x, this.y, this.R * 20, '#ff6ae0', 0.4, 3); FX.scorch(this.x, this.y, this.R); FX.shake(3, 0.15);
+      GameAudio.play('explosion', { vol: 0.45, pitch: 1.2 });
+      if (Math.hypot(P.x - this.x, P.y - this.y) < this.R + P.r) P.hurt(this.dmg, Math.atan2(P.y - this.y, P.x - this.x), 6, null);
+    }
+    if (this.t > this.delay + 0.6) this.remove = true;
+  }
+  draw(ctx, X, Y) {
+    if (this.fired) {
+      const k = (this.t - this.delay) / 0.6;
+      ctx.globalAlpha = 1 - k;
+      Render.drawFlame(ctx, X, Y, 2.2 * (1 - k * 0.5), this.t, this.id, ['#6a1a4a', '#ff6ae0', '#ffb0f0', '#ffffff']);
+      ctx.globalAlpha = 1;
+      return;
+    }
+    const p = this.t / this.delay;
+    ctx.globalAlpha = 0.35 + 0.35 * Math.sin(this.t * 25);
+    Px.ellipse(ctx, X, Y, this.R * 18, this.R * 9, 'rgba(255,60,180,0.35)');
+    ctx.globalAlpha = 1;
+    Px.ellipseRing(ctx, X, Y, this.R * 18, this.R * 9, 1.5, '#ff6ae0');
+    Px.ellipseRing(ctx, X, Y, this.R * 18 * p, this.R * 9 * p, 1, '#ffffff');
+  }
+  light() { return { x: this.x, y: this.y, z: 4, r: this.fired ? 70 : 30, col: '#ff6ae0', a: this.fired ? 1 : 0.5 }; }
+  shadowSize() { return [0, 0]; }
 }
 
 // ============================================================ PICKUPS
@@ -1492,9 +1735,24 @@ class Critter extends Entity {
 // ============================================================ COMBAT
 const Combat = {
   playerHits(e, m, ang, skill) {
+    if (e.submerged) return;
     const S = Game.stats;
     const w = Game.weapon();
     let dmg = S.dmg * (m.dmg || 1) * U.rand(0.9, 1.1);
+    // shield bearers block frontal hits unless you break their guard
+    if (e.T.shield && !(e.stun > 0)) {
+      const breaks = m.kind === 'slam' || m.charged || m.kind === 'nova' || m.power || m.kind === 'skill' || m.kind === 'dashslash';
+      if (!breaks && Math.abs(U.angleDiff(e.face, ang + Math.PI)) < 1.05) {
+        const d = Math.max(1, Math.round(dmg * 0.15));
+        e.hp -= d; e.flash = 0.06;
+        FX.sparks(e.x, e.y, 12, ang + Math.PI, 8, ['#ffffff', '#c8c0e0', '#ff6ae0'], 0.9, 7);
+        FX.text(e.x, e.y, e.height + 8, 'BLOCK', '#c8c0e0'); GameAudio.play('block');
+        e.kx += Math.cos(ang) * 1.5; e.ky += Math.sin(ang) * 1.5;
+        Game.hitstop(0.03); e.blocks = (e.blocks || 0) + 1; if (e.blocks % 3 === 0) e.cd = 0;
+        if (e.hp <= 0) e.die(ang);
+        return;
+      }
+    }
     const crit = Math.random() < S.crit;
     if (crit) dmg *= S.critDmg;
     // element

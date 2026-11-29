@@ -48,13 +48,15 @@ const Quests = (() => {
       desc: 'When the shard touched the flame, Elder Maren saw a vision: a crowned shadow beyond the Ashen Gate. The Rotfangs were paid by someone — or something.',
       stages: [
         { text: 'Speak with Elder Maren about the vision', obj: [{ type: 'talk', target: 'maren', label: 'Talk to Elder Maren' }] },
-        { text: 'The Ashen Road awaits… (to be continued)', obj: [{ type: 'flag', target: 'act2', label: 'Act II is coming soon' }] },
+        { text: 'Travel east along the Ashen Road', obj: [{ type: 'enter', target: 'ashen', label: 'Reach the Ashen Road (east of Emberwick)' }] },
+        { text: 'Confront what waits at the Ashen Gate', obj: [{ type: 'kill', target: 'herald', count: 1, label: 'Defeat the guardian of the Ashen Gate' }] },
+        { text: 'Return to Elder Maren with the news', obj: [{ type: 'talk', target: 'maren', label: 'Talk to Elder Maren' }] },
       ],
-      rewards: { xp: 100, gold: 0, items: [] },
+      rewards: { xp: 900, gold: 400, items: ['hearthglaive', 'potion_big_red', 'potion_big_red'] },
       tree: { col: 0, row: 3 },
     },
     // future (locked teasers shown in the tree)
-    mq5: { type: 'main', title: 'The Ashen Road', locked: true, prereq: ['mq4'], level: 8, desc: 'Coming in Act II.', stages: [], rewards: {}, tree: { col: 0, row: 4 } },
+    mq5: { type: 'main', title: 'Beyond the Ashen Gate', locked: true, prereq: ['mq4'], level: 8, desc: 'Coming in Act II.', stages: [], rewards: {}, tree: { col: 0, row: 4 } },
     mq6: { type: 'main', title: 'Crystal Peaks', locked: true, prereq: ['mq5'], level: 12, desc: 'Coming in Act II.', stages: [], rewards: {}, tree: { col: 0, row: 5 } },
     mq7: { type: 'main', title: 'The Hollow King', locked: true, prereq: ['mq6'], level: 16, desc: 'Coming in Act III.', stages: [], rewards: {}, tree: { col: 0, row: 6 } },
 
@@ -281,6 +283,37 @@ const Quests = (() => {
       rewards: { xp: 110, gold: 0, items: ['hearth_pie', 'hearth_pie', 'hearth_pie'], take: { apple: 3, cheese: 1, herb: 2 } },
       tree: { col: 4, row: 1 },
     },
+    // ------------------------------------------------------------ ASHEN ROAD
+    sq_spires: {
+      type: 'side', title: 'Scorched Earth', giver: 'veyra', level: 5,
+      desc: 'Hollow Spires have erupted across the Ashen Road. Captain Veyra says they spread the grey corruption like roots. Break them.',
+      stages: [
+        { text: 'Shatter Hollow Spires on the Ashen Road', obj: [{ type: 'interact', target: 'spire', count: 3, label: 'Hollow Spires shattered' }] },
+        { text: 'Report to Captain Veyra', obj: [{ type: 'talk', target: 'veyra', label: 'Talk to Captain Veyra' }] },
+      ],
+      rewards: { xp: 300, gold: 120, items: ['@ranger_armor'] },
+      tree: { col: 6, row: 0 },
+    },
+    sq_patrol: {
+      type: 'side', title: 'The Lost Patrol', giver: 'veyra', level: 5,
+      desc: 'Three Ashwatch scouts went north and never came back. Veyra wants their tags returned, so their families can be told.',
+      stages: [
+        { text: 'Search for the fallen scouts', obj: [{ type: 'interact', target: 'scout_tag', count: 3, label: "Scouts' tags recovered" }] },
+        { text: 'Bring the tags to Captain Veyra', obj: [{ type: 'talk', target: 'veyra', label: 'Talk to Captain Veyra' }] },
+      ],
+      rewards: { xp: 280, gold: 100, items: ['ashwatch_bow'], take: { scout_tag: 3 } },
+      tree: { col: 6, row: 1 },
+    },
+    sq_cores: {
+      type: 'side', title: 'Heart of the Furnace', giver: 'sprocket', level: 5,
+      desc: "Sprocket, a Mossbottom goblin tinkerer, is building 'the greatest crossbow ever made'. It needs fire. Specifically, Cinder Cores from ash creatures.",
+      stages: [
+        { text: 'Collect Cinder Cores from ash creatures', obj: [{ type: 'collect', target: 'cinder_core', count: 5, label: 'Cinder Cores' }] },
+        { text: 'Bring them to Sprocket', obj: [{ type: 'talk', target: 'sprocket', label: 'Talk to Sprocket' }] },
+      ],
+      rewards: { xp: 260, gold: 60, items: ['boombow'], take: { cinder_core: 5 } },
+      tree: { col: 6, row: 2 },
+    },
   };
   for (const id in DEFS) DEFS[id].id = id;
 
@@ -351,6 +384,7 @@ const Quests = (() => {
     if (spec === '@lucky_charm') { const r = Items.genTrinket(L, { slot: 'amulet', rarity: 1 }); r.name = "Tilly's Lucky Charm"; r.stats.gold = (r.stats.gold || 0) + 0.15; return r; }
     if (spec === '@armor') return Items.genArmor(L + 1, { rarity: 2 });
     if (spec === '@goblin_armor') return Items.genArmor(L + 1, { rarity: 2, style: 'goblin', slot: U.pick(['head', 'chest', 'hands']) });
+    if (spec === '@ranger_armor') return ['chest', 'legs'].map((sl) => { const a = Items.genArmor(L + 1, { rarity: 3, style: 'ranger', slot: sl }); a.name = 'Ashwatch ' + (sl === 'chest' ? 'Coat' : 'Leggings'); return a; });
     if (spec === '@goblin_set') return ['head', 'chest'].map((sl) => { const a = Items.genArmor(L + 1, { rarity: 3, style: 'goblin', slot: sl }); a.name = "Gutz's Clan " + (sl === 'head' ? 'Goggles' : 'Vest'); return a; });
     if (spec === '@bard_amulet') { const r = Items.genTrinket(L, { slot: 'amulet', rarity: 3 }); r.name = "Fizzwick's Lucky Pick"; r.stats.spi = (r.stats.spi || 0) + 3; r.stats.regen = (r.stats.regen || 0) + 0.8; return r; }
     if (spec === '@lucky_ring') { const r = Items.genTrinket(L, { slot: 'ring', rarity: 2 }); r.name = "Mittens' Bell"; r.stats.move = (r.stats.move || 0) + 0.04; r.stats.gold = (r.stats.gold || 0) + 0.1; return r; }

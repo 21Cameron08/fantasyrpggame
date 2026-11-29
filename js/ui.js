@@ -92,7 +92,7 @@ const UI = (() => {
 
   // minimap
   const miniCache = {};
-  const MINICOL = { 1: '#56b14a', 2: '#2a8559', 3: '#66bd50', 4: '#a97b52', 5: '#8f92a7', 6: '#dcc283', 7: '#744c2e', 8: '#2a8ccc', 9: '#1b5aa5', 10: '#504a6a', 11: '#8f5a32', 12: '#387a52', 13: '#6c6484', 14: '#a46c3c', 15: '#b5aa9c', 16: '#3f3556', 17: '#4a3634' };
+  const MINICOL = { 1: '#56b14a', 2: '#2a8559', 3: '#66bd50', 4: '#a97b52', 5: '#8f92a7', 6: '#dcc283', 7: '#744c2e', 8: '#2a8ccc', 9: '#1b5aa5', 10: '#504a6a', 11: '#8f5a32', 12: '#387a52', 13: '#6c6484', 14: '#a46c3c', 15: '#b5aa9c', 16: '#3f3556', 17: '#4a3634', 18: '#f05a14', 19: '#56462c', 20: '#2c2238' };
   function miniFor(m) {
     if (miniCache[m.id]) return miniCache[m.id];
     const S = 2;
@@ -577,7 +577,7 @@ const UI = (() => {
       const x = d.tree.col * 150 + 20, y = d.tree.row * 78 + 40;
       return `<div class="tn ${d.type} ${s}" style="left:${x}px;top:${y}px" data-quest="${id}" data-tid="${id}"><span class="qb">${questBadge(id)}</span><div><b>${s === 'locked' && d.locked ? '???' : esc(d.title)}</b><small>${d.type === 'main' ? 'Main' : 'Side'} · Lv ${d.level || 1}${d.type === 'side' && d.prereq && Quests.DEFS[d.prereq[0]].type === 'main' && Quests.status(id) === 'locked' ? ' · after Ch.1' : ''}</small></div></div>`;
     }).join('');
-    const heads = `<div class="th" style="left:20px">Main Story</div><div class="th" style="left:170px">Farmer Hobb</div><div class="th" style="left:320px">Forge & Gate</div><div class="th" style="left:470px">Goblin Tavern</div><div class="th" style="left:620px">Villagers</div><div class="th" style="left:770px">Chapel & Wilds</div>`;
+    const heads = `<div class="th" style="left:20px">Main Story</div><div class="th" style="left:170px">Farmer Hobb</div><div class="th" style="left:320px">Forge & Gate</div><div class="th" style="left:470px">Goblin Tavern</div><div class="th" style="left:620px">Villagers</div><div class="th" style="left:770px">Chapel & Wilds</div><div class="th" style="left:920px">Ashen Road</div>`;
     return `<div class="tree"><div class="tw"><svg id="treesvg"></svg>${heads}${nodes}</div></div>`;
   }
   function drawTreeLines() {
@@ -602,7 +602,7 @@ const UI = (() => {
     { id: 'whisperwood', n: 'Whisperwood', x: 0.42, y: 0.4, d: 'Ancient glowing forest' },
     { id: 'rotfang_den', n: 'Rotfang Den', x: 0.6, y: 0.28, d: 'Lair of the Rotfang clan' },
     { id: 'crypt', n: 'Chapel Crypt', x: 0.22, y: 0.76, d: 'Beneath the chapel of Emberwick' },
-    { id: 'ashen', n: 'The Ashen Gate', x: 0.78, y: 0.5, d: 'Sealed for generations', locked: true },
+    { id: 'ashen', n: 'The Ashen Road', x: 0.72, y: 0.52, d: 'Scorched lands and the sealed Ashen Gate' },
     { id: 'peaks', n: 'Crystal Peaks', x: 0.62, y: 0.12, d: '???', locked: true },
     { id: 'sunken', n: 'Sunken Kingdom', x: 0.15, y: 0.3, d: '???', locked: true },
     { id: 'throne', n: 'The Hollow Throne', x: 0.9, y: 0.2, d: '???', locked: true },

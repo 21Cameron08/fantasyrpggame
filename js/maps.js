@@ -70,7 +70,7 @@ MAPS.emberwick = {
     m.circle(22.5, 22.5, 5, T.PLAZA, 0, 1.2);
     m.path([[22.5, 18], [22.5, 0]], 1.4, T.COBBLE);               // north road to gate
     m.path([[22.5, 4], [22.5, 0]], 2.6, T.COBBLE);
-    m.path([[27, 22.5], [41, 22.5]], 1.3, T.COBBLE);              // east road
+    m.path([[27, 22.5], [45.5, 22.5]], 1.3, T.COBBLE);            // east road (to the Ashen Road)
     for (let j = 21; j <= 24; j++) for (let i = 34; i <= 40; i++) if (Terrain.TDEF[m.type(i, j)].liquid || m.type(i, j) === T.SAND) m.setT(i, j, T.BRIDGE);
     m.path([[18, 22.5], [6, 24]], 1.2, T.COBBLE);                 // west road
     m.path([[22.5, 27], [22.5, 40]], 1.2, T.DIRT);                // south lane
@@ -157,6 +157,9 @@ MAPS.emberwick = {
     m.spawn('chapel', 7, 31.4, Math.PI * 0.5);
     m.prop('tomb', 4.6, 32.7, { v: 0 }); m.prop('tomb', 6.0, 33.7, { v: 1 }); m.prop('tomb', 8.7, 32.4, { v: 2 }); m.prop('tomb', 3.8, 29.2, { v: 3 }); m.prop('candles', 9.4, 29.6, { v: 1 });
     m.exit(18.6, -1, 26.4, 1.1, 'whisperwood', 'from_village', 'Whisperwood', T.COBBLE);
+    m.exit(44.7, 20.6, 47, 24.4, 'ashen', 'from_village', 'Ashen Road', T.COBBLE);
+    m.spawn('from_ashen', 43, 22.5, Math.PI * 0.9);
+    m.prop('sign', 42.6, 24.3, { interact: { label: 'Signpost', verb: 'Read' }, read: 'eastsign' });
     m.prop('pillar', 18.4, 2.2, { v: 0 }); m.prop('pillar', 26.6, 2.2, { v: 1 });
     m.prop('sign', 25.2, 2.6, { interact: { label: 'Signpost', verb: 'Read' }, read: 'gatesign' });
   },
@@ -184,6 +187,7 @@ MAPS.emberwick = {
   reads: {
     board: ['NOTICE BOARD', '• WANTED: Brave souls to deal with slimes. See Farmer Hobb.', '• LOST: Grey cat, answers to "Mittens". Grumpy. — Tilly', '• Wolves sighted past the north gate. — Capt. Rowan', '• Iron needed at the forge! Good pay. — Brenna', '• BOUNTIES: Grimtooth the Alpha, Skullcrusher Mog. See Capt. Rowan.', '• Strange sounds beneath the chapel at night. — Sister Elowen', '• Herbs, brews & curses removed. Ask for Nettle at the Whisperwood pond.'],
     tavernsign: ['THE GOBLIN TAVERN', '"Best stew in Aethermoor. Goblins welcome. Rotfangs NOT."'],
+    eastsign: ['THE ASHEN ROAD', 'East, past the bridge: the scorched lands and the old Ashen Gate.', 'DANGER. Travelers should be Lv 5 or higher. — Capt. Veyra, Ashwatch Outpost'],
     gatesign: ['NORTH GATE', 'Follow the road through the stone gate to reach the Whisperwood.', 'Beware: wolves, slimes, and worse.'],
   },
 };
@@ -446,6 +450,87 @@ MAPS.rotfang_den = {
     add.spawner({ type: 'wolf_dire', x: 24, y: 17, r: 2, count: 2, lvl: 4, respawn: 200 });
     add.spot('gutz_banner', 33.6, 34.8, { label: 'Old war-banner', verb: 'Take', kind: 'banner', cond: () => Quests.at('sq_gutz', 0) });
     for (let k = 0; k < 6; k++) add.critter('butterfly', 22 + Math.random() * 3, 30 + Math.random() * 3, { col: '#6ad8ff' });
+  },
+};
+
+// ======================================================= THE ASHEN ROAD
+MAPS.ashen = {
+  id: 'ashen', name: 'The Ashen Road', subtitle: 'Where the Hollowing began', w: 56, h: 64, seed: 6606, base: T.ASH,
+  env: { sky: true, skyCols: ['#1e0a10', '#9a3a1a'], tint: '#d8aca0', music: 'title', ambience: { wind: 0.7, fire: 0.3 }, ashfall: 1.3, fog: 0.5, wind: 0.5 },
+  build(m) {
+    m.fill(T.ASH);
+    for (let j = 0; j < m.h; j++) for (let i = 0; i < m.w; i++) {
+      const n = U.fbm(i * 0.1, j * 0.1, 61);
+      if (j > 36 && n > 0.56) m.setT(i, j, T.SCORCH);
+      else if (j < 30 && n > 0.6) m.setT(i, j, T.OBSIDIAN);
+    }
+    islandEdge(m, 3, 13);
+    // lava river across the middle, three lava pools
+    for (let i = 0; i < m.w; i++) {
+      const cy = 35 + Math.sin(i * 0.21) * 3;
+      for (let j = Math.floor(cy - 1.5); j <= Math.ceil(cy + 1.5); j++) if (m.type(i, j) !== T.VOID && Math.abs(j + 0.5 - cy) < 1.4) m.setT(i, j, T.LAVA);
+    }
+    m.circle(8, 47, 4.5, T.LAVA, 0, 2); m.circle(47, 18, 4, T.LAVA, 0, 2); m.circle(33, 8, 2.6, T.LAVA, 0, 1);
+    // a scorched mesa with stairs
+    for (let j = 37; j <= 47; j++) for (let i = 39; i <= 50; i++) { const d = Math.hypot(i - 44.5, j - 42); if (d < 4.2 + U.valueNoise(i * 0.5, j * 0.5, 7) * 1.2 && m.type(i, j) !== T.LAVA && m.type(i, j) !== T.VOID) { m.setT(i, j, T.SCORCH, d < 2.4 ? 2 : 1); m.sides[m.idx(i, j)] = 'rock'; } }
+    for (let k = 0; k < 4; k++) { m.setT(44, 47 - k, T.COBBLE, Math.min(2, 0.5 * (k + 1))); m.sides[m.idx(44, 47 - k)] = 'rock'; }
+    // the ancient road, with a stone bridge over the lava
+    m.path([[43.5, 64], [42, 54], [36, 46], [29.5, 40], [28.5, 34], [26, 27], [20, 21], [17, 15], [16, 10]], 1.1, T.COBBLE);
+    for (let j = 30; j <= 40; j++) for (let i = 26; i <= 31; i++) if (m.type(i, j) === T.LAVA) m.setT(i, j, T.PLAZA);
+    // gate plaza
+    m.circle(16, 9.5, 6, T.PLAZA, 0, 1.2);
+    m.rect(11, 1, 21, 4, T.OBSIDIAN);
+    m.prop('ashgate', 16, 2.5, { id: 'ashgate' });
+    for (const [x, y] of [[11.2, 7], [20.8, 7], [11.6, 12.8], [20.4, 12.8]]) m.prop('pillar', x, y, { v: 1 });
+    m.prop('lavavent', 13, 10.5); m.prop('lavavent', 19, 10.5);
+    // Ashwatch outpost
+    m.circle(40.5, 55, 5, T.SCORCH, 0, 1);
+    m.prop('tent', 37.5, 52.4, { v: 1 }); m.prop('tent', 45, 54.6, { v: 0 });
+    m.prop('campfire', 40.8, 55.6); m.prop('bed', 37.6, 56.6, { interact: { label: 'Bedroll', verb: 'Rest' } });
+    m.prop('anvil', 43.6, 51.4); m.prop('crate', 44.6, 51); m.prop('crate', 45.2, 51.8); m.prop('barrel', 36.2, 54.8); m.prop('banner', 39.2, 51.2, { v: 0 }); m.prop('banner', 42.6, 50.4, { v: 0 });
+    for (const [x, y, ax] of [[35.5, 50.5, 'x'], [36.5, 50.5, 'x'], [46.5, 50.5, 'x'], [47.5, 50.5, 'x'], [34.6, 51.5, 'y'], [34.6, 52.5, 'y'], [34.6, 53.5, 'y'], [48.4, 51.5, 'y'], [48.4, 52.5, 'y']]) m.prop('palisade' + ax, x, y, { v: Math.floor(x * 3 + y) });
+    m.prop('lamp', 38.8, 59); m.prop('lamp', 46.4, 58.2);
+    // ruined watchtower + burned caravan
+    for (const [x, y, k] of [[22, 43, 'brokenpillar'], [25.5, 42, 'brokenpillar'], [21.5, 46.5, 'pillar'], [26, 46.8, 'brokenpillar']]) m.prop(k, x, y);
+    m.prop('burnedcart', 31.5, 49); m.prop('bones', 30, 50.4); m.prop('crate', 33.2, 48.4); m.prop('sack', 32.6, 50.4);
+    m.prop('goldchest', 23.8, 44.6, { id: 'ash_chest_tower', chest: { tier: 3 } });
+    m.prop('chest', 46, 41, { id: 'ash_chest_mesa', chest: { tier: 2 } });
+    m.prop('goldchest', 8.5, 14, { id: 'ash_chest_north', chest: { tier: 3 } });
+    // Hollow spires (quest objective, breakable)
+    for (const [x, y, id] of [[10, 28, 'spire_w'], [48, 29, 'spire_e'], [31, 17, 'spire_n'], [19, 52, 'spire_s']]) m.prop('hollowspire', x, y, { id, hp: 4, hits: 0, totem: true, maxHp: 4, breakInto: 'spirebroken', emit: 'spire' });
+    // vents along the lava
+    for (const [x, y] of [[14, 39], [22, 37.5], [36, 38.5], [44, 33.5], [6, 33], [51, 20.5], [12, 51.5], [37, 9]]) m.prop('lavavent', x, y);
+    // lava glow
+    for (let j = 0; j < m.h; j++) for (let i = 0; i < m.w; i++) if (m.type(i, j) === T.LAVA && (i * 7 + j * 3) % 5 === 0) m.light(i + 0.5, j + 0.5, -2, 46, '#ff6a1a', 0.5, { flicker: 0.15 });
+    // wasteland scatter
+    m.scatter([{ t: 'charredtree', w: 5 }, { t: 'deadtree', w: 2 }, { t: 'obsidian', w: 3 }, { t: 'rock', w: 2 }, { t: 'bigrock', w: 1.5 }, { t: 'bones', w: 1.5 }, { t: 'stump', w: 1 }], 3, 3, 53, 61, 130, (x, y, i, j) => {
+      if (Math.hypot(x - 16, y - 9.5) < 7.5) return false;
+      if (Math.hypot(x - 40.5, y - 54.5) < 6) return false;
+      return m.type(i, j) !== T.COBBLE && m.type(i, j) !== T.PLAZA;
+    });
+    m.spawn('from_village', 43.5, 60.6, -Math.PI * 0.6);
+    m.spawn('outpost', 40.5, 57.5, -Math.PI * 0.7);
+    m.exit(41, 62.4, 46, 65, 'emberwick', 'from_ashen', 'Emberwick', T.COBBLE);
+    m.trigger({ id: 'herald_arena', x0: 10, y0: 5.5, x1: 22, y1: 14 });
+  },
+  populate(m, add) {
+    add.spawner({ type: 'scorch_beetle', x: 27, y: 55, r: 4, count: 3, lvl: 5, respawn: 90 });
+    add.spawner({ type: 'scorch_beetle', x: 15, y: 43, r: 3, count: 2, lvl: 5, respawn: 90 });
+    add.spawner({ type: 'imp', x: 32, y: 44, r: 3, count: 3, lvl: 5, respawn: 90 });
+    add.spawner({ type: 'imp', x: 20, y: 26, r: 3, count: 2, lvl: 6, respawn: 90 });
+    add.spawner({ type: 'lava_worm', x: 17, y: 40, r: 2, count: 2, lvl: 5, respawn: 120 });
+    add.spawner({ type: 'lava_worm', x: 40, y: 30, r: 2, count: 1, lvl: 6, respawn: 120 });
+    add.spawner({ type: 'hollow_knight', x: 28, y: 29, r: 2, count: 2, lvl: 6, respawn: 150 });
+    add.spawner({ type: 'hollow_knight', x: 21, y: 18, r: 2, count: 2, lvl: 6, respawn: 150 });
+    add.spawner({ type: 'cinder_golem', x: 9, y: 39, r: 1, count: 1, lvl: 6, respawn: 180 });
+    add.spawner({ type: 'cinder_golem', x: 43, y: 24, r: 1, count: 1, lvl: 6, respawn: 180 });
+    add.spawner({ type: 'ash_wraith', x: 11, y: 19, r: 3, count: 2, lvl: 6, respawn: 120 });
+    add.spawner({ type: 'ash_wraith', x: 33, y: 15, r: 3, count: 2, lvl: 6, respawn: 120 });
+    add.npc('veyra', 39.2, 53.4, { behavior: 'idle', face: Math.PI * 0.4 });
+    add.npc('sprocket', 42.6, 52, { behavior: 'work', face: 0.3 });
+    add.npc('scout', 37.4, 58.2, { behavior: 'wander', radius: 1.5 });
+    add.npc('scout2', 45.6, 57.2, { behavior: 'idle', face: -Math.PI * 0.7 });
+    for (const [x, y, k] of [[24.6, 48.2, 0], [36.5, 22.5, 1], [8, 17.5, 2]]) add.spot('tag_' + k, x, y, { label: 'Fallen scout', verb: 'Search', kind: 'sparkle', cond: () => Quests.at('sq_patrol', 0) });
   },
 };
 

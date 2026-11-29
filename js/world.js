@@ -410,9 +410,10 @@ const Render = (() => {
     return ['#4aa0f0', '#bfe8ff'];
   }
   let skyCache = { key: '', c: null };
-  function drawSky(ctx, cam, hour, time, nightK) {
+  function drawSky(ctx, cam, hour, time, nightK, skyCols) {
     if (!skyInit) initSky();
-    const [top, bot] = skyColors(hour);
+    let [top, bot] = skyColors(hour);
+    if (skyCols) { top = U.mix(skyCols[0], top, 0.15); bot = U.mix(skyCols[1], '#1a0a14', nightK * 0.6); }
     const key = top + bot + cam.w + 'x' + cam.h;
     if (skyCache.key !== key) {
       const c = Px.canvas(cam.w, cam.h);

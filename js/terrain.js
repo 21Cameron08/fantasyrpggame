@@ -6,6 +6,7 @@
 const T = {
   VOID: 0, GRASS: 1, FOREST: 2, MEADOW: 3, DIRT: 4, COBBLE: 5, SAND: 6, FARM: 7,
   WATER: 8, DEEP: 9, STONE: 10, WOOD: 11, MOSS: 12, ROCK: 13, BRIDGE: 14, PLAZA: 15, CAVE: 16, ASH: 17,
+  LAVA: 18, SCORCH: 19, OBSIDIAN: 20,
 };
 
 const Terrain = (() => {
@@ -30,7 +31,10 @@ const Terrain = (() => {
   def(T.BRIDGE, { name: 'bridge', pal: P(['#3e2616', '#5e3a20', '#86552e', '#a46c3c', '#c08850']), prio: 1, step: 'wood', sh: 'bridge', side: 'wood', z: 0 });
   def(T.PLAZA, { name: 'plaza', pal: P(['#5b5550', '#857c72', '#a59a8c', '#bdb2a2', '#d6ccbb']), prio: 4, step: 'stone', sh: 'plaza', side: 'rock' });
   def(T.CAVE, { name: 'cave floor', pal: P(['#16121f', '#221c30', '#2f2742', '#3e3556', '#5a4f7a', '#6ff0ff']), prio: 4, step: 'stone', sh: 'cave', side: 'rock' });
-  def(T.ASH, { name: 'ash', pal: P(['#241c1c', '#352828', '#4a3634', '#644842', '#ff7a3a']), prio: 4, step: 'dirt', sh: 'stone' });
+  def(T.ASH, { name: 'ash', pal: P(['#241c1c', '#352828', '#4a3634', '#644842', '#ff7a3a']), prio: 4, step: 'dirt', sh: 'stone', side: 'rock' });
+  def(T.LAVA, { name: 'lava', pal: P(['#6a1408', '#b4300c', '#f05a14', '#ffa02a', '#fff0a0', '#2a1614', '#4a2620']), walk: false, prio: 0.5, sh: 'lava', z: -4, liquid: true, lava: true });
+  def(T.SCORCH, { name: 'scorched grass', pal: P(['#2a2418', '#3e3424', '#56462c', '#706038', '#ff8a3a']), prio: 6, step: 'grass', tufts: 0.5, sh: 'scorch', lip: true });
+  def(T.OBSIDIAN, { name: 'obsidian', pal: P(['#120c1a', '#1e1628', '#2c2238', '#443656', '#9a7ad0']), prio: 4, step: 'stone', sh: 'stone', side: 'rock', seed: 6 });
 
   const SIDES = {
     dirt: { L: P(['#4a2f1c', '#6e4a2e', '#8c6240', '#a87a52']), R: P(['#36210f', '#553621', '#6e4a2e', '#86603e']) },
@@ -63,6 +67,24 @@ const Terrain = (() => {
             return p[c];
           }
         }
+        return p[i];
+      }
+      case 'lava': {
+        const crust = U.fbm(x * 0.6, y * 0.6, 141, 3);
+        if (crust > 0.64) return p[crust > 0.72 ? 5 : 6];
+        const n = U.fbm(x * 0.45, y * 0.45, 142, 3);
+        let i = n < 0.4 ? 1 : n > 0.62 ? 3 : 2;
+        const v = Math.abs(U.fbm(x * 1.2, y * 1.2, 143, 2) - 0.5);
+        if (v < 0.03) i = 4; else if (v < 0.06) i = Math.min(4, i + 1);
+        if (crust > 0.6) i = 0;
+        return p[i];
+      }
+      case 'scorch': {
+        const n = U.fbm(x * 0.25, y * 0.25, 151, 3);
+        let i = n < 0.38 ? 1 : n > 0.62 ? 3 : 2;
+        if (H(px, py + 1, 152) < 0.06) i = Math.min(3, i + 1);
+        else if (H(px, py, 152) < 0.07) i = Math.max(0, i - 1);
+        if (H(px, py, 153) < 0.004) i = 4;
         return p[i];
       }
       case 'dirt': {
@@ -344,7 +366,7 @@ const Terrain = (() => {
       const t = map.type(i, j);
       if (!TDEF[t] || !TDEF[t].liquid) continue;
       const land = (a, b) => { const tt = map.type(a, b); return tt !== T.VOID && !TDEF[tt].liquid && tt !== T.BRIDGE; };
-      list.push({ i, j, sx: isoX(i, j), sy: isoY(i, j, TDEF[t].z), edges: [land(i - 1, j), land(i, j - 1), land(i + 1, j), land(i, j + 1)], deep: t === T.DEEP });
+      list.push({ i, j, sx: isoX(i, j), sy: isoY(i, j, TDEF[t].z), edges: [land(i - 1, j), land(i, j - 1), land(i + 1, j), land(i, j + 1)], deep: t === T.DEEP, lava: !!TDEF[t].lava });
     }
     return list;
   }
@@ -402,12 +424,12 @@ const Terrain = (() => {
         const u = U.hash2(w.i, w.j, k + 5) * 0.7 + 0.15, v = U.hash2(w.i, w.j, k + 7) * 0.7 + 0.15;
         const drift = ((time * 0.15 + ph) % 1) * 0.2;
         const gx = sx + (u - v + drift) * 16, gy = sy + (u + v) * 8;
-        ctx.fillStyle = a > 0.85 ? '#ffffff' : '#a6ecff';
+        ctx.fillStyle = w.lava ? (a > 0.85 ? '#fff4c0' : '#ffb02a') : a > 0.85 ? '#ffffff' : '#a6ecff';
         ctx.fillRect(Math.round(gx), Math.round(gy), a > 0.8 ? 3 : 2, 1);
       }
-      // shore foam
+      // shore foam (lava: a hot glowing rim)
       const fa = 0.55 + 0.45 * Math.sin(time * 2.4 + w.i * 0.7 + w.j * 1.3);
-      ctx.fillStyle = `rgba(230,250,255,${0.55 * fa})`;
+      ctx.fillStyle = w.lava ? `rgba(255,210,90,${0.7 * fa})` : `rgba(230,250,255,${0.55 * fa})`;
       const e = w.edges;
       const off = Math.round(Math.sin(time * 2 + w.i + w.j) * 1);
       for (let q = 0; q < 8; q++) {

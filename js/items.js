@@ -248,6 +248,8 @@ const Items = (() => {
     cat: { kind: 'quest', name: 'Mittens', icon: { kind: 'item', id: 'cat' }, value: 0, stack: 1, rarity: 1, desc: 'A grumpy grey cat. Purrs when scratched behind the ears.' },
     lute_string: { kind: 'quest', name: 'Silver Lute String', icon: { kind: 'item', id: 'lute_string' }, value: 0, stack: 5, desc: 'Fizzwick\'s precious lute strings.' },
     cave_key: { kind: 'quest', name: 'Rotfang Den Key', icon: { kind: 'item', id: 'key' }, value: 0, stack: 1, rarity: 2, desc: 'A crude bone key, carved with a fang.' },
+    cinder_core: { kind: 'material', name: 'Cinder Core', icon: { kind: 'item', id: 'gem_red' }, value: 25, stack: 99, rarity: 1, desc: 'The still-burning heart of an ash creature. Warm. Very warm.' },
+    scout_tag: { kind: 'quest', name: "Scout's Tag", icon: { kind: 'item', id: 'key' }, value: 0, stack: 5, desc: 'A small iron tag stamped with an Ashwatch scout\'s name.' },
     gutz_banner: { kind: 'quest', name: "Gutz's Clan Banner", icon: { kind: 'item', id: 'scroll' }, value: 0, stack: 1, rarity: 1, desc: 'Faded red cloth, stitched by a goblin mother long ago.' },
     pib_map: { kind: 'quest', name: "Pib's Treasure Map", icon: { kind: 'item', id: 'map' }, value: 0, stack: 1, desc: 'A big red X next to the old ruins. Smells like Rotfang.' },
     totem_shard: { kind: 'quest', name: 'Totem Shard', icon: { kind: 'item', id: 'totem_shard' }, value: 0, stack: 10, desc: 'A splinter of a Rotfang war-totem.' },
@@ -281,6 +283,9 @@ const Items = (() => {
     tidecaller: { type: 'trident', name: 'Tidecaller', lvl: 7, rarity: 4, mat: 'mithril', elem: 'frost', stats: { dmgPct: 0.35, knock: 0.6 }, flavor: 'Smells of a sea no one in Emberwick has seen.', proc: 'freeze' },
     stormbreaker: { type: 'crossbow', name: 'Stormbreaker', lvl: 9, rarity: 4, mat: 'steel', elem: 'storm', stats: { dmgPct: 0.4, crit: 0.06 }, flavor: 'The bolts arrive before the thunder does.', proc: 'chain' },
     moonflail: { type: 'flail', name: 'Lunar Flail', lvl: 6, rarity: 4, mat: 'silver', elem: 'holy', stats: { dmgPct: 0.35, critDmg: 0.4 }, flavor: 'Swings in slow, silver arcs, like the moon itself.', proc: 'starfall' },
+    cinderfall: { type: 'claymore', name: 'Cinderfall', lvl: 8, rarity: 4, mat: 'obsidian', elem: 'fire', stats: { dmgPct: 0.45, critDmg: 0.5, str: 4 }, flavor: 'The Herald\'s blade. It still remembers its master\'s voice.', proc: 'explode' },
+    boombow: { type: 'crossbow', name: "Sprocket's Boom-Bow", lvl: 6, rarity: 4, mat: 'goblin', elem: 'fire', stats: { dmgPct: 0.35, knock: 0.6 }, flavor: 'Bolts go in. Booms come out. Sprocket is not sure why either.', proc: 'explode' },
+    ashwatch_bow: { type: 'longbow', name: "Veyra's Ashwatch Bow", lvl: 6, rarity: 3, mat: 'steel', elem: 'holy', stats: { crit: 0.1, agi: 3 }, flavor: 'Standard issue for the Ashwatch scouts. The string never frays.', proc: 'pierce' },
     hearthglaive: { type: 'glaive', name: 'Hearthglaive', lvl: 9, rarity: 4, mat: 'celestial', elem: 'fire', stats: { dmgPct: 0.4, regen: 1.2 }, flavor: 'Forged in the Hearthflame\'s second birth.', proc: 'explode' },
   };
   // uniques that can drop in the world (quest rewards are excluded)

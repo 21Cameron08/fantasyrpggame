@@ -367,16 +367,18 @@ const Game = {
     for (const p of m.props.slice()) {
       if (p.chest && opened[m.id + ':' + p.id]) m.replaceProp(p, p.type === 'goldchest' ? 'goldchestopen' : 'chestopen'), p.chest = null;
       if (p.totem) {
-        if (opened[m.id + ':' + p.id]) { m.replaceProp(p, 'totembroken'); p.hp = undefined; p.hits = undefined; p.totem = false; }
+        if (opened[m.id + ':' + p.id]) { m.replaceProp(p, p.breakInto || 'totembroken'); p.hp = undefined; p.hits = undefined; p.totem = false; }
         else p.onBreak = (pp) => {
-          m.replaceProp(pp, 'totembroken'); pp.hp = undefined; pp.hits = undefined; pp.totem = false;
+          const spire = pp.emit === 'spire';
+          m.replaceProp(pp, pp.breakInto || 'totembroken'); pp.hp = undefined; pp.hits = undefined; pp.totem = false;
           opened[m.id + ':' + pp.id] = true;
-          FX.burst(pp.x, pp.y, 20, 24, { col: ['#7a5030', '#c42a2a', '#f0e8d4', '#ff3a3a'], sp: 3, vz: 110, life: 1 });
-          FX.ring(pp.x, pp.y, 24, '#ff3a3a', 0.4, 2); FX.shake(4, 0.2);
-          for (let k = 0; k < 12; k++) FX.smoke(pp.x, pp.y, 20, { col: '#5a2a3a', a: 0.6, size: 3 });
+          FX.burst(pp.x, pp.y, 20, 24, { col: spire ? ['#c43ac4', '#ff6ae0', '#1c1028', '#ffd0f8'] : ['#7a5030', '#c42a2a', '#f0e8d4', '#ff3a3a'], sp: 3, vz: 110, life: 1, glow: spire });
+          FX.ring(pp.x, pp.y, 24, spire ? '#ff6ae0' : '#ff3a3a', 0.4, 2); FX.shake(4, 0.2);
+          if (spire) FX.flash('#ff6ae0', 0.2);
+          for (let k = 0; k < 12; k++) FX.smoke(pp.x, pp.y, 20, { col: spire ? '#3a1a3a' : '#5a2a3a', a: 0.6, size: 3 });
           GameAudio.play('shatter');
-          this.toast('War-totem destroyed!', '#ffb04a');
-          Quests.emit('interact', 'totem');
+          this.toast(spire ? 'Hollow Spire shattered!' : 'War-totem destroyed!', spire ? '#ff8ae0' : '#ffb04a');
+          Quests.emit('interact', pp.emit || 'totem');
           if (Math.random() < 0.5) Pickup.drop(pp.x, pp.y, Items.make('totem_shard'));
         };
       }
@@ -521,6 +523,13 @@ const Game = {
       FX.splash(s.x, s.y);
       return;
     }
+    if (s.spotId.startsWith('tag_')) {
+      this.pd.world.spots[key] = -1;
+      this.giveItem(Items.make('scout_tag'));
+      Quests.emit('interact', 'scout_tag');
+      FX.star(s.x, s.y, 10, '#ffe066', 0.6, 3);
+      return;
+    }
     if (s.spotId === 'mittens2') {
       this.pd.world.spots[key] = -1;
       this.giveItem(Items.make('cat'));
@@ -657,6 +666,36 @@ const Game = {
     UI.bossBar(b);
     FX.burst(22, 7.5, 10, 30, { col: ['#a89878', '#7a6a58'], sp: 4, vz: 120 });
   },
+  heraldTrigger() {
+    if (this.boss || this.flag('herald_dead')) return;
+    if (!(Quests.isActive('mq4') && Quests.stage('mq4') >= 1)) {
+      if (!this._sealNote || this.t - this._sealNote > 8) { this._sealNote = this.t; this.toast('The Ashen Gate is sealed by Hollow magic. It is silent… for now.', '#d0a0ff'); }
+      return;
+    }
+    const b = new Enemy('herald', 16, 7.2, 7);
+    this.boss = b; this.map.entities.push(b);
+    b.state = 'chase'; b.cd = 2.2; b.face = Math.PI / 2;
+    GameAudio.setMusic('boss'); GameAudio.play('bossRoar', { pitch: 0.7 }); GameAudio.play('teleport');
+    FX.shake(9, 0.9); FX.flash('#ff6ae0', 0.35);
+    for (let k = 0; k < 16; k++) FX.smoke(16 + U.rand(-1, 1), 7.2 + U.rand(-1, 1), 10, { col: '#3a1a3a', a: 0.7, size: 4, life: 1.4 });
+    UI.bossIntro('The Ashen Herald', 'Voice of the Hollow King');
+    UI.bossBar(b);
+  },
+  onHeraldDefeated(b) {
+    this.setFlag('herald_dead');
+    this.slowT = 2.4;
+    FX.flash('#ffffff', 0.7); FX.shake(10, 0.9);
+    GameAudio.play('explosion'); GameAudio.play('shatter'); GameAudio.setMusic(this.map.env.music); GameAudio.setCombat(false);
+    UI.bossBar(null); this.boss = null;
+    for (const e of this.map.entities) if (e instanceof Enemy && e.type === 'imp' && !e.dead) e.hurt(9999, 0, 0);
+    setTimeout(() => {
+      UI.banner('VICTORY', 'The Ashen Herald is unmade', '#ffd34a', true);
+      Pickup.drop(b.x, b.y, Items.makeUnique('cinderfall'));
+      Pickup.drop(b.x, b.y, Items.rollUnique(this.pd.level + 1) || Items.rollLoot(this.pd.level + 1, 2));
+      Pickup.drop(b.x, b.y, Items.make('potion_big_red'));
+      Pickup.drop(b.x, b.y, Items.make('gem_red'));
+    }, 900);
+  },
   onEnemyDeath(e) {
     if (e.type === 'archer' && Quests.isActive('sq_strings') && this.countItem('lute_string') < 3 && Math.random() < 0.75) Pickup.drop(e.x, e.y, Items.make('lute_string'));
   },
@@ -674,6 +713,10 @@ const Game = {
   ambientColor() {
     const env = this.map.env;
     if (env.dark || env.indoor) return env.ambient;
+    if (env.tint) { const a = U.hexToRgb(this.timeAmbient()), b = U.hexToRgb(env.tint); return U.rgbToHex(a[0] * b[0] / 255, a[1] * b[1] / 255, a[2] * b[2] / 255); }
+    return this.timeAmbient();
+  },
+  timeAmbient() {
     const h = this.pd.time;
     const K = [[0, '#5a64a8'], [4.8, '#5a64a8'], [5.8, '#a080b0'], [6.6, '#ffc8b0'], [8, '#ffffff'], [17.4, '#ffffff'], [18.6, '#ffc890'], [19.6, '#c07a98'], [20.5, '#5a64a8'], [24, '#5a64a8']];
     for (let i = 0; i < K.length - 1; i++) if (h >= K[i][0] && h <= K[i + 1][0]) return U.mix(K[i][1], K[i + 1][1], (h - K[i][0]) / (K[i + 1][0] - K[i][0]));
@@ -748,7 +791,7 @@ const Game = {
     // exits
     if (!this.trans && P.state !== 'dead') {
       for (const ex of m.exits) if (P.x > ex.x0 && P.x < ex.x1 && P.y > ex.y0 && P.y < ex.y1) { this.changeMap(ex.to, ex.spawn, ex.label); break; }
-      for (const tr of m.triggers) if (P.x > tr.x0 && P.x < tr.x1 && P.y > tr.y0 && P.y < tr.y1) { if (tr.id === 'boss_arena') this.bossTrigger(); }
+      for (const tr of m.triggers) if (P.x > tr.x0 && P.x < tr.x1 && P.y > tr.y0 && P.y < tr.y1) { if (tr.id === 'boss_arena') this.bossTrigger(); if (tr.id === 'herald_arena') this.heraldTrigger(); }
     }
     // combat music
     const engaged = m.entities.some((e) => e instanceof Enemy && !e.dead && (e.state === 'chase' || e.state === 'windup' || e.state === 'attack') && Math.hypot(e.x - P.x, e.y - P.y) < 12);
@@ -821,8 +864,18 @@ const Game = {
       const i = Math.floor(fx), j = Math.floor(fy);
       if (m.walkableTile(i, j) && inView(fx, fy)) FX.firefly(fx, fy);
     }
+    // falling ash and rising lava embers
+    if (env.ashfall && Math.random() < dt * 14 * env.ashfall) {
+      const P = this.player; const x = P.x + U.rand(-10, 10), y = P.y + U.rand(-10, 10);
+      if (Math.random() < 0.85) FX.P('leaf', x, y, U.rand(40, 70), { vx: U.rand(0.1, 0.5), vy: U.rand(-0.1, 0.2), vz: -U.rand(5, 9), g: 0, life: U.rand(4, 6), col: U.pick(['#8a8088', '#a8a0a4', '#6a6268', '#c8c0c4']), ph: Math.random() * 6, drag: 0 });
+      else FX.P('ember', x, y, U.rand(30, 60), { vx: U.rand(0.2, 0.6), vy: U.rand(-0.2, 0.2), vz: -U.rand(4, 8), g: 0, drag: 0, life: U.rand(2, 4), col: U.pick(['#ff8a2a', '#ffc04a']), glow: true });
+    }
+    if (this.map.water.length && this.map.water[0].lava !== undefined && Math.random() < dt * 6) {
+      const w = U.pick(this.map.water);
+      if (w.lava && inView(w.i + 0.5, w.j + 0.5)) { FX.ember(w.i + U.rand(0.2, 0.8), w.j + U.rand(0.2, 0.8), 0); if (Math.random() < 0.15) FX.smoke(w.i + 0.5, w.j + 0.5, 2, { col: '#4a3a3a', a: 0.4, size: 2 }); }
+    }
     // fish jumping
-    if (this.map.water.length && Math.random() < dt * 0.25) {
+    if (this.map.water.length && !this.map.water[0].lava && Math.random() < dt * 0.25) {
       const w = U.pick(this.map.water);
       if (inView(w.i + 0.5, w.j + 0.5)) { FX.splash(w.i + 0.5, w.j + 0.5); FX.P('pix', w.i + 0.5, w.j + 0.5, 0, { vz: 70, g: 200, life: 0.6, col: '#8ab0d0', size: 2 }); }
     }
@@ -833,10 +886,11 @@ const Game = {
   // ------------------------------------------------------------ WAYPOINTS
   // Where should the player go next for the tracked quest? Crosses maps by
   // pointing at the exit that leads one step closer to the objective's map.
-  MAP_LINKS: { emberwick: ['whisperwood', 'tavern', 'crypt'], tavern: ['emberwick'], whisperwood: ['emberwick', 'rotfang_den'], rotfang_den: ['whisperwood'], crypt: ['emberwick'] },
-  NPC_HOME: { grizzlewort: 'tavern', bogwort: 'tavern', snik: 'tavern', fizzwick: 'tavern', nettle: 'whisperwood' },
+  MAP_LINKS: { emberwick: ['whisperwood', 'tavern', 'crypt', 'ashen'], tavern: ['emberwick'], whisperwood: ['emberwick', 'rotfang_den'], rotfang_den: ['whisperwood'], crypt: ['emberwick'], ashen: ['emberwick'] },
+  NPC_HOME: { grizzlewort: 'tavern', bogwort: 'tavern', snik: 'tavern', fizzwick: 'tavern', nettle: 'whisperwood', veyra: 'ashen', sprocket: 'ashen' },
   TARGET_MAP: { pib_cage: 'whisperwood', ring_spot: 'whisperwood', mittens: 'whisperwood', totem: 'whisperwood', hearthflame: 'emberwick', slime: 'whisperwood', wolf: 'whisperwood', camp: 'whisperwood', slime_king: 'whisperwood', grubnak: 'rotfang_den', iron_ore: 'whisperwood', glowcap: 'whisperwood', lute_string: 'whisperwood', ember_shard: 'rotfang_den',
     undead: 'crypt', warden: 'crypt', mittens2: 'crypt', grimtooth: 'whisperwood', skullcrusher: 'whisperwood', bowkill: 'whisperwood', herb: 'whisperwood', silver_ore: 'whisperwood', gem_any: 'whisperwood', slime_gel: 'whisperwood', pib_dig: 'whisperwood', gutz_banner: 'rotfang_den',
+    herald: 'ashen', spire: 'ashen', scout_tag: 'ashen', cinder_core: 'ashen',
     invite_villager1: 'emberwick', invite_villager2: 'emberwick', invite_hobb: 'emberwick', apple: 'emberwick', cheese: 'emberwick' },
   nextHop(from, to) {
     if (from === to) return to;
@@ -863,19 +917,22 @@ const Game = {
       if (o.type === 'talk') pt = ents.find((e) => e instanceof NPC && e.npcId === o.target && !e.hidden);
       else if (o.type === 'interact') {
         if (o.target.startsWith('invite_')) pt = ents.find((e) => e instanceof NPC && e.npcId === o.target.slice(7) && !e.hidden);
-        else if (o.target === 'totem') pt = nearest(m.props.filter((p) => p.totem));
+        else if (o.target === 'totem' || o.target === 'spire') pt = nearest(m.props.filter((p) => p.totem && (p.emit || 'totem') === o.target));
+        else if (o.target === 'scout_tag') pt = nearest(ents.filter((e) => e instanceof Spot && e.spotId.startsWith('tag_') && e.active()));
         else pt = ents.find((e) => e instanceof Spot && e.spotId === o.target && e.active()) || m.props.find((p) => p.id === o.target);
       } else if (o.type === 'kill') {
         const match = (e) => e instanceof Enemy && !e.dead && (e.type === o.target || (o.target === 'camp' && e.spawner && e.spawner.camp) || (o.target === 'slime' && e.type.startsWith('slime') && e.type !== 'slime_king') || (o.target === 'wolf' && e.type.startsWith('wolf')) || (o.target === 'undead' && e.T.undead && !e.T.miniboss) || o.target === 'bowkill');
         pt = nearest(ents.filter(match));
         if (!pt) { const sp = (m.spawnerList || []).find((sp) => sp.type === o.target || (o.target === 'camp' && sp.camp) || (o.target === 'slime' && sp.type === 'slime') || (o.target === 'wolf' && sp.type === 'wolf')); if (sp) pt = { x: sp.x, y: sp.y }; }
         if (!pt && o.target === 'grubnak') pt = { x: 22, y: 9 };
+        if (!pt && o.target === 'herald') pt = { x: 16, y: 9.5 };
       } else if (o.type === 'collect') {
         if (o.target === 'iron_ore' || o.target === 'silver_ore') pt = nearest(m.props.filter((p) => p.mine === o.target));
         else if (o.target === 'gem_any') pt = nearest(m.props.filter((p) => p.mine && p.mine.startsWith('gem')));
         else if (o.target === 'herb') pt = nearest(ents.filter((e) => e instanceof Spot && e.o.item === 'herb' && e.active()));
         else if (o.target === 'slime_gel') pt = nearest(ents.filter((e) => e instanceof Enemy && !e.dead && e.type.startsWith('slime')));
         else if (o.target === 'apple' || o.target === 'cheese') pt = ents.find((e) => e instanceof NPC && e.npcId === 'quill');
+        else if (o.target === 'cinder_core') pt = nearest(ents.filter((e) => e instanceof Enemy && !e.dead && ['cinder_golem', 'imp', 'scorch_beetle', 'lava_worm'].includes(e.type)));
         else if (o.target === 'glowcap') pt = nearest(ents.filter((e) => e instanceof Spot && e.o.item === 'glowcap' && e.active()));
         else if (o.target === 'lute_string') pt = nearest(ents.filter((e) => e instanceof Enemy && !e.dead && e.type === 'archer'));
         else pt = nearest(ents.filter((e) => e instanceof Pickup && e.pk === 'item' && e.data.id === o.target)) || (o.target === 'ember_shard' ? { x: 22, y: 9 } : null);
@@ -968,7 +1025,7 @@ const Game = {
     const time = this.t;
     const night = this.nightK();
     // background
-    if (m.env.sky) Render.drawSky(ctx, cam, this.pd.time, time, night);
+    if (m.env.sky) Render.drawSky(ctx, cam, this.pd.time, time, night, m.env.skyCols);
     else { ctx.fillStyle = m.env.dark ? '#05030a' : '#120a10'; ctx.fillRect(0, 0, cam.w, cam.h); }
     // ground
     const g = m.ground;
@@ -1038,13 +1095,13 @@ const Game = {
       if (p.def.special === 'laundry') this.drawLaundry(ctx, X, Y, time);
       if (p.def.special === 'banner') this.drawBanner(ctx, X, Y, time, p);
       if (p.def.fire) fires.push(p);
-      if (p.totem && p.hits > 0) { ctx.fillStyle = '#ff3a3a'; ctx.fillRect(X - 6, Y - 44, 12 * (p.hp / 3), 2); }
+      if (p.totem && p.hits > 0) { ctx.fillStyle = '#ff3a3a'; ctx.fillRect(X - 6, Y - (p.emit === 'spire' ? 60 : 44), 12 * (p.hp / (p.maxHp || 3)), 2); }
     }
     // non-glow particles
     FX.drawParts(ctx, false);
     // ---- lighting
     const lights = [];
-    if (night > 0.02 || m.env.dark || m.env.indoor) {
+    if (night > 0.02 || m.env.dark || m.env.indoor || m.env.tint) {
       for (const L of m.lights) lights.push(L);
       for (const p of vis) {
         const L = p.def.light;
@@ -1056,7 +1113,7 @@ const Game = {
         if (a > 0.02) lights.push({ x: p.x, y: p.y, z: L.z + p.gz, r, col: L.color, a, flicker: L.flicker, glow: 0.4, glowR: r * 0.3 });
       }
       for (const e of m.entities) { if (e.light) { const L = e.light(); if (L) lights.push(L); } if (e instanceof Projectile && e.pk === 'fireball') lights.push({ x: e.x, y: e.y, z: e.z, r: 40, col: '#ff8a2a', a: 0.9 }); }
-      const pr = m.env.dark ? 130 : m.env.indoor ? 0 : 60 * night;
+      const pr = m.env.dark ? 130 : m.env.indoor ? 0 : 60 * night + (m.env.tint ? 30 : 0);
       if (pr > 0) lights.push({ x: P.x, y: P.y, z: P.gz + 14, r: pr, col: m.env.dark ? '#ffd8a0' : '#c8d0ff', a: m.env.dark ? 0.95 : 0.5 });
       FX.collectLights(lights);
       FX.renderLighting(ctx, this.ambientColor(), lights, time);

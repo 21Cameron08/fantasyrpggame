@@ -102,6 +102,9 @@ const Sprites = (() => {
       R(tx + 1, torsoTop + 1 + breath, torsoW - 2, 1, topD);
       if (L.plate) { R(tx - 1, torsoTop + breath, 2, 2, topL); R(tx + torsoW - 1, torsoTop + breath, 2, 2, topL); }
     }
+    if (L.hollow) {
+      R(tx + 1, torsoTop + 2 + breath, 1, 2, '#c43ac4'); R(tx + 2, torsoTop + 3 + breath, 1, 1, '#ff6ae0'); R(tx + torsoW - 3, torsoTop + 1 + breath, 1, 3, '#c43ac4');
+    }
     if (L.bones && !L.plate) {
       const ribD = U.shade(L.top, -0.45);
       for (let r = 1; r < torsoH - 1; r += 2) R(tx + 1, torsoTop + r + breath, torsoW - 2, 1, ribD);
@@ -195,7 +198,8 @@ const Sprites = (() => {
     switch (L.helm) {
       case 'cap': R(hx, hy - 2, headW, 3, hc); R(hx + 1, hy - 3, headW - 2, 1, hc); R(hx + 1, hy - 2, 3, 1, hcL); if (!back) R(hx + headW - 1, hy + 1, 3, 1, hcD); break;
       case 'hood': R(hx - 1, hy - 2, headW + 1, 4, hc); R(hx - 1, hy + 2, 3, headH - 1, hc); R(hx, hy - 3, headW - 1, 1, hc); R(hx, hy - 2, 4, 1, hcL); if (back) R(hx - 1, hy - 2, headW + 1, headH + 1, hc), R(hx + 2, hy + headH - 2, 4, 3, hcD); else R(hx + headW - 1, hy - 1, 1, headH, hcD); break;
-      case 'helm': R(hx - 1, hy - 2, headW + 2, 5, hc); R(hx - 1, hy + 2, 2, headH - 2, hc); R(hx + headW - 1, hy + 2, 2, headH - 3, hcD); R(hx, hy - 3, headW, 1, hc); R(hx + 1, hy - 2, 3, 1, hcL); if (!back) { R(hx + 3, hy + 3, headW - 3, 1, '#1a1022'); R(hx + 2, hy + 2, headW - 1, 1, hcD); } else R(hx - 1, hy - 2, headW + 2, headH + 1, hc), R(hx, hy - 1, 3, headH - 2, hcL); if (L.helmTrim) R(hx + 3, hy - 4, 2, 2, L.helmTrim); break;
+      case 'helm': if (L.hollow && !back) { R(hx - 1, hy - 2, headW + 2, 5, hc); R(hx - 1, hy + 2, 2, headH - 2, hc); R(hx + headW - 1, hy + 2, 2, headH - 3, hcD); R(hx, hy - 3, headW, 1, hc); R(hx + 3, hy + 3, headW - 3, 1, '#1a1022'); R(hx + 4, hy + 3, 1, 1, '#ff6ae0'); R(hx + 6, hy + 3, 1, 1, '#ff6ae0'); R(hx + 2, hy + 2, headW - 1, 1, hcD); if (L.helmTrim) R(hx + 3, hy - 4, 2, 2, L.helmTrim); break; }
+        R(hx - 1, hy - 2, headW + 2, 5, hc); R(hx - 1, hy + 2, 2, headH - 2, hc); R(hx + headW - 1, hy + 2, 2, headH - 3, hcD); R(hx, hy - 3, headW, 1, hc); R(hx + 1, hy - 2, 3, 1, hcL); if (!back) { R(hx + 3, hy + 3, headW - 3, 1, '#1a1022'); R(hx + 2, hy + 2, headW - 1, 1, hcD); } else R(hx - 1, hy - 2, headW + 2, headH + 1, hc), R(hx, hy - 1, 3, headH - 2, hcL); if (L.helmTrim) R(hx + 3, hy - 4, 2, 2, L.helmTrim); break;
       case 'horned': R(hx - 1, hy - 2, headW + 2, 4, hc); R(hx, hy - 3, headW, 1, hc); R(hx - 3, hy - 4, 2, 3, '#f0e8d4'); R(hx - 4, hy - 6, 2, 2, '#f0e8d4'); R(hx + headW + 1, hy - 4, 2, 3, '#f0e8d4'); R(hx + headW + 2, hy - 6, 2, 2, '#f0e8d4'); R(hx + 1, hy - 2, 3, 1, hcL); break;
       case 'crown': R(hx + 1, hy - 3, headW - 2, 2, '#ffd34a'); R(hx + 1, hy - 5, 1, 2, '#ffd34a'); R(hx + 4, hy - 5, 1, 2, '#ffd34a'); R(hx + headW - 2, hy - 5, 1, 2, '#ffd34a'); R(hx + 4, hy - 3, 1, 1, '#e8403a'); break;
       case 'wizard': R(hx - 2, hy - 1, headW + 4, 2, hc); R(hx, hy - 4, headW, 3, hc); R(hx + 2, hy - 7, headW - 4, 3, hc); R(hx + 3, hy - 10, 2, 3, hc); R(hx + 4, hy - 12, 2, 2, hc); R(hx, hy - 2, headW, 1, L.helmTrim || '#ffd34a'); R(hx + 1, hy - 4, 2, 3, hcL); break;
@@ -405,6 +409,139 @@ const Sprites = (() => {
     return { x: 15, y: -20 };
   }
 
+  // ------------------------------------------------------------- ashen road creatures
+  const mk = (key, w, h, ax, ay, fn) => {
+    let c = cache.get(key);
+    if (c) return c;
+    const raw = Px.canvas(w, h);
+    fn(raw.ctx, (x, y, ww, hh, col) => { raw.ctx.fillStyle = col; raw.ctx.fillRect(x, y, ww, hh); });
+    c = Px.outlined(raw, OUT); c.ax = ax + 1; c.ay = ay + 1;
+    cache.set(key, c);
+    return c;
+  };
+  function imp(frame) {
+    return mk('imp|' + frame, 24, 22, 12, 21, (ctx, R) => {
+      const up = frame % 3;
+      // wings
+      const wing = up === 0 ? [[9, 11], [1, 3], [3, 9], [6, 12]] : up === 1 ? [[9, 11], [0, 9], [3, 12], [7, 13]] : [[9, 12], [1, 16], [5, 15], [8, 14]];
+      Px.fillPoly(ctx, wing, '#4a1010'); Px.fillPoly(ctx, wing.map(([x, y]) => [24 - x, y]), '#5a1414');
+      Px.fillPoly(ctx, [wing[0], wing[1], [wing[0][0] - 2, wing[0][1] + 1]], '#8a2020');
+      // tail
+      R(7, 17, 2, 1, '#7a1414'); R(5, 18, 2, 1, '#7a1414'); R(3, 17, 2, 2, '#c42a2a');
+      // body + head
+      Px.ellipse(ctx, 12, 14, 4, 4.5, '#7a1414'); Px.ellipse(ctx, 11.5, 13.5, 3.2, 3.6, '#c42a2a'); R(10, 12, 2, 2, '#ff5a4a');
+      Px.ellipse(ctx, 12, 8, 3.6, 3.2, '#c42a2a'); R(10, 6, 2, 1, '#ff6a5a');
+      R(8, 3, 2, 3, '#2a1a1a'); R(7, 2, 1, 2, '#2a1a1a'); R(14, 3, 2, 3, '#2a1a1a'); R(16, 2, 1, 2, '#2a1a1a');
+      R(10, 8, 1, 1, '#ffe066'); R(13, 8, 1, 1, '#ffe066'); R(11, 10, 3, 1, '#3a0a0a'); R(12, 10, 1, 1, '#ffffff');
+      R(9, 18, 1, 3, '#7a1414'); R(14, 18, 1, 3, '#7a1414');
+    });
+  }
+  function golem(anim, frame) {
+    return mk('golem|' + anim + '|' + frame, 48, 54, 24, 52, (ctx, R) => {
+      const st = ['#241e2a', '#3a3242', '#544a5c', '#6e6476'];
+      const f = anim === 'walk' ? frame % 4 : 0;
+      const la = [0, -2, 0, 2][f], lb = -la, bob = f % 2 ? -1 : 0;
+      // legs
+      R(14 + la, 40, 8, 12, st[1]); R(14 + la, 40, 3, 12, st[2]); R(27 + lb, 40, 8, 12, st[1]); R(27 + lb, 40, 3, 12, st[2]);
+      R(16 + la, 45, 4, 1, '#ff6a1a'); R(29 + lb, 44, 3, 1, '#ff6a1a');
+      // torso
+      Px.ellipse(ctx, 24, 28 + bob, 15, 13, st[1]); Px.ellipse(ctx, 22, 26 + bob, 12, 10, st[2]); Px.ellipse(ctx, 19, 22 + bob, 6, 4, st[3]);
+      // lava core and cracks
+      Px.ellipse(ctx, 25, 29 + bob, 4, 3.5, '#ff6a1a'); Px.ellipse(ctx, 25, 29 + bob, 2.4, 2, '#ffc04a'); R(24, 28 + bob, 2, 1, '#fff4c0');
+      for (const [x0, y0, dx, dy, n] of [[25, 29, -1, -1, 7], [25, 29, 1, 1, 6], [25, 29, 1, -1.2, 6], [25, 29, -1.2, 0.8, 7]]) { let x = x0, y = y0 + bob; for (let k = 0; k < n; k++) { x += dx; y += dy + (k % 2 ? 0.3 : -0.3); R(Math.round(x), Math.round(y), 1, 1, k < 3 ? '#ffb02a' : '#e04a14'); } }
+      // head
+      R(19, 10 + bob, 10, 8, st[1]); R(19, 10 + bob, 10, 2, st[3]); R(28, 10 + bob, 1, 8, st[0]);
+      R(21, 13 + bob, 2, 2, '#ffc04a'); R(25, 13 + bob, 2, 2, '#ffc04a');
+      // arms
+      const raise = anim === 'atk' && frame === 0, slam = anim === 'atk' && frame === 1;
+      for (const [sx, side] of [[6, -1], [36, 1]]) {
+        Px.ellipse(ctx, sx + 3, 20 + bob, 6, 5, st[2]);
+        if (raise) { R(sx + (side < 0 ? 4 : -2), 2, 6, 16, st[1]); Px.ellipse(ctx, sx + (side < 0 ? 7 : 1), 2, 5, 4, st[2]); }
+        else if (slam) { R(sx + (side < 0 ? 2 : 0), 24, 7, 18, st[1]); Px.ellipse(ctx, sx + (side < 0 ? 5 : 3), 44, 6, 4, st[2]); }
+        else { R(sx, 22 + bob, 7, 16, st[1]); R(sx, 22 + bob, 2, 16, st[2]); Px.ellipse(ctx, sx + 3, 39 + bob, 5, 4, st[2]); R(sx + 2, 30 + bob, 2, 1, '#ff6a1a'); }
+      }
+    });
+  }
+  function beetle(frame, charging) {
+    return mk('beetle|' + frame + (charging ? 'c' : ''), 30, 20, 15, 18, (ctx, R) => {
+      const f = frame % 2;
+      // legs
+      for (let k = 0; k < 3; k++) { const x = 9 + k * 5; R(x + (f ? 1 : -1) * (k % 2 ? 1 : -1), 13, 1, 4, '#1a0e10'); R(x + 1 + (f ? -1 : 1) * (k % 2 ? 1 : -1), 14, 1, 4, '#2a1612'); }
+      // shell
+      Px.ellipse(ctx, 14, 10, 10, 6.5, '#3a0e0a'); Px.ellipse(ctx, 13.5, 9.2, 9, 5.5, '#7a1c10'); Px.ellipse(ctx, 11, 7, 5, 2.5, '#a83018');
+      R(5, 10, 18, 1, charging ? '#ffe066' : '#ff7a2a'); R(8, 9, 12, 1, charging ? '#ffb02a' : '#c44a14');
+      // head + horn
+      Px.ellipse(ctx, 24, 11, 3.5, 3, '#2a0e0a'); R(25, 10, 1, 1, '#ffe066');
+      R(26, 7, 2, 2, '#e0d0b0'); R(27, 5, 2, 2, '#e0d0b0'); R(28, 4, 1, 1, '#ffffff');
+    });
+  }
+  function worm(k, mouth) {
+    const q = Math.max(0, Math.min(6, Math.round(k * 6)));
+    return mk('worm|' + q + '|' + mouth, 28, 44, 14, 42, (ctx, R) => {
+      // glowing crack ring
+      Px.ellipse(ctx, 14, 39, 11, 4.5, '#2a1414'); Px.ellipseRing(ctx, 14, 39, 11, 4.5, 2, '#ff6a1a'); Px.ellipse(ctx, 14, 39, 7, 2.6, '#140808');
+      if (q === 0) { R(10, 38, 8, 1, '#ffb02a'); return; }
+      const h = q * 5;
+      for (let i = 0; i < q; i++) {
+        const y = 38 - i * 5, wob = Math.round(Math.sin(i * 1.3) * 1);
+        Px.ellipse(ctx, 14 + wob, y, 5.5 - i * 0.2, 3.2, i % 2 ? '#7a1c10' : '#a83018');
+        R(10 + wob, y - 2, 8, 1, '#c44a14');
+        R(13 + wob, y - 1, 2, 1, '#ff7a2a');
+      }
+      // head
+      const hy = 38 - h;
+      Px.ellipse(ctx, 14, hy, 6, 5, '#7a1c10'); Px.ellipse(ctx, 13.5, hy - 1, 4.6, 3.6, '#a83018');
+      R(11, hy - 2, 1, 1, '#ffe066'); R(16, hy - 2, 1, 1, '#ffe066');
+      if (mouth) { Px.ellipse(ctx, 14, hy + 2, 3.5, 2.5, '#1a0606'); R(11, hy + 1, 1, 1, '#ffffff'); R(13, hy + 1, 1, 1, '#ffffff'); R(15, hy + 1, 1, 1, '#ffffff'); R(17, hy + 1, 1, 1, '#ffffff'); Px.ellipse(ctx, 14, hy + 2.5, 1.5, 1, '#ff6a1a'); }
+      else R(11, hy + 2, 6, 1, '#1a0606');
+    });
+  }
+  function wraith(frame, atk) {
+    return mk('wraith|' + frame + '|' + (atk ? 1 : 0), 28, 36, 14, 34, (ctx, R) => {
+      const f = frame % 2;
+      // robe body tapering into tattered hem
+      Px.fillPoly(ctx, [[9, 10], [19, 10], [22, 30], [6, 30]], '#2a2630');
+      Px.fillPoly(ctx, [[10, 10], [14, 10], [13, 30], [7, 30]], '#3e3846');
+      for (let k = 0; k < 5; k++) { const x = 6 + k * 3.5 + (f ? 1 : 0); Px.fillPoly(ctx, [[x, 30], [x + 3, 30], [x + 1.5, 33 + (k % 2) * 2]], k % 2 ? '#2a2630' : '#3e3846'); }
+      // hood
+      Px.ellipse(ctx, 14, 9, 6, 6.5, '#1e1a24'); Px.ellipse(ctx, 13, 8, 4.6, 5, '#2e2a36'); Px.ellipse(ctx, 15, 10, 3.6, 3.6, '#08060c');
+      R(13, 9, 1, 1, '#ff9a2a'); R(16, 9, 1, 1, '#ff9a2a'); R(13, 10, 1, 1, '#ffd04a');
+      // claws
+      if (atk) { R(19, 4, 2, 8, '#2a2630'); R(20, 1, 1, 4, '#d8d0e0'); R(22, 2, 1, 4, '#d8d0e0'); R(18, 2, 1, 3, '#d8d0e0'); }
+      else { R(20, 14 + f, 2, 9, '#2a2630'); R(21, 23 + f, 1, 4, '#d8d0e0'); R(23, 22 + f, 1, 4, '#d8d0e0'); R(5, 15, 2, 8, '#2a2630'); R(5, 23, 1, 3, '#d8d0e0'); }
+    });
+  }
+  function herald(view, anim, frame, enraged) {
+    return mk('herald|' + view + anim + frame + (enraged ? 1 : 0), 60, 74, 30, 72, (ctx, R) => {
+      const back = view === 'b';
+      const pl = enraged ? ['#2a0e14', '#4a1620', '#6a2430'] : ['#1a1424', '#2c2238', '#443a54'];
+      const by = 71;
+      let bob = 0, la = 0, lb = 0;
+      if (anim === 'walk') { const f = frame % 4; bob = f % 2 ? -1 : 0; if (f === 1) { la = -2; lb = 2; } if (f === 3) { la = 2; lb = -2; } }
+      if (anim === 'atk' && frame === 0) bob = -2;
+      // cape
+      Px.fillPoly(ctx, [[16, by - 46 + bob], [44, by - 46 + bob], [48, by - 4], [12, by - 4]], back ? '#6a0e14' : '#3a080c');
+      // legs
+      R(20 + la, by - 18, 7, 16, pl[1]); R(33 + lb, by - 18, 7, 16, pl[2]); R(19 + la, by - 4, 9, 4, pl[0]); R(32 + lb, by - 4, 9, 4, pl[0]);
+      // torso
+      R(17, by - 44 + bob, 26, 26, pl[1]); R(17, by - 44 + bob, 26, 3, pl[2]); R(39, by - 44 + bob, 4, 26, pl[0]);
+      if (!back) { R(26, by - 38 + bob, 8, 10, pl[2]); R(29, by - 36 + bob, 2, 6, '#ff6ae0'); R(21, by - 30 + bob, 1, 4, '#c43ac4'); R(36, by - 40 + bob, 1, 5, '#c43ac4'); }
+      R(17, by - 20 + bob, 26, 3, '#120c18'); R(28, by - 20 + bob, 4, 3, '#c49a2a');
+      // pauldrons
+      Px.ellipse(ctx, 15, by - 42 + bob, 7, 5, pl[2]); Px.ellipse(ctx, 45, by - 42 + bob, 7, 5, pl[1]);
+      R(10, by - 47 + bob, 2, 4, '#8a7a9a'); R(48, by - 47 + bob, 2, 4, '#8a7a9a');
+      // arms
+      if (anim === 'atk' && frame === 0) { R(43, by - 60 + bob, 7, 18, pl[1]); } else { R(43, by - 40 + bob, 7, 18, pl[1]); R(43, by - 24 + bob, 7, 4, pl[0]); }
+      R(10, by - 40 + bob, 7, 18, pl[0]);
+      // helm
+      const hy = by - 60 + bob;
+      R(22, hy, 16, 16, pl[1]); R(21, hy + 3, 18, 10, pl[1]); R(22, hy, 16, 3, pl[2]); R(36, hy + 2, 2, 12, pl[0]);
+      if (!back) { R(24, hy + 7, 13, 2, '#08040c'); R(26, hy + 7, 2, 2, enraged ? '#ffe066' : '#ff6ae0'); R(32, hy + 7, 2, 2, enraged ? '#ffe066' : '#ff6ae0'); R(29, hy + 10, 2, 5, '#08040c'); }
+      // crown of embers
+      for (let k = 0; k < 5; k++) { const x = 22 + k * 3.6; const h = 4 + (k % 2 ? 5 : 2) + (k === 2 ? 4 : 0); R(Math.round(x), hy - h, 2, h, '#2a1a1a'); R(Math.round(x), hy - h - 2, 2, 2, '#ff7a2a'); R(Math.round(x), hy - h - 3, 1, 1, '#ffe066'); }
+    });
+  }
+
   // ------------------------------------------------------------- critters
   function chicken(frame, view) {
     const key = 'ck|' + frame + view;
@@ -463,5 +600,5 @@ const Sprites = (() => {
     if (alpha !== undefined && alpha < 1) ctx.globalAlpha = 1;
   }
 
-  return { humanoid, handPos, slime, wolf, bat, shroom, bigGoblin, bigGoblinHand, chicken, cat, bird, blit, normLook };
+  return { humanoid, handPos, slime, wolf, bat, shroom, bigGoblin, bigGoblinHand, imp, golem, beetle, worm, wraith, herald, chicken, cat, bird, blit, normLook };
 })();

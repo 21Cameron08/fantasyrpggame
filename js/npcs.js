@@ -44,12 +44,21 @@ const NPCS = (() => {
         if (Q().at('mq4', 0)) return [
           say("Did you see it? When the shard touched the flame… I saw something. A crown, black as a moonless night, upon a figure of ash."),
           say("Grubnak was no schemer. Someone paid the Rotfangs to steal that shard. Someone who wants our fire out."),
-          say("East of here lies the Ashen Gate, sealed since my grandmother's time. Whatever this is… it comes from beyond it."),
-          ask("Will you stay, wanderer? Emberwick could use a hero.", [
-            opt("I'll stay. Whatever's out there, I'll face it.", [say("Then rest well tonight. The road ahead is long… and the Ashen Road waits for no one.")]),
-            opt("I go where the road takes me. For now, it's here.", [say("Ha! Spoken like a true wanderer. Rest, then. The Ashen Road waits.")]),
+          say("East of the village, past the river, runs the Ashen Road. It ends at the Ashen Gate, sealed since my grandmother's time. The vision came from beyond it."),
+          ask("Captain Veyra keeps a scout post at the start of the road. Will you go, wanderer?", [
+            opt("I'll walk the Ashen Road.", [say("Then go with the Hearthflame's blessing. Cross the bridge and follow the east road out of the village.")]),
+            opt("What is the Ashen Gate?", [say("Old stone, older than Emberwick. The stories say it holds back the place where the Hollowing was born."), say("Whatever stands behind it has started knocking.")]),
           ]),
-          act(() => { Q().advance('mq4'); Game.toast('Act I complete! Act II: The Ashen Road — coming soon', '#ffd34a'); }),
+          act(() => Q().advance('mq4')),
+        ];
+        if (Q().isActive('mq4') && (Q().stage('mq4') === 1 || Q().stage('mq4') === 2)) return [say("The Ashen Road lies east, past the bridge. Be careful, wanderer. The land there remembers fire.")];
+        if (Q().at('mq4', 3)) return [
+          say("You're alive. Thank the flame. Tell me what you found."),
+          me("Something guarded the Gate. It called itself the Herald, the voice of a Hollow King."),
+          say("…The Hollow King. My grandmother sang a song about him to frighten us. I always thought it was only a song."),
+          say("If the Herald was only a voice, the King is still behind that gate. And now he knows your name."),
+          say("Rest, wanderer. Emberwick is safe because of you. When the Gate opens, and it will, we'll be ready."),
+          act(() => { Q().advance('mq4'); setTimeout(() => UI.banner('Act I Complete', 'Act II: Beyond the Ashen Gate is coming soon', '#ffd34a', true), 1200); }),
         ];
         if (Q().status('mq1') === 'available') return [act(() => Q().start('mq1')), ...this.talk()];
         return [ask(Q().isDone('mq3') ? "The Hearthflame burns bright thanks to you. What is it, friend?" : "Stay safe, wanderer. Was there something you needed?", [
@@ -450,6 +459,71 @@ const NPCS = (() => {
         ])];
       },
     },
+    veyra: {
+      name: 'Captain Veyra', title: 'Ashwatch Scout Captain', voice: 0.9,
+      look: { skin: '#c88a60', hair: '#2a1a14', hairStyle: 'ponytail', top: '#3a5a3a', topTrim: '#c4a04a', legs: '#3a3024', boots: '#241a10', helm: 'hood', helmCol: '#2e4a30', cape: '#2e4a30', gloves: '#5a3a24' },
+      portrait: { species: 'human', skin: '#c88a60', hair: { style: 'ponytail', color: '#2a1a14' }, hat: 'hood', hatColor: '#2e4a30', clothes: '#3a5a3a', clothesTrim: '#c4a04a', expression: 'neutral', accessory: 'scar', eyes: '#6a8a3a', bg: '#4a2a1a' },
+      barks: ['Eyes open. Always.', 'The ash never stops falling.', 'Something moves near the Gate at night.'],
+      talk() {
+        if (Q().at('sq_spires', 1)) return [say("Three spires down. I can already see the grey retreating from the road."), say("Take this Ashwatch gear. You've earned a place among us."), act(() => Q().advance('sq_spires'))];
+        if (Q().at('sq_patrol', 1)) return [say("…Bram. Isolde. Kett. I'll write to their families tonight."), say("Thank you. Take Kett's bow. He'd want it to keep shooting."), act(() => Q().advance('sq_patrol'))];
+        if (Q().status('sq_spires') === 'available') return [
+          say("Another sword from Emberwick? Good. We need every one."),
+          say("See those black crystals jutting out of the ground? Hollow Spires. They weren't here a month ago. Wherever one grows, the land dies around it."),
+          ask("Break three of them. Hit them hard and often. They don't like steel.", [
+            opt("Three spires. Done.", [say("Watch for the knights. Hollowed soldiers. Their shields stop anything you swing straight at them. Get behind them, or hit them with something heavy."), act(() => Q().start('sq_spires'))]),
+            opt('Not yet.', []),
+          ]),
+        ];
+        if (Q().status('sq_patrol') === 'available') return [
+          say("One more thing. Three of my scouts went north toward the Gate four days ago."),
+          ask("They're dead. I know they're dead. But their families deserve their tags. Will you look?", [
+            opt("I'll bring them home.", [say("Bram took the ruins road. Isolde went north-east. Kett… Kett always went where no one else would."), act(() => Q().start('sq_patrol'))]),
+            opt('Not now.', []),
+          ]),
+        ];
+        return [ask(U.pick(["Need something, wanderer?", "Report.", "Stay low. Keep moving."]), [
+          opt("Any advice for the road?", [say("Beetles charge in straight lines. Step aside. Worms hide in the ground; wait for them to surface. Wraiths blink behind you, so keep turning."), say("And the golems… just don't stand where they're about to slam.")]),
+          opt("Can I rest here?", [say("The bedroll by the fire is yours. Sleep with your boots on.")]),
+          opt('Goodbye.', []),
+        ])];
+      },
+    },
+    sprocket: {
+      name: 'Sprocket', title: 'Goblin Tinkerer', voice: 1.75,
+      look: { species: 'goblin', skin: '#7cb342', hair: '#e07a2a', hairStyle: 'spiky', top: '#6a5a3a', apron: '#4a3a2a', legs: '#3a2a1a', helm: 'goggles', helmCol: '#5a4a2a', gloves: '#3a3a4a' },
+      portrait: { species: 'goblin', skin: '#7cb342', hair: { style: 'spiky', color: '#e07a2a' }, hat: 'cap', hatColor: '#5a4a2a', clothes: '#6a5a3a', expression: 'happy', accessory: 'glasses', age: 'young', bg: '#5a3a1a' },
+      barks: ['*BANG* …that was supposed to happen.', 'Needs more boom.', 'Mama Grizz says hi! Probably.'],
+      talk() {
+        if (Q().status('sq_cores') === 'available') return [
+          say("Oh! A customer! Or a test subject! Either is good!"),
+          say("I'm Sprocket. Mossbottom clan. Mama Grizz's cousin's nephew's… something. I build things. Mostly crossbows. Mostly they work."),
+          ask("I'm making the GREATEST crossbow ever. It needs fire inside. Bring me five Cinder Cores from the ash creatures?", [
+            opt("Five Cinder Cores. Sure.", [say("Golems drop the most. Imps and beetles sometimes. Worms too, if you can catch one."), act(() => Q().start('sq_cores'))]),
+            opt("What are you selling?", [shop('sprocket')]),
+          ]),
+        ];
+        if (Q().at('sq_cores', 1)) return [say("CORES! Five! Hot! Look at them glow!"), say("*clank* *clank* *whirr* …*BOOM*. Perfect. The Boom-Bow! Bolts go in, booms come out. Please aim it away from me."), act(() => Q().advance('sq_cores'))];
+        return [ask(U.pick(["Need gear? I have gear!", "Careful, that one's still warm.", "Want to see something explode?"]), [
+          opt("Show me your wares.", [shop('sprocket')]),
+          opt('Goodbye.', [say("Bye! Mind the sparks!")]),
+        ])];
+      },
+    },
+    scout: {
+      name: 'Ashwatch Scout', title: 'Scout', voice: 1.0,
+      look: { skin: '#e0b088', hair: '#5a3a20', top: '#3a5a3a', legs: '#3a3024', boots: '#241a10', helm: 'hood', helmCol: '#2e4a30' },
+      portrait: { species: 'human', skin: '#e0b088', hat: 'hood', hatColor: '#2e4a30', clothes: '#3a5a3a', expression: 'neutral', bg: '#3a2a1a' },
+      barks: ['Quiet tonight. Too quiet.', 'I miss the green.', 'Captain says we hold. So we hold.'],
+      talk() { return [NPCS.say(U.pick(["The ash gets in everything. My boots, my bread, my dreams.", "Saw a beetle charge a golem once. The golem won.", "The Gate glows at night. Pink. Like something's breathing behind it."]))]; },
+    },
+    scout2: {
+      name: 'Ashwatch Scout', title: 'Scout', voice: 1.2,
+      look: { skin: '#a8704a', hair: '#1a1a1a', hairStyle: 'bun', top: '#3a5a3a', legs: '#3a3024', boots: '#241a10', cape: '#2e4a30' },
+      portrait: { species: 'human', skin: '#a8704a', hair: { style: 'bun', color: '#1a1a1a' }, clothes: '#3a5a3a', expression: 'neutral', bg: '#3a2a1a' },
+      barks: ['Stay sharp.', 'Watch the lava. It watches back.'],
+      talk() { return [NPCS.say(U.pick(["If you see something with a crown, run. That's an order. Well, advice.", "Sprocket's crossbows are great. When they don't explode. Usually they explode.", "Captain Veyra hasn't slept in three days."]))]; },
+    },
     villager1: {
       name: 'Mira', title: 'Villager', voice: 1.2,
       look: { skin: '#f0c8a0', hair: '#8a3a2a', hairStyle: 'long', top: '#3a9a7a', legs: '#5a4a3a' },
@@ -492,6 +566,11 @@ const Shops = (() => {
       ['potion_green', 'potion_green', 'potion_blue', 'potion_red', 'potion_gold'].forEach((k) => items.push(Items.make(k, 1)));
       const rng = new U.RNG('shopn' + Game.pd.day);
       for (let i = 0; i < 4; i++) items.push(Items.genWeapon(L, { type: i % 2 ? 'wand' : 'staff', rng: () => rng.next(), rarity: rng.next() < 0.3 ? 2 : 1 }));
+    } else if (id === 'sprocket') {
+      const rng = new U.RNG('shops' + Game.pd.day);
+      for (let i = 0; i < 3; i++) items.push(Items.genWeapon(L, { type: U.pick(['crossbow', 'crossbow', 'flail', 'maul']), rng: () => rng.next(), rarity: rng.next() < 0.35 ? 2 : 1 }));
+      for (let i = 0; i < 3; i++) items.push(Items.genArmor(L, { style: 'goblin', rng: () => rng.next(), rarity: rng.next() < 0.3 ? 2 : 1 }));
+      ['potion_red', 'potion_red', 'potion_big_red', 'potion_blue'].forEach((k) => items.push(Items.make(k, 1)));
     } else if (id === 'tavern') {
       ['stew', 'grog', 'bread', 'meat', 'pie', 'cheese', 'apple', 'potion_red'].forEach((k) => items.push(Items.make(k, 1)));
     }
@@ -502,6 +581,6 @@ const Shops = (() => {
     if (!stock[id] || stock[id].day !== Game.pd.day) gen(id);
     return stock[id].items;
   }
-  const names = { brenna: "Brenna's Forge", quill: "Quill's Curiosities", tavern: 'The Goblin Tavern', nettle: "Nettle's Hut" };
+  const names = { brenna: "Brenna's Forge", quill: "Quill's Curiosities", tavern: 'The Goblin Tavern', nettle: "Nettle's Hut", sprocket: "Sprocket's Workshop" };
   return { get, names };
 })();

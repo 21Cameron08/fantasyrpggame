@@ -32,8 +32,10 @@ Progress auto-saves to your browser's local storage. You can also save from the 
 - **The Rotfang Den**, a crystal-lit cave that ends in a boss fight against **Chief Grubnak Rotfang**.
 - **The Chapel Crypt**, an undead dungeon beneath the chapel: skeletons, wisps, blue soul-fire, and the **Restless Warden** mini-boss.
 - **Nettle the witch** lives in a hut by the Whisperwood pond and sells staves and wands.
-- **Main story:** 4 chapters. Future chapters appear locked in the quest tree.
-- **22 side quests**, including bounty hunts (Grimtooth the Alpha, Skullcrusher Mog), Brenna's Masterwork (choose your own legendary), archery lessons, a treasure map, a haunted crypt, and a goblin dessert made of slime.
+- **The Ashen Road**, a scorched volcanic badland east of Emberwick: lava rivers, falling ash, corrupted Hollow Spires, the Ashwatch scout outpost, and the sealed **Ashen Gate**, guarded by **the Ashen Herald**.
+  - New enemies: Ash Imps, shield-blocking Hollowed Knights (hit them from behind or with heavy attacks), Cinder Golems, charging Scorch Beetles, burrowing Lava Worms and teleporting Ash Wraiths.
+- **Main story:** 4 chapters, ending at the Ashen Gate. Future chapters appear locked in the quest tree.
+- **25 side quests**, including bounty hunts (Grimtooth the Alpha, Skullcrusher Mog), Brenna's Masterwork (choose your own legendary), archery lessons, a treasure map, a haunted crypt, and a goblin dessert made of slime.
 - **Quest waypoint:** a gold arrow points to your current objective, even across maps.
 - **Combat:**
   - 7 weapon move-sets (blade, quick, heavy, thrust, polearm, blunt and iai), each with a 3-hit combo and its own finisher.
