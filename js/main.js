@@ -25,10 +25,25 @@ class Spot extends Entity {
     const k = this.o.kind;
     if (k === 'glowcap') { const s = Props.get('glowshroom', this.id % 2); ctx.drawImage(s.canvas, X - s.ax, Y - s.ay); }
     else if (k === 'cat') Sprites.blit(ctx, Sprites.cat(Math.floor(this.t * 1.2) % 2, '#9a9aa8'), X, Y - 30, false);
-    else if (k === 'sparkle') { const f = Math.floor(this.t * 6) % 3; ctx.fillStyle = '#ffffff'; ctx.fillRect(X - f, Y - 2, 1 + f * 2, 1); ctx.fillRect(X, Y - 2 - f, 1, 1 + f * 2); ctx.fillStyle = '#ffd34a'; ctx.fillRect(X - 1, Y, 3, 1); }
+    else if (k === 'herb') {
+      ctx.fillStyle = '#2a7a3a'; ctx.fillRect(X - 3, Y - 3, 2, 3); ctx.fillRect(X + 1, Y - 4, 2, 4); ctx.fillRect(X - 1, Y - 5, 2, 5);
+      ctx.fillStyle = '#5ec86a'; ctx.fillRect(X - 3, Y - 4, 1, 1); ctx.fillRect(X + 2, Y - 5, 1, 1); ctx.fillRect(X - 1, Y - 6, 1, 1);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(X - 1, Y - 7, 1, 1); ctx.fillRect(X + 2, Y - 6, 1, 1); ctx.fillRect(X - 3, Y - 5, 1, 1);
+      if (Math.random() < 0.02) FX.star(this.x, this.y, 8, '#ffffff', 0.4, 2);
+    } else if (k === 'dig') {
+      ctx.fillStyle = '#8a1a1a'; for (let i = -3; i <= 3; i++) { ctx.fillRect(X + i * 2, Y + i, 2, 1); ctx.fillRect(X - i * 2, Y + i, 2, 1); }
+      ctx.fillStyle = '#e83a3a'; for (let i = -2; i <= 2; i++) { ctx.fillRect(X + i * 2, Y + i - 1, 1, 1); ctx.fillRect(X - i * 2, Y + i - 1, 1, 1); }
+      if (Math.random() < 0.05) FX.star(this.x + U.rand(-0.3, 0.3), this.y + U.rand(-0.3, 0.3), 4, '#ffe066', 0.5, 2);
+    } else if (k === 'banner') {
+      ctx.fillStyle = '#4a2e18'; ctx.fillRect(X, Y - 20, 1, 20);
+      const w = Math.round(Math.sin(this.t * 3) * 1);
+      ctx.fillStyle = '#8a1a1a'; ctx.fillRect(X + 1, Y - 19 + w, 7, 9); ctx.fillStyle = '#c42a2a'; ctx.fillRect(X + 1, Y - 19 + w, 7, 2);
+      ctx.fillStyle = '#f0e8d4'; ctx.fillRect(X + 3, Y - 15 + w, 3, 3); ctx.fillStyle = '#1a0e10'; ctx.fillRect(X + 3, Y - 14 + w, 1, 1); ctx.fillRect(X + 5, Y - 14 + w, 1, 1);
+      if (Math.random() < 0.04) FX.star(this.x, this.y, 16, '#ffe066', 0.5, 2);
+    } else if (k === 'sparkle') { const f = Math.floor(this.t * 6) % 3; ctx.fillStyle = '#ffffff'; ctx.fillRect(X - f, Y - 2, 1 + f * 2, 1); ctx.fillRect(X, Y - 2 - f, 1, 1 + f * 2); ctx.fillStyle = '#ffd34a'; ctx.fillRect(X - 1, Y, 3, 1); }
   }
   light() { if (!this.active()) return null; return this.o.kind === 'glowcap' ? { x: this.x, y: this.y, z: 4, r: 26, col: '#40e0ff', a: 0.7 } : null; }
-  shadowSize() { return this.o.kind === 'cat' ? [0, 0] : [3, 1]; }
+  shadowSize() { return this.o.kind === 'cat' || this.o.kind === 'dig' ? [0, 0] : [3, 1]; }
 }
 
 const Game = {
@@ -236,7 +251,10 @@ const Game = {
     Quests.emit('item', item.id);
     UI.refresh();
   },
-  countItem(id) { let c = 0; for (const i of this.pd.inv) if (i.id === id) c += i.count || 1; return c; },
+  countItem(id) {
+    if (id === 'gem_any') return this.countItem('gem_red') + this.countItem('gem_blue') + this.countItem('gem_green');
+    let c = 0; for (const i of this.pd.inv) if (i.id === id) c += i.count || 1; return c;
+  },
   removeItemById(id, n = 1) {
     const inv = this.pd.inv;
     for (let k = inv.length - 1; k >= 0 && n > 0; k--) {
@@ -503,6 +521,34 @@ const Game = {
       FX.splash(s.x, s.y);
       return;
     }
+    if (s.spotId === 'mittens2') {
+      this.pd.world.spots[key] = -1;
+      this.giveItem(Items.make('cat'));
+      Quests.emit('interact', 'mittens2');
+      FX.heart(s.x, s.y, 30); this.toast('Mittens: "Hsss." (She has a mouse.)', '#ffd0f0');
+      return;
+    }
+    if (s.spotId === 'gutz_banner') {
+      this.pd.world.spots[key] = -1;
+      this.giveItem(Items.make('gutz_banner'));
+      Quests.emit('interact', 'gutz_banner');
+      return;
+    }
+    if (s.spotId === 'pib_dig') {
+      this.pd.world.spots[key] = -1;
+      GameAudio.play('mine'); GameAudio.play('chestOpen');
+      FX.dust(s.x, s.y, 12, '#a97b52'); FX.burst(s.x, s.y, 2, 16, { col: ['#a97b52', '#6e4b30'], sp: 2.5, vz: 90 });
+      FX.flash('#ffe066', 0.2);
+      setTimeout(() => {
+        Pickup.coins(s.x, s.y, 120);
+        Pickup.drop(s.x, s.y, Items.makeUnique('pibs_pan'));
+        Pickup.drop(s.x, s.y, Items.make(U.pick(['gem_blue', 'gem_green'])));
+        Pickup.drop(s.x, s.y, Items.rollLoot(this.pd.level + 1, 1));
+      }, 300);
+      Quests.emit('interact', 'pib_dig');
+      this.toast('Buried treasure!', '#ffd34a');
+      return;
+    }
     if (s.spotId === 'mittens') {
       this.pd.world.spots[key] = -1;
       this.giveItem(Items.make('cat'));
@@ -698,7 +744,7 @@ const Game = {
     // spawners
     for (const s of m.spawnerList) this.runSpawner(s, dt, false);
     // ore regrow
-    if (this.regrowList) for (let i = this.regrowList.length - 1; i >= 0; i--) { const r = this.regrowList[i]; if (pd.playTime > r.p.regrowAt) { r.map.replaceProp(r.p, 'ore'); r.p.mine = 'iron_ore'; r.p.hits = undefined; this.regrowList.splice(i, 1); } }
+    if (this.regrowList) for (let i = this.regrowList.length - 1; i >= 0; i--) { const r = this.regrowList[i]; if (pd.playTime > r.p.regrowAt) { r.map.replaceProp(r.p, r.p.origType || 'ore'); r.p.mine = r.p.origMine || 'iron_ore'; r.p.hits = undefined; this.regrowList.splice(i, 1); } }
     // exits
     if (!this.trans && P.state !== 'dead') {
       for (const ex of m.exits) if (P.x > ex.x0 && P.x < ex.x1 && P.y > ex.y0 && P.y < ex.y1) { this.changeMap(ex.to, ex.spawn, ex.label); break; }
@@ -756,8 +802,8 @@ const Game = {
       if (d.fire) {
         const fz = d.fire.z + p.gz;
         const big = p.id === 'hearthflame' ? (this.flag('hearth_restored') ? 2 : 0.5) : 1;
-        if (Math.random() < dt * 8 * big) FX.ember(p.x + (d.fire.ox || 0), p.y + (d.fire.oy || 0), fz + 6);
-        if (Math.random() < dt * (p.type === 'brazier' ? 1.5 : 3)) FX.smoke(p.x, p.y + (d.fire.oy || 0), fz + 12, { col: '#5a5068', a: 0.35, size: 2 });
+        if (Math.random() < dt * 8 * big * (d.fire.size < 0.5 ? 0.15 : 1)) FX.ember(p.x + (d.fire.ox || 0), p.y + (d.fire.oy || 0), fz + 6, d.fire.cols ? { cols: d.fire.cols.slice(1) } : undefined);
+        if (Math.random() < dt * (p.type === 'brazier' || p.type === 'soulbrazier' ? 1.5 : 3) * (d.fire.size < 0.5 ? 0.08 : 1)) FX.smoke(p.x, p.y + (d.fire.oy || 0), fz + 12, { col: '#5a5068', a: 0.35, size: 2 });
       }
       if (p.type === 'forge' && Math.random() < dt * 4) FX.ember(p.x, p.y, 20);
       if (p.type === 'forge' && Math.random() < dt * 1.5) FX.smoke(p.x + 0.2, p.y - 0.3, 46, { col: '#4a4458', a: 0.5 });
@@ -787,9 +833,11 @@ const Game = {
   // ------------------------------------------------------------ WAYPOINTS
   // Where should the player go next for the tracked quest? Crosses maps by
   // pointing at the exit that leads one step closer to the objective's map.
-  MAP_LINKS: { emberwick: ['whisperwood', 'tavern'], tavern: ['emberwick'], whisperwood: ['emberwick', 'rotfang_den'], rotfang_den: ['whisperwood'] },
-  NPC_HOME: { grizzlewort: 'tavern', bogwort: 'tavern', snik: 'tavern', fizzwick: 'tavern' },
-  TARGET_MAP: { pib_cage: 'whisperwood', ring_spot: 'whisperwood', mittens: 'whisperwood', totem: 'whisperwood', hearthflame: 'emberwick', slime: 'whisperwood', wolf: 'whisperwood', camp: 'whisperwood', slime_king: 'whisperwood', grubnak: 'rotfang_den', iron_ore: 'whisperwood', glowcap: 'whisperwood', lute_string: 'whisperwood', ember_shard: 'rotfang_den' },
+  MAP_LINKS: { emberwick: ['whisperwood', 'tavern', 'crypt'], tavern: ['emberwick'], whisperwood: ['emberwick', 'rotfang_den'], rotfang_den: ['whisperwood'], crypt: ['emberwick'] },
+  NPC_HOME: { grizzlewort: 'tavern', bogwort: 'tavern', snik: 'tavern', fizzwick: 'tavern', nettle: 'whisperwood' },
+  TARGET_MAP: { pib_cage: 'whisperwood', ring_spot: 'whisperwood', mittens: 'whisperwood', totem: 'whisperwood', hearthflame: 'emberwick', slime: 'whisperwood', wolf: 'whisperwood', camp: 'whisperwood', slime_king: 'whisperwood', grubnak: 'rotfang_den', iron_ore: 'whisperwood', glowcap: 'whisperwood', lute_string: 'whisperwood', ember_shard: 'rotfang_den',
+    undead: 'crypt', warden: 'crypt', mittens2: 'crypt', grimtooth: 'whisperwood', skullcrusher: 'whisperwood', bowkill: 'whisperwood', herb: 'whisperwood', silver_ore: 'whisperwood', gem_any: 'whisperwood', slime_gel: 'whisperwood', pib_dig: 'whisperwood', gutz_banner: 'rotfang_den',
+    invite_villager1: 'emberwick', invite_villager2: 'emberwick', invite_hobb: 'emberwick', apple: 'emberwick', cheese: 'emberwick' },
   nextHop(from, to) {
     if (from === to) return to;
     const prev = { [from]: null }, q = [from];
@@ -814,15 +862,20 @@ const Game = {
       const ents = m.entities;
       if (o.type === 'talk') pt = ents.find((e) => e instanceof NPC && e.npcId === o.target && !e.hidden);
       else if (o.type === 'interact') {
-        if (o.target === 'totem') pt = nearest(m.props.filter((p) => p.totem));
+        if (o.target.startsWith('invite_')) pt = ents.find((e) => e instanceof NPC && e.npcId === o.target.slice(7) && !e.hidden);
+        else if (o.target === 'totem') pt = nearest(m.props.filter((p) => p.totem));
         else pt = ents.find((e) => e instanceof Spot && e.spotId === o.target && e.active()) || m.props.find((p) => p.id === o.target);
       } else if (o.type === 'kill') {
-        const match = (e) => e instanceof Enemy && !e.dead && (e.type === o.target || (o.target === 'camp' && e.spawner && e.spawner.camp) || (o.target === 'slime' && e.type.startsWith('slime') && e.type !== 'slime_king') || (o.target === 'wolf' && e.type.startsWith('wolf')));
+        const match = (e) => e instanceof Enemy && !e.dead && (e.type === o.target || (o.target === 'camp' && e.spawner && e.spawner.camp) || (o.target === 'slime' && e.type.startsWith('slime') && e.type !== 'slime_king') || (o.target === 'wolf' && e.type.startsWith('wolf')) || (o.target === 'undead' && e.T.undead && !e.T.miniboss) || o.target === 'bowkill');
         pt = nearest(ents.filter(match));
         if (!pt) { const sp = (m.spawnerList || []).find((sp) => sp.type === o.target || (o.target === 'camp' && sp.camp) || (o.target === 'slime' && sp.type === 'slime') || (o.target === 'wolf' && sp.type === 'wolf')); if (sp) pt = { x: sp.x, y: sp.y }; }
         if (!pt && o.target === 'grubnak') pt = { x: 22, y: 9 };
       } else if (o.type === 'collect') {
-        if (o.target === 'iron_ore') pt = nearest(m.props.filter((p) => p.mine === 'iron_ore'));
+        if (o.target === 'iron_ore' || o.target === 'silver_ore') pt = nearest(m.props.filter((p) => p.mine === o.target));
+        else if (o.target === 'gem_any') pt = nearest(m.props.filter((p) => p.mine && p.mine.startsWith('gem')));
+        else if (o.target === 'herb') pt = nearest(ents.filter((e) => e instanceof Spot && e.o.item === 'herb' && e.active()));
+        else if (o.target === 'slime_gel') pt = nearest(ents.filter((e) => e instanceof Enemy && !e.dead && e.type.startsWith('slime')));
+        else if (o.target === 'apple' || o.target === 'cheese') pt = ents.find((e) => e instanceof NPC && e.npcId === 'quill');
         else if (o.target === 'glowcap') pt = nearest(ents.filter((e) => e instanceof Spot && e.o.item === 'glowcap' && e.active()));
         else if (o.target === 'lute_string') pt = nearest(ents.filter((e) => e instanceof Enemy && !e.dead && e.type === 'archer'));
         else pt = nearest(ents.filter((e) => e instanceof Pickup && e.pk === 'item' && e.data.id === o.target)) || (o.target === 'ember_shard' ? { x: 22, y: 9 } : null);
@@ -1025,7 +1078,7 @@ const Game = {
       const X = Math.round(isoX(p.x + (f.ox || 0), p.y + (f.oy || 0)) - cam.x), Y = Math.round(isoY(p.x + (f.ox || 0), p.y + (f.oy || 0), p.gz + f.z) - cam.y);
       let size = f.size;
       if (p.id === 'hearthflame') size *= this.flag('hearth_restored') ? 1.6 : 0.55 + 0.1 * Math.sin(time * 9);
-      Render.drawFlame(ctx, X, Y, size, time, p.x * 7 + p.y);
+      Render.drawFlame(ctx, X, Y, size, time, p.x * 7 + p.y, f.cols);
     }
     FX.renderGlow(ctx, lights, night + (m.env.dark ? 0.6 : 0) + (m.env.indoor ? 0.3 : 0));
     FX.drawGhosts(ctx);

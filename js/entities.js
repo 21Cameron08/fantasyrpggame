@@ -174,7 +174,10 @@ class Player extends Entity {
         if (!Input.held('attack') || Game.uiBlocking()) {
           const full = this.chargeReady;
           this.chargeReady = false; this.holdT = -1;
-          this.startAttack({ kind: 'spin', arc: full ? 760 : 400, dir: 1, dur: full ? 0.34 : 0.2, wind: 0.02, rec: 0.25, dmg: full ? 2.4 : 1.4, lunge: 0.3, knock: full ? 9 : 5, charged: full }, true);
+          const cw = Game.weapon(), ccls = cw ? cw.cls : 'blade';
+          if (ccls === 'bow' || ccls === 'crossbow') this.startAttack({ kind: 'shoot', proj: ccls === 'bow' ? 'arrow' : 'bolt', power: true, dur: 0.06, wind: 0.02, rec: 0.32, dmg: full ? 2.6 : 1.5, speed: 24, knock: full ? 9 : 5, pierce: full ? 6 : 2, multi: full && ccls === 'bow' ? 5 : 1, spread: 0.13, charged: full }, true);
+          else if (ccls === 'magic') this.startAttack({ kind: 'nova', dur: 0.12, wind: 0.02, rec: 0.3, dmg: full ? 2.6 : 1.5, knock: full ? 10 : 6, radius: full ? 3.4 : 2.4, charged: full }, true);
+          else this.startAttack({ kind: 'spin', arc: full ? 760 : 400, dir: 1, dur: full ? 0.34 : 0.2, wind: 0.02, rec: 0.25, dmg: full ? 2.4 : 1.4, lunge: 0.3, knock: full ? 9 : 5, charged: full }, true);
           pd.st = Math.max(0, pd.st - 10);
         }
         this.anim = 'atk'; this.animFrame = 0;
@@ -204,7 +207,8 @@ class Player extends Entity {
       if (m) ang = m;
     } else if (mag > 0) ang = Math.atan2(mv[1], mv[0]);
     // soft auto-aim
-    const reach = Game.stats.reach + 1.8;
+    const aw = Game.weapon();
+    const reach = (aw && aw.stats.range ? aw.stats.range : Game.stats.reach) + 1.8;
     let best = null, bestScore = 1e9;
     for (const e of Game.map.entities) {
       if (!(e instanceof Enemy) || e.dead) continue;
@@ -260,7 +264,9 @@ class Player extends Entity {
       const elem = Game.elemCols();
       const w = Game.weapon();
       const weight = w ? U.clamp((1.2 - w.stats.spd) * 1.4, 0, 1) : 0.3;
-      GameAudio.play(m.kind === 'slam' || weight > 0.6 ? 'swingBig' : m.kind === 'spin' ? 'spin' : 'swing', { weight, pitch: U.rand(0.92, 1.08) });
+      if (m.kind === 'shoot') GameAudio.play('arrow', { pitch: m.power ? 0.8 : U.rand(0.95, 1.1), vol: m.power ? 1 : 0.8 });
+      else if (m.kind === 'cast' || m.kind === 'nova') GameAudio.play(m.kind === 'nova' ? 'explosion' : 'fireball', { pitch: m.proj === 'orb' ? 0.8 : U.rand(1.1, 1.3), vol: 0.7 });
+      else GameAudio.play(m.kind === 'slam' || weight > 0.6 ? 'swingBig' : m.kind === 'spin' ? 'spin' : 'swing', { weight, pitch: U.rand(0.92, 1.08) });
       const lunge = m.lunge || 0;
       if (lunge) { this.kx += Math.cos(a.ang) * lunge * (m.kind === 'dashslash' ? 1 : 9) * (m.kind === 'dashslash' ? 0 : 1); this.ky += Math.sin(a.ang) * lunge * (m.kind === 'dashslash' ? 0 : 9); }
       if (m.kind === 'arc' || m.kind === 'spin') {
@@ -275,6 +281,10 @@ class Player extends Entity {
         a.smear = FX.smear({ x: this.x, y: this.y, z: this.gz + 8, plane: 'vertical', dir: a.ang, a0: (115 * Math.PI) / 180, a1: (-25 * Math.PI) / 180, r0: 0.2, r1: reach * 0.95, dur: a.dur, fade: 0.2, cols: elem, follow: this });
       } else if (m.kind === 'thrust') {
         a.smear = FX.smear({ x: this.x, y: this.y, z: this.gz + 9, plane: 'line', dir: a.ang, r0: 0.2, r1: reach * 1.15, dur: a.dur, fade: 0.12, cols: elem, follow: this, w: 0.22 });
+      } else if (m.kind === 'shoot' || m.kind === 'cast') {
+        this.fireProjectiles(m, a.ang);
+      } else if (m.kind === 'nova') {
+        this.nova(m);
       } else if (m.kind === 'dashslash') {
         a.startX = this.x; a.startY = this.y;
         this.dvx = Math.cos(a.ang) * (m.lunge / a.dur); this.dvy = Math.sin(a.ang) * (m.lunge / a.dur);
@@ -328,6 +338,11 @@ class Player extends Entity {
         FX.shake(4.5, 0.22);
         GameAudio.play('slam');
         this.z = 0; this.vz = 0;
+        const qw = Game.weapon();
+        if (qw && qw.proc === 'quake') {
+          FX.ring(ix, iy, 46, '#d8b878', 0.5, 3); FX.crack(ix, iy, 2.2); FX.shake(7, 0.3);
+          for (const e of map.entities) if (e instanceof Enemy && !e.dead && Math.hypot(e.x - ix, e.y - iy) < 2.9 + e.r) Combat.playerHits(e, { dmg: 0.8, knock: 8, kind: 'skill', stun: 0.6 }, Math.atan2(e.y - iy, e.x - ix), true);
+        }
       }
       if (m.kind === 'dashslash') {
         FX.flash('#ffffff', 0.18);
@@ -366,6 +381,32 @@ class Player extends Entity {
       const ea = Math.atan2(p.y - this.y, p.x - this.x);
       if (pred(fake, ea, d)) { a.hit.add(p); Combat.hitProp(p, a.ang); }
     }
+  }
+
+  fireProjectiles(m, ang) {
+    const w = Game.weapon();
+    const n = m.multi || 1, spread = m.spread || 0;
+    const range = ((w && w.stats.range) || 8) * (m.power ? 1.4 : 1);
+    const pierce = (m.pierce || 0) + (w && w.proc === 'pierce' ? 2 : 0);
+    for (let k = 0; k < n; k++) {
+      const off = n > 1 ? (k - (n - 1) / 2) * spread : 0;
+      const a = ang + off;
+      Game.map.entities.push(new Bolt(m.proj, this.x + Math.cos(a) * 0.35, this.y + Math.sin(a) * 0.35, a, m.speed || 14, m, this, { pierce, range, power: m.power }));
+    }
+    const cols = Game.elemCols();
+    FX.sparks(this.x + Math.cos(ang) * 0.6, this.y + Math.sin(ang) * 0.6, this.gz + 11, ang, m.power ? 14 : 6, [cols[2], cols[1]], 0.5, m.power ? 9 : 5);
+    if (m.kind === 'cast') for (let k = 0; k < 6; k++) FX.star(this.x + Math.cos(ang) * 0.5 + U.rand(-0.2, 0.2), this.y + Math.sin(ang) * 0.5 + U.rand(-0.2, 0.2), this.gz + U.rand(8, 16), cols[1], 0.3, 2);
+    if (m.power) { FX.flash(cols[1], 0.15); FX.shake(3, 0.15); FX.ring(this.x, this.y, 14, cols[1], 0.3, 2); }
+    this.kx -= Math.cos(ang) * (m.power ? 4 : 1.2); this.ky -= Math.sin(ang) * (m.power ? 4 : 1.2);
+  }
+  nova(m) {
+    const cols = Game.elemCols();
+    const R = m.radius || 2.6;
+    for (let k = 0; k < 3; k++) FX.ring(this.x, this.y, R * 16 * (0.6 + k * 0.25), [cols[2], cols[1], cols[0]][k], 0.4 + k * 0.1, 3);
+    for (let k = 0; k < 36; k++) { const a = (k / 36) * U.TAU; FX.P('ember', this.x, this.y, this.gz + 8, { vx: Math.cos(a) * R * 3, vy: Math.sin(a) * R * 3, vz: U.rand(10, 50), g: 40, drag: 3, life: 0.6, col: U.pick(cols), glow: true }); }
+    FX.flash(cols[1], m.charged ? 0.3 : 0.15); FX.shake(m.charged ? 6 : 3.5, 0.25);
+    for (const e of Game.map.entities) if (e instanceof Enemy && !e.dead && Math.hypot(e.x - this.x, e.y - this.y) < R + e.r) Combat.playerHits(e, m, Math.atan2(e.y - this.y, e.x - this.x), true);
+    for (const p of Game.map.props) if ((p.def.breakable || p.hits !== undefined) && Math.hypot(p.x - this.x, p.y - this.y) < R) Combat.hitProp(p, 0);
   }
 
   startDash(dir) {
@@ -511,6 +552,20 @@ class Player extends Entity {
     if (!w || this.state === 'dead') return;
     const icon = Icons.get(w.icon);
     const sc = w.scale || 1;
+    if (w.cls === 'bow') {
+      // bows are held by the middle of the stave, turned across the aim line
+      const aiming = this.state === 'attack' || this.state === 'charge' || this.state === 'skill';
+      const th = aiming ? screenAngle(this.atk && this.state === 'attack' ? this.atk.ang : this.face) : (flip ? Math.PI - 0.5 : 0.5);
+      const hx = Math.round(X + Math.cos(th) * 4), hy = Math.round(Y - 10 + Math.sin(th) * 2);
+      ctx.save(); ctx.translate(hx, hy); ctx.rotate(th + Math.PI * 0.75); ctx.scale(sc, sc); ctx.drawImage(icon, -6, -6); ctx.restore();
+      if (aiming && (this.state === 'charge' || (this.atk && this.atk.t < this.atk.wind))) {
+        const pull = this.state === 'charge' ? Math.min(1, this.chargeT / 0.8) * 4 : 2;
+        const c = Math.cos(th), sn = Math.sin(th);
+        Px.line(ctx, hx - c * pull, hy - sn * pull, hx + c * 8, hy + sn * 8, '#d8c8a0');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(hx + c * 8), Math.round(hy + sn * 8), 1, 1);
+      }
+      return;
+    }
     let ang, hx = X, hy = Y - 9;
     const a = this.atk;
     if (this.state === 'attack' && a) {
@@ -561,6 +616,12 @@ const ENEMIES = {
   shaman: { name: 'Rotfang Shaman', hp: 44, dmg: 13, spd: 2.4, r: 0.28, xp: 24, gold: [5, 12], aggro: 8, range: 6, ai: 'caster', look: { species: 'goblin', skin: '#8aa84a', hair: '#e0e0e0', hairStyle: 'long', top: '#6a2a6a', legs: '#4a2e18', boots: '#2a1a10', paint: true, hat: 'hood', hatCol: '#3a1a3a' }, weapon: { kind: 'weapon', type: 'staff', palette: { blade: '#c42aff', bladeDark: '#6a1a8a', bladeLight: '#ffb0ff', hilt: '#7a5030', grip: '#5a3a20', gem: '#ff5aff', glow: '#ff6aff' } }, loot: { rotfang_tooth: 0.5, potion_blue: 0.2 }, height: 20, blood: '#c42a3a', windup: 0.85, weight: 0.9, lootRoll: 0.2 },
   shroom: { name: 'Shroomling', hp: 30, dmg: 6, spd: 1.6, r: 0.3, xp: 11, gold: [1, 4], aggro: 5, range: 1.7, ai: 'spore', pal: ['#7a1414', '#c42a2a', '#ff6a5a'], loot: { glowcap: 0.3, herb: 0.3 }, height: 18, blood: '#ff8a6a', windup: 0.6, weight: 0.8 },
   bat: { name: 'Cave Bat', hp: 18, dmg: 6, spd: 4, r: 0.26, xp: 7, gold: [0, 2], aggro: 7, range: 1.4, ai: 'flyer', pal: ['#2a1a3a', '#4a2a5a', '#7a4a8a'], loot: {}, height: 10, blood: '#a04ad0', windup: 0.3, fly: true, weight: 1 },
+  skeleton: { name: 'Hollowed Skeleton', hp: 46, dmg: 10, spd: 2.6, r: 0.28, xp: 16, gold: [2, 6], aggro: 6.5, range: 1.5, ai: 'melee', undead: true, look: { skin: '#e8e0cc', hairStyle: 'bald', top: '#d8d0bc', legs: '#c8c0a8', boots: '#a89c84', bones: true, eyes: '#6ad8ff', belt: '#5a4a3a', topTrim: null }, weapon: { kind: 'weapon', type: 'sword', palette: { blade: '#a8846c', bladeDark: '#6a4a3a', bladeLight: '#c8a890', hilt: '#5a4a3a', grip: '#4a2e18' } }, loot: { bone: 0.6 }, height: 20, blood: '#e8e0cc', windup: 0.4, weight: 0.9, lootRoll: 0.1 },
+  skeleton_archer: { name: 'Skeleton Archer', hp: 34, dmg: 9, spd: 2.5, r: 0.27, xp: 15, gold: [2, 6], aggro: 8.5, range: 6.5, ai: 'ranged', undead: true, bow: true, look: { skin: '#e8e0cc', hairStyle: 'bald', top: '#d8d0bc', legs: '#c8c0a8', boots: '#a89c84', bones: true, eyes: '#6ad8ff', belt: '#5a4a3a', helm: 'hood', helmCol: '#3a3450', topTrim: null }, loot: { bone: 0.5, feather: 0.3 }, height: 20, blood: '#e8e0cc', windup: 0.7, weight: 0.95, lootRoll: 0.1 },
+  wisp: { name: 'Lost Wisp', hp: 28, dmg: 9, spd: 2.2, r: 0.26, xp: 13, gold: [1, 4], aggro: 7.5, range: 6, ai: 'wisp', undead: true, fly: true, pal: ['#1a3a8a', '#4aa8f0', '#b0e8ff', '#ffffff'], loot: { crystal: 0.15 }, height: 12, blood: '#b0e8ff', windup: 0.7, weight: 1, light: { r: 46, col: '#4aa8f0', a: 0.8 } },
+  warden: { name: 'The Restless Warden', hp: 560, dmg: 18, spd: 2.4, r: 0.42, xp: 240, gold: [60, 100], aggro: 8, range: 2.1, ai: 'warden', undead: true, miniboss: true, elite: true, music: true, look: { skin: '#e8e0cc', hairStyle: 'bald', top: '#5a5a7a', plate: true, legs: '#4a4a62', boots: '#3a3a4a', bones: true, eyes: '#ff5a3a', helm: 'horned', helmCol: '#4a4a62', cape: '#4a1a2a', belt: '#2a2030' }, weapon: { kind: 'weapon', type: 'greatsword', palette: { blade: '#4a3a6a', bladeDark: '#1a1030', bladeLight: '#9a7ad0', hilt: '#2a2030', grip: '#6a1a3a', glow: '#b46aff' } }, weaponScale: 1.35, loot: { bone: 1, potion_big_red: 0.6 }, height: 24, blood: '#e8e0cc', windup: 0.55, weight: 0.15, lootRoll: 0.6 },
+  grimtooth: { name: 'Grimtooth the Alpha', hp: 300, dmg: 16, spd: 5.2, r: 0.42, xp: 130, gold: [40, 60], aggro: 9, range: 2.8, ai: 'lunger', elite: true, named: true, miniboss: true, pal: ['#4a4a5a', '#b8b8c8', '#e0e0ec', '#ffffff', '#ff3a3a'], loot: { wolf_pelt: 1 }, height: 18, blood: '#c42a3a', windup: 0.34, weight: 0.3, lootRoll: 0.3 },
+  skullcrusher: { name: 'Skullcrusher Mog', hp: 420, dmg: 22, spd: 2.5, r: 0.4, xp: 180, gold: [50, 80], aggro: 8, range: 1.9, ai: 'melee', heavy: true, elite: true, named: true, miniboss: true, look: { species: 'goblin', skin: '#8a6a2a', hair: '#1a1a1a', hairStyle: 'mohawk', top: '#7a2a2a', plate: true, legs: '#3a2a1a', boots: '#2a1a10', paint: true, helm: 'horned', helmCol: '#3a3a4a' }, weapon: { kind: 'weapon', type: 'warhammer', palette: { blade: '#6a6a7a', bladeDark: '#3a3a4a', bladeLight: '#9a9aaa', hilt: '#4a2e18', grip: '#3a2414', glow: '#ff5a3a' } }, weaponScale: 1.3, loot: { rotfang_tooth: 1, potion_big_red: 0.5 }, height: 22, blood: '#c42a3a', windup: 0.65, weight: 0.2, lootRoll: 0.3 },
   grubnak: { name: 'Chief Grubnak Rotfang', hp: 900, dmg: 20, spd: 2.7, r: 0.7, xp: 400, gold: [120, 180], aggro: 11, range: 2.6, ai: 'boss', loot: {}, height: 44, blood: '#c42a3a', windup: 0.6, weight: 0.12, boss: true },
 };
 
@@ -642,9 +703,15 @@ class Enemy extends Entity {
   aggro() {
     if (this.state === 'chase') return;
     this.state = 'chase'; this.st = 0; this.alert = 0.8;
+    if (this.T.miniboss && !this.introduced) {
+      this.introduced = true;
+      UI.bossBar(this); UI.banner(this.name, this.T.undead ? 'Guardian of the crypt' : 'Bounty target', '#ff8a5a');
+      if (this.T.music) GameAudio.setMusic('boss');
+      GameAudio.play(this.T.undead ? 'bossRoar' : 'bossRoar', { pitch: this.T.undead ? 0.7 : 1.3, vol: 0.7 });
+    }
     if (this.T.boss) return;
     // pull nearby friends
-    for (const e of Game.map.entities) if (e instanceof Enemy && e !== this && e.state === 'idle' && Math.hypot(e.x - this.x, e.y - this.y) < 4) { e.state = 'chase'; e.alert = 0.8; }
+    for (const e of Game.map.entities) if (e instanceof Enemy && e !== this && e.state === 'idle' && Math.hypot(e.x - this.x, e.y - this.y) < 4) e.aggro();
   }
   walk(map, nx, ny, spd, dt) {
     this.face = Math.atan2(ny, nx);
@@ -705,6 +772,29 @@ class Enemy extends Entity {
       }
       return;
     }
+    if (T.ai === 'wisp') {
+      const want = 4;
+      let nx = 0, ny = 0;
+      if (dist < want - 1) { nx = -dx / dist; ny = -dy / dist; }
+      else if (dist > want + 1.5) { nx = dx / dist; ny = dy / dist; }
+      else { const sgn = Math.sin(this.t * 0.6 + this.id) > 0 ? 1 : -1; nx = -dy / dist * sgn; ny = dx / dist * sgn; }
+      this.walk(map, nx, ny, T.spd * slow, dt);
+      this.face = toP;
+      this.z = 12 + Math.sin(this.t * 3) * 3;
+      if (this.cd <= 0 && dist < T.range) { this.state = 'windup'; this.st = 0; this.windupT = T.windup; }
+      return;
+    }
+    if (T.ai === 'warden') {
+      const hpK = this.hp / this.maxHp;
+      if (!this.sum1 && hpK < 0.66) { this.sum1 = true; this.summonUndead(3); }
+      if (!this.sum2 && hpK < 0.33) { this.sum2 = true; this.summonUndead(4); }
+      if (dist > T.range * 0.85) this.walk(map, dx / dist, dy / dist, T.spd * (hpK < 0.33 ? 1.3 : 1) * slow, dt); else this.anim = 'idle';
+      if (dist < T.range + 0.6 && this.cd <= 0) {
+        this.wmove = this.wmove === 'slam' ? 'cleave' : Math.random() < 0.4 ? 'slam' : 'cleave';
+        this.state = 'windup'; this.st = 0; this.windupT = this.wmove === 'slam' ? 0.8 : T.windup;
+      }
+      return;
+    }
     if (T.ai === 'flyer') {
       const wob = Math.sin(this.t * 5 + this.id) * 1.2;
       const nx = dx / dist - dy / dist * wob * 0.5, ny = dy / dist + dx / dist * wob * 0.5;
@@ -726,6 +816,29 @@ class Enemy extends Entity {
     if (T.ai === 'hopper') { this.attacking = true; this.vz = T.big ? 200 : 150; this.z = 0.01; const d = Math.min(dist, T.range + 0.5); this.kx = Math.cos(toP) * d * 2.4; this.ky = Math.sin(toP) * d * 2.4; this.state = 'recover'; this.recT = 0.9; this.cd = U.rand(1.2, 2); GameAudio.play('swing', { pitch: 1.5, vol: 0.4 }); return; }
     if (T.ai === 'lunger') { this.kx = Math.cos(toP) * 12; this.ky = Math.sin(toP) * 12; this.atkDur = 0.3; GameAudio.play('swing', { pitch: 1.3, vol: 0.5 }); return; }
     if (T.ai === 'flyer') { this.kx = Math.cos(toP) * 10; this.ky = Math.sin(toP) * 10; this.atkDur = 0.3; return; }
+    if (T.ai === 'wisp') {
+      const pr = new Projectile('soul', this.x, this.y, toP, 4.2, this.dmg, this);
+      pr.z = this.z; Game.map.entities.push(pr);
+      GameAudio.play('teleport', { vol: 0.35, pitch: 1.6 });
+      FX.ring(this.x, this.y, 10, '#b0e8ff', 0.3, 1, this.z);
+      this.state = 'recover'; this.st = 0; this.recT = 0.7; this.cd = U.rand(1.8, 2.8);
+      return;
+    }
+    if (T.ai === 'warden') {
+      if (this.wmove === 'slam') {
+        FX.ring(this.x, this.y, 40, '#b46aff', 0.45, 3); FX.ring(this.x, this.y, 24, '#ffffff', 0.3, 2); FX.crack(this.x, this.y, 1.8);
+        FX.burst(this.x, this.y, 4, 16, { col: ['#8a84a8', '#5a5470', '#b46aff'], sp: 3.5, vz: 110 });
+        FX.shake(6, 0.3); GameAudio.play('slam'); GameAudio.play('explosion', { vol: 0.4, pitch: 0.7 });
+        if (dist < 2.5 + P.r) P.hurt(this.dmg * 1.25, toP, 10, this);
+        this.state = 'recover'; this.st = 0; this.recT = 0.9; this.cd = U.rand(1.2, 2);
+      } else {
+        this.atkDur = 0.3; this.hitDone = false; this.kx = Math.cos(toP) * 4; this.ky = Math.sin(toP) * 4;
+        FX.smear({ x: this.x, y: this.y, z: this.gz + 10, a0: toP - 1.2, a1: toP + 1.2, r0: 0.4, r1: 2.4, dur: 0.16, fade: 0.2, cols: ['#3a1a6a', '#b46aff', '#f0d8ff'], follow: this });
+        GameAudio.play('swingBig', { pitch: 0.75 });
+        this.state = 'attack'; this.st = 0;
+      }
+      return;
+    }
     if (T.ai === 'melee') {
       this.atkDur = T.heavy ? 0.3 : 0.2; this.kx = Math.cos(toP) * (T.heavy ? 4 : 6); this.ky = Math.sin(toP) * (T.heavy ? 4 : 6);
       const cols = ['#a04a2a', '#e0a070', '#fff0d0'];
@@ -765,13 +878,25 @@ class Enemy extends Entity {
     const T = this.T;
     if (T.ai === 'boss') { this.bossAttackUpdate(dt, map, P, dist, toP); return; }
     this.anim = 'atk'; this.animFrame = 1;
-    if (!this.hitDone && dist < (T.ai === 'melee' ? T.range + 0.3 : 0.9) + P.r) {
+    if (!this.hitDone && dist < (T.ai === 'melee' || T.ai === 'warden' ? T.range + 0.3 : 0.9) + P.r) {
       const ang = Math.atan2(P.y - this.y, P.x - this.x);
-      const within = T.ai === 'melee' ? Math.abs(U.angleDiff(this.face, ang)) < 1.0 : true;
+      const within = T.ai === 'melee' || T.ai === 'warden' ? Math.abs(U.angleDiff(this.face, ang)) < 1.3 : true;
       if (within && P.hurt(this.dmg, ang, T.heavy ? 8 : 4, this)) this.hitDone = true;
     }
     if (this.st >= (this.atkDur || 0.3)) { this.state = 'recover'; this.st = 0; this.recT = T.heavy ? 0.8 : 0.5; this.cd = U.rand(1.0, 1.8); }
   }
+
+  summonUndead(n) {
+    GameAudio.play('bossRoar', { pitch: 0.6 }); FX.flash('#b46aff', 0.2);
+    UI.toast(this.name + ' raises the dead!', '#d0a0ff');
+    for (let i = 0; i < n; i++) {
+      const [x, y] = Game.map.findEmpty(this.x, this.y, 4);
+      const e = new Enemy(i % 3 === 2 ? 'skeleton_archer' : 'skeleton', x, y, Math.max(1, this.lvl - 1));
+      e.state = 'chase'; Game.map.entities.push(e);
+      FX.burst(x, y, 2, 14, { col: ['#e8e0cc', '#b46aff', '#5a5470'], sp: 2, vz: 80 }); FX.ring(x, y, 14, '#b46aff', 0.4, 2);
+    }
+  }
+  light() { const L = this.T.light; return L && !this.dead ? { x: this.x, y: this.y, z: this.gz + this.z + 6, r: L.r, col: L.col, a: L.a } : null; }
 
   // ------------------------------------------------------------ boss
   bossThink(dt, map, P, dist, toP) {
@@ -896,7 +1021,9 @@ class Enemy extends Entity {
     Pickup.coins(this.x, this.y, Math.round(g));
     for (const id in T.loot) if (Math.random() < T.loot[id]) Pickup.drop(this.x, this.y, Items.make(id));
     if (Math.random() < (T.lootRoll || 0.06)) Pickup.drop(this.x, this.y, Items.rollLoot(this.lvl, 0));
-    Quests.emit('kill', { type: this.type, map: Game.map.id, camp: !!(this.spawner && this.spawner.camp) });
+    const kw = Game.weapon();
+    Quests.emit('kill', { type: this.type, map: Game.map.id, camp: !!(this.spawner && this.spawner.camp), undead: !!T.undead, bow: !!(kw && (kw.cls === 'bow' || kw.cls === 'crossbow')) });
+    if (T.miniboss) { UI.bossBar(null); if (T.music) GameAudio.setMusic(Game.map.env.music); Game.setFlag('slain_' + this.type); if (Math.random() < 0.35) Pickup.drop(this.x, this.y, Items.rollUnique(Game.pd.level + 1) || Items.rollLoot(this.lvl + 1, 1)); }
     Game.onEnemyDeath(this);
     Game.pd.kills[this.type] = (Game.pd.kills[this.type] || 0) + 1;
     if (this.spawner) this.spawner.alive = this.spawner.alive.filter((e) => e !== this);
@@ -926,6 +1053,17 @@ class Enemy extends Entity {
       Sprites.blit(ctx, Sprites.bat(T.pal, Math.floor(this.t * 12) % 3), X, Yz, flip, flash, alpha);
     } else if (T.ai === 'spore') {
       Sprites.blit(ctx, Sprites.shroom(T.pal, this.state === 'windup' ? 'atk' : anim, frame), X, Yz, flip, flash, alpha);
+    } else if (T.ai === 'wisp') {
+      const p = T.pal, t = this.t;
+      const charge = this.state === 'windup' ? 1.5 : 1;
+      for (let k = 5; k >= 1; k--) { ctx.globalAlpha = 0.18 * (6 - k) / 5; Px.ellipse(ctx, X - Math.cos(this.face) * k * 1.4, Yz - 6 + k * 1.6 + Math.sin(t * 6 + k) * 1, 3.2 - k * 0.4, 3 - k * 0.35, p[1]); }
+      ctx.globalAlpha = 1;
+      Px.ellipse(ctx, X, Yz - 7, 4.5 * charge, 5 * charge, flash || p[1]);
+      Px.ellipse(ctx, X - 0.5, Yz - 8, 3 * charge, 3.4 * charge, flash || p[2]);
+      Px.ellipse(ctx, X - 1, Yz - 9, 1.4, 1.6, p[3]);
+      const tip = Math.round(Math.sin(t * 10) * 1.5);
+      ctx.fillStyle = p[2]; ctx.fillRect(X - 1 + tip, Yz - 14, 2, 3); ctx.fillRect(X + tip, Yz - 16, 1, 2);
+      ctx.fillStyle = '#0a1030'; ctx.fillRect(X - 2, Yz - 8, 1, 2); ctx.fillRect(X + 1, Yz - 8, 1, 2);
     } else if (T.ai === 'boss') {
       const a = this.state === 'windup' ? 'atk' : anim;
       const f = this.state === 'windup' ? 0 : this.state === 'attack' ? 1 : frame;
@@ -961,6 +1099,7 @@ class Enemy extends Entity {
     ctx.save();
     ctx.translate(Math.round(X + (flip ? -4 : 4)), Math.round(Y - 8));
     ctx.rotate(ang + Math.PI / 4);
+    if (T.weaponScale) ctx.scale(T.weaponScale, T.weaponScale);
     ctx.drawImage(icon, -3, -12);
     ctx.restore();
   }
@@ -991,6 +1130,11 @@ class Projectile extends Entity {
   get kind() { return 'proj'; }
   update(dt, map) {
     this.t += dt; this.life -= dt;
+    if (this.pk === 'soul') {
+      const Pl = Game.player, want = Math.atan2(Pl.y - this.y, Pl.x - this.x);
+      this.ang += U.clamp(U.angleDiff(this.ang, want), -1.6 * dt, 1.6 * dt);
+      if (Math.random() < 0.5) FX.P('pix', this.x, this.y, this.z, { vz: 4, g: 0, life: 0.5, col: U.pick(['#b0e8ff', '#4aa8f0']), glow: true });
+    }
     this.x += Math.cos(this.ang) * this.spd * dt; this.y += Math.sin(this.ang) * this.spd * dt;
     if (this.pk === 'fireball') { if (Math.random() < 0.7) FX.ember(this.x, this.y, this.z); if (Math.random() < 0.3) FX.smoke(this.x, this.y, this.z, { size: 1.5, life: 0.6, a: 0.4, col: '#5a4a5a' }); }
     const P = Game.player;
@@ -1015,9 +1159,81 @@ class Projectile extends Entity {
     } else if (this.pk === 'fireball') {
       const f = Math.floor(this.t * 20) % 2;
       Px.ellipse(ctx, X, Yz, 4 + f, 4, '#ff5a1a'); Px.ellipse(ctx, X - 0.5, Yz - 0.5, 3, 3, '#ffb02a'); Px.ellipse(ctx, X - 1, Yz - 1, 1.5, 1.5, '#fff4c0');
+    } else if (this.pk === 'soul') {
+      const f = Math.floor(this.t * 16) % 2;
+      Px.ellipse(ctx, X, Yz, 3.5 + f, 3.5, '#4aa8f0'); Px.ellipse(ctx, X - 0.5, Yz - 0.5, 2.2, 2.2, '#b0e8ff'); ctx.fillStyle = '#ffffff'; ctx.fillRect(X - 1, Yz - 1, 1, 1);
     }
   }
+  light() { return this.pk === 'soul' ? { x: this.x, y: this.y, z: this.z, r: 34, col: '#4aa8f0', a: 0.8 } : null; }
   shadowSize() { return [3, 1.5]; }
+}
+
+// ============================================================ PLAYER PROJECTILES
+class Bolt extends Entity {
+  constructor(pk, x, y, ang, spd, m, owner, o = {}) {
+    super(x, y);
+    this.pk = pk; this.ang = ang; this.spd = spd; this.m = m;
+    this.gz = owner.gz; this.z = 11; this.r = pk === 'orb' ? 0.3 : 0.16; this.solid = false; this.height = 6;
+    this.pierce = o.pierce || 0; this.maxDist = o.range || 8; this.dist = 0; this.power = !!o.power;
+    this.hit = new Set(); this.cols = Game.elemCols(); this.aoe = m.aoe || 0;
+  }
+  get kind() { return 'proj'; }
+  update(dt, map) {
+    this.t += dt;
+    const step = this.spd * dt;
+    this.x += Math.cos(this.ang) * step; this.y += Math.sin(this.ang) * step; this.dist += step;
+    const c = this.cols;
+    if (this.pk === 'magic' || this.pk === 'orb') { if (Math.random() < 0.8) FX.P('pix', this.x - Math.cos(this.ang) * 0.2, this.y - Math.sin(this.ang) * 0.2, this.z + U.rand(-2, 2), { vz: U.rand(-5, 5), g: 0, life: 0.35, col: U.pick(c), glow: true, size: this.pk === 'orb' ? 2 : 1 }); }
+    else if (this.power || Math.random() < 0.25) FX.P('pix', this.x, this.y, this.z, { g: 0, life: 0.25, col: this.power ? c[1] : c[2], glow: this.power });
+    for (const e of map.entities) {
+      if (!(e instanceof Enemy) || e.dead || this.hit.has(e)) continue;
+      if (Math.hypot(e.x - this.x, e.y - this.y) > e.r + this.r + 0.12) continue;
+      this.hit.add(e);
+      if (this.aoe) { this.explode(map); return; }
+      Combat.playerHits(e, this.m, this.ang, true);
+      FX.sparks(this.x, this.y, this.z, this.ang + Math.PI, 5, [c[2], c[1]], 1.0, 5);
+      if (--this.pierce < 0) { this.remove = true; return; }
+    }
+    for (const p of map.props) {
+      if (!(p.def.breakable || p.hits !== undefined || p.mine) || this.hit.has(p)) continue;
+      if (Math.abs(p.x - this.x) > 0.5 || Math.abs(p.y - this.y) > 0.5) continue;
+      this.hit.add(p); Combat.hitProp(p, this.ang);
+      if (!this.aoe) { this.remove = true; return; }
+    }
+    if (map.solidAt(this.x, this.y) || this.dist > this.maxDist) {
+      if (this.aoe) { this.explode(map); return; }
+      this.remove = true;
+      FX.burst(this.x, this.y, this.z, 4, { col: this.pk === 'magic' ? c : ['#a07a4a', '#d8c8a0'], sp: 1.5, vz: 40, glow: this.pk === 'magic' });
+    }
+  }
+  explode(map) {
+    this.remove = true;
+    const c = this.cols, R = this.aoe;
+    FX.ring(this.x, this.y, R * 18, c[1], 0.4, 3); FX.ring(this.x, this.y, R * 10, c[2], 0.3, 2); FX.flash(c[1], 0.1); FX.shake(3.5, 0.18);
+    for (let k = 0; k < 24; k++) { const a = Math.random() * U.TAU; FX.P('ember', this.x, this.y, this.z, { vx: Math.cos(a) * 5, vy: Math.sin(a) * 5, vz: U.rand(20, 80), g: 80, drag: 2.5, life: 0.6, col: U.pick(c), glow: true }); }
+    GameAudio.play('explosion', { vol: 0.6 });
+    for (const e of map.entities) if (e instanceof Enemy && !e.dead && Math.hypot(e.x - this.x, e.y - this.y) < R + e.r) Combat.playerHits(e, this.m, Math.atan2(e.y - this.y, e.x - this.x), true);
+  }
+  draw(ctx, X, Y) {
+    const Yz = Y - this.z, c = this.cols;
+    const a = screenAngle(this.ang), dx = Math.cos(a), dy = Math.sin(a);
+    if (this.pk === 'arrow' || this.pk === 'bolt') {
+      const L = this.pk === 'bolt' ? 5 : 6;
+      if (this.power) { ctx.globalAlpha = 0.5; Px.line(ctx, X - dx * 14, Yz - dy * 14, X, Yz, c[1]); ctx.globalAlpha = 1; }
+      Px.line(ctx, X - dx * L, Yz - dy * L, X + dx * 3, Yz + dy * 3, this.pk === 'bolt' ? '#4a3a2a' : '#8a5a32');
+      if (this.pk === 'bolt') Px.line(ctx, X - dx * L, Yz - dy * L + 1, X + dx * 3, Yz + dy * 3 + 1, '#2a1a10');
+      ctx.fillStyle = this.m.proj && this.power ? c[2] : '#e8ecf4'; ctx.fillRect(Math.round(X + dx * 3), Math.round(Yz + dy * 3), 2, 1);
+      ctx.fillStyle = '#f4f0e8'; ctx.fillRect(Math.round(X - dx * L), Math.round(Yz - dy * L) - 1, 1, 3);
+    } else if (this.pk === 'magic') {
+      const f = Math.floor(this.t * 20) % 2;
+      Px.ellipse(ctx, X, Yz, 2.5 + f, 2.5, c[0]); Px.ellipse(ctx, X, Yz, 1.8, 1.8, c[1]); ctx.fillStyle = c[2]; ctx.fillRect(X - 1, Yz - 1, 2, 2);
+    } else if (this.pk === 'orb') {
+      const pulse = 1 + 0.2 * Math.sin(this.t * 25);
+      Px.ellipse(ctx, X, Yz, 5 * pulse, 5 * pulse, c[0]); Px.ellipse(ctx, X - 0.5, Yz - 0.5, 3.6 * pulse, 3.6 * pulse, c[1]); Px.ellipse(ctx, X - 1, Yz - 1, 1.8, 1.8, c[2]);
+    }
+  }
+  light() { return this.pk === 'magic' || this.pk === 'orb' || this.power ? { x: this.x, y: this.y, z: this.z, r: this.pk === 'orb' ? 50 : 30, col: this.cols[1], a: 0.85 } : null; }
+  shadowSize() { return [2, 1]; }
 }
 
 // ============================================================ PICKUPS
@@ -1295,10 +1511,15 @@ const Combat = {
       }
       if (elem === 'void') { Game.pd.hp = Math.min(S.maxHp, Game.pd.hp + elemDmg * 0.3); }
       if (elem === 'holy' && Math.random() < 0.25) { elemDmg *= 2; FX.ring(e.x, e.y, 18, '#ffe066', 0.3, 2); }
+      if (elem === 'holy' && e.T.undead) elemDmg *= 2;
     }
+    if (e.T.undead && elem !== 'holy' && w && w.cls === 'magic') elemDmg += S.dmg * 0.15;
     const total = Math.max(1, Math.round(dmg + elemDmg));
     const knock = (m.knock || 3) * (1 + (S.knock || 0));
+    const wasDead = e.dead;
     e.hurt(total, ang, knock, false, crit);
+    if (w && w.proc) Combat.proc(w.proc, e, total, m, crit, ang);
+    if (e.dead && !wasDead && w && w.proc) Combat.onKill(w.proc, e);
     if (m.stun || S.stun) { if (!e.T.boss) e.stun = Math.max(e.stun, (m.stun || 0) + (S.stun || 0) * 0.3); }
     if (S.lifesteal) Game.pd.hp = Math.min(S.maxHp, Game.pd.hp + total * S.lifesteal);
     // juice
@@ -1310,6 +1531,49 @@ const Combat = {
     Game.hitstop(crit ? 0.085 : m.kind === 'slam' ? 0.07 : skill ? 0.025 : 0.05);
     GameAudio.play('hit', { crit, pitch: U.rand(0.9, 1.1) });
     if (e.T.heavy || e.T.boss) GameAudio.play('hitMetal', { vol: 0.4 });
+  },
+  proc(id, e, dmg, m, crit, ang) {
+    const map = Game.map;
+    const near = (src, r, n) => map.entities.filter((o) => o instanceof Enemy && !o.dead && o !== src && Math.hypot(o.x - src.x, o.y - src.y) < r).sort((p, q) => Math.hypot(p.x - src.x, p.y - src.y) - Math.hypot(q.x - src.x, q.y - src.y)).slice(0, n);
+    if (id === 'freeze' && !e.dead && !e.T.boss && Math.random() < 0.2) {
+      e.stun = Math.max(e.stun, 1.2); e.slow = 3;
+      FX.text(e.x, e.y, e.height + 14, 'FROZEN', '#a6ecff');
+      FX.burst(e.x, e.y, e.height * 0.5, 12, { col: ['#ffffff', '#a6ecff', '#6ad8ff'], glow: true, sp: 2.5, vz: 60 });
+      GameAudio.play('shatter', { vol: 0.4, pitch: 1.4 });
+    }
+    if (id === 'thunder' && (m.kind === 'slam' || m.charged || crit)) {
+      for (const o of near(e, 4.5, 3)) { Combat.lightning(e, o); o.hurt(Math.round(dmg * 0.6), Math.atan2(o.y - e.y, o.x - e.x), 3); FX.text(o.x, o.y, o.height + 6, Math.round(dmg * 0.6), '#c0a0ff'); }
+      FX.flash('#c0a0ff', 0.12);
+    }
+    if (id === 'chain' && Math.random() < 0.35) {
+      const o = near(e, 4, 1)[0];
+      if (o) { Combat.lightning(e, o); o.hurt(Math.round(dmg * 0.7), Math.atan2(o.y - e.y, o.x - e.x), 2); FX.text(o.x, o.y, o.height + 6, Math.round(dmg * 0.7), '#c0a0ff'); }
+    }
+    if (id === 'starfall' && crit) {
+      const tx = e.x, ty = e.y;
+      for (let k = 0; k < 14; k++) FX.P('spark', tx + U.rand(-0.2, 0.2), ty + U.rand(-0.2, 0.2), 90 - k * 6, { vx: 0, vy: 0, vz: -260, g: 0, life: 0.3, col: U.pick(['#ffffff', '#ffe066', '#fff4c0']), glow: true });
+      setTimeout(() => {
+        FX.ring(tx, ty, 34, '#ffe066', 0.4, 3); FX.ring(tx, ty, 20, '#ffffff', 0.3, 2); FX.flash('#fff4c0', 0.18); FX.shake(4, 0.18);
+        for (let k = 0; k < 16; k++) FX.star(tx + U.rand(-0.8, 0.8), ty + U.rand(-0.8, 0.8), U.rand(2, 18), '#ffe066', 0.6, 3);
+        GameAudio.play('explosion', { pitch: 1.5, vol: 0.6 });
+        for (const o of map.entities) if (o instanceof Enemy && !o.dead && Math.hypot(o.x - tx, o.y - ty) < 1.8 + o.r) { const d2 = Math.round(dmg * 1.2); o.hurt(d2, Math.atan2(o.y - ty, o.x - tx), 5); FX.text(o.x, o.y, o.height + 10, d2, '#ffe066', { scale: 1 }); }
+      }, 220);
+    }
+  },
+  onKill(id, e) {
+    const P = Game.player, pd = Game.pd, S = Game.stats;
+    if (id === 'explode') {
+      FX.ring(e.x, e.y, 30, '#ff8a2a', 0.4, 3); FX.scorch(e.x, e.y, 1.2); FX.shake(3.5, 0.18);
+      for (let k = 0; k < 24; k++) { const a = Math.random() * U.TAU; FX.P('ember', e.x, e.y, 8, { vx: Math.cos(a) * 5, vy: Math.sin(a) * 5, vz: U.rand(30, 90), g: 80, drag: 2, life: 0.7, col: U.pick(['#ffe066', '#ff8a2a', '#ff5a1a']), glow: true }); }
+      GameAudio.play('explosion', { vol: 0.55 });
+      setTimeout(() => { for (const o of Game.map.entities) if (o instanceof Enemy && !o.dead && Math.hypot(o.x - e.x, o.y - e.y) < 1.8 + o.r) { const d = Math.round(S.dmg * 0.9); o.hurt(d, Math.atan2(o.y - e.y, o.x - e.x), 6); o.burn = 3; o.burnDps = S.dmg * 0.2; FX.text(o.x, o.y, o.height + 6, d, '#ff8a2a'); } }, 60);
+    }
+    if (id === 'healkill') { const h = Math.round(S.maxHp * 0.06); pd.hp = Math.min(S.maxHp, pd.hp + h); FX.text(P.x, P.y, 30, '+' + h, '#5ee86a'); FX.ring(P.x, P.y, 14, '#ffe066', 0.3, 1); }
+    if (id === 'soul') {
+      pd.st = Math.min(S.maxSt, pd.st + 15); pd.hp = Math.min(S.maxHp, pd.hp + S.maxHp * 0.04);
+      for (let k = 0; k < 6; k++) FX.P('spark', e.x + U.rand(-0.3, 0.3), e.y + U.rand(-0.3, 0.3), 12, { vx: (P.x - e.x) * 2.5, vy: (P.y - e.y) * 2.5, vz: 10, g: 0, life: 0.4, col: '#d04ad0', glow: true });
+    }
+    if (id === 'midas') Pickup.coins(e.x, e.y, U.randInt(3, 9) + Game.pd.level);
   },
   lightning(a, b) {
     const n = 8;
@@ -1341,8 +1605,16 @@ const Combat = {
       FX.burst(p.x, p.y, 8, 5, { col: ['#675e82', '#8a82a6'], sp: 2, vz: 80 });
       Game.hitstop(0.04);
       if (p.hits >= 3) {
-        const item = Items.make(p.mine, U.randInt(1, 2));
+        const item = Items.make(p.mine, p.mine.startsWith('gem') ? 1 : U.randInt(1, 2));
         Pickup.drop(p.x, p.y, item);
+        if (p.type.startsWith('crystal')) {
+          if (Math.random() < 0.6) Pickup.drop(p.x, p.y, Items.make('crystal'));
+          FX.burst(p.x, p.y, 10, 26, { col: [p.def.light ? p.def.light.color : '#6ad8ff', '#ffffff'], glow: true, sp: 3.5, vz: 110, life: 0.9 });
+          FX.ring(p.x, p.y, 20, '#ffffff', 0.3, 2); GameAudio.play('shatter'); FX.shake(3, 0.15);
+          map.removeProp(p);
+          return;
+        }
+        p.origType = p.origType || p.type; p.origMine = p.origMine || p.mine;
         map.replaceProp(p, 'bigrock');
         p.mine = null; p.hits = undefined;
         p.regrow = 120;

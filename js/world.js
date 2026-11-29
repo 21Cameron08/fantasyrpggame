@@ -494,10 +494,11 @@ const Render = (() => {
   }
 
   // ------------------------------------------------------ flames
-  function drawFlame(ctx, X, Y, size, time, seed) {
+  function drawFlame(ctx, X, Y, size, time, seed, cols) {
     const s = size;
     const f = (k) => Math.sin(time * 14 + seed + k * 2.1) * 0.5 + Math.sin(time * 23 + seed * 1.7 + k) * 0.5;
-    const layers = [['#c42a1a', 1], ['#ff6a1a', 0.8], ['#ffb02a', 0.58], ['#fff4a0', 0.32]];
+    const C = cols || ['#c42a1a', '#ff6a1a', '#ffb02a', '#fff4a0'];
+    const layers = [[C[0], 1], [C[1], 0.8], [C[2], 0.58], [C[3], 0.32]];
     for (const [col, k] of layers) {
       const h = (9 + f(k) * 2) * s * k + 2;
       const w = 5 * s * k + 1;

@@ -102,6 +102,11 @@ const Sprites = (() => {
       R(tx + 1, torsoTop + 1 + breath, torsoW - 2, 1, topD);
       if (L.plate) { R(tx - 1, torsoTop + breath, 2, 2, topL); R(tx + torsoW - 1, torsoTop + breath, 2, 2, topL); }
     }
+    if (L.bones && !L.plate) {
+      const ribD = U.shade(L.top, -0.45);
+      for (let r = 1; r < torsoH - 1; r += 2) R(tx + 1, torsoTop + r + breath, torsoW - 2, 1, ribD);
+      R(tx + Math.floor(torsoW / 2), torsoTop + breath, 1, torsoH - 1, U.shade(L.top, 0.15));
+    }
     // belt
     R(tx, -legH - 1 + bob, torsoW, 1, L.belt);
     if (!back) R(tx + 3, -legH - 1 + bob, 1, 1, '#ffd34a');
@@ -143,7 +148,14 @@ const Sprites = (() => {
     R(hx, hy + 1, headW, headH - 2, L.skin);
     R(hx + headW - 1, hy + 1, 1, headH - 2, skinD);
     R(hx + 1, hy + headH - 1, headW - 2, 1, skinD);
-    if (!back) {
+    if (!back && L.bones) {
+      // skull: dark sockets with glowing pupils, nasal hole, teeth
+      R(hx + 3, hy + 3, 2, 2, '#1a1022'); R(hx + 6, hy + 3, 2, 2, '#1a1022');
+      R(hx + 3, hy + 4, 1, 1, L.eyes); R(hx + 6, hy + 4, 1, 1, L.eyes);
+      R(hx + 5, hy + 5, 1, 1, '#3a2a3a');
+      R(hx + 3, hy + 6, 5, 1, '#3a2a3a'); R(hx + 4, hy + 6, 1, 1, '#fffbe8'); R(hx + 6, hy + 6, 1, 1, '#fffbe8');
+      R(hx + 2, hy + 1, 2, 1, '#fffbe8');
+    } else if (!back) {
       // face
       if (gob) {
         R(hx + 4, hy + 3, 2, 2, L.eyes === '#1a1022' ? '#ffe066' : L.eyes); R(hx + 5, hy + 4, 1, 1, '#1a1022');

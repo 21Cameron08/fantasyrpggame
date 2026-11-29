@@ -62,6 +62,37 @@ const Items = (() => {
       { kind: 'arc', arc: 180, dir: -1, dur: 0.09, wind: 0.03, rec: 0.12, dmg: 1.0, lunge: 0.35, knock: 2 },
       { kind: 'dashslash', dur: 0.12, wind: 0.14, rec: 0.25, dmg: 2.0, lunge: 3.2, knock: 4 },
     ],
+    // ranged: 'shoot' fires arrows/bolts, 'cast' fires magic; the 3rd hit is a special volley / blast
+    bow: [
+      { kind: 'shoot', proj: 'arrow', dur: 0.05, wind: 0.1, rec: 0.16, dmg: 1.0, speed: 15, knock: 2 },
+      { kind: 'shoot', proj: 'arrow', dur: 0.05, wind: 0.08, rec: 0.16, dmg: 1.0, speed: 15, knock: 2 },
+      { kind: 'shoot', proj: 'arrow', dur: 0.06, wind: 0.14, rec: 0.3, dmg: 0.85, speed: 16, knock: 3, multi: 3, spread: 0.2 },
+    ],
+    crossbow: [
+      { kind: 'shoot', proj: 'bolt', dur: 0.05, wind: 0.18, rec: 0.34, dmg: 1.0, speed: 19, knock: 5, pierce: 1 },
+      { kind: 'shoot', proj: 'bolt', dur: 0.05, wind: 0.18, rec: 0.34, dmg: 1.0, speed: 19, knock: 5, pierce: 1 },
+      { kind: 'shoot', proj: 'bolt', dur: 0.06, wind: 0.24, rec: 0.42, dmg: 0.9, speed: 19, knock: 6, pierce: 2, multi: 2, spread: 0.08 },
+    ],
+    magic: [
+      { kind: 'cast', proj: 'magic', dur: 0.06, wind: 0.1, rec: 0.2, dmg: 1.0, speed: 10, knock: 3 },
+      { kind: 'cast', proj: 'magic', dur: 0.06, wind: 0.1, rec: 0.2, dmg: 1.0, speed: 10, knock: 3 },
+      { kind: 'cast', proj: 'orb', dur: 0.08, wind: 0.2, rec: 0.36, dmg: 1.8, speed: 7, knock: 7, aoe: 1.7 },
+    ],
+  };
+  const RANGED = { bow: 1, crossbow: 1, magic: 1 };
+
+  // special powers carried by legendary weapons
+  const PROCS = {
+    freeze: { name: 'Glacial', desc: '20% chance on hit to freeze a foe solid.' },
+    thunder: { name: 'Thunderous', desc: 'Slams, charged attacks and crits call chain lightning.' },
+    chain: { name: 'Arcing', desc: '35% chance on hit to arc lightning to a nearby foe.' },
+    starfall: { name: 'Starcalled', desc: 'Critical hits call down a falling star.' },
+    explode: { name: 'Volatile', desc: 'Foes you slay explode in flames.' },
+    healkill: { name: 'Lifebound', desc: 'Slaying a foe restores 6% health.' },
+    soul: { name: 'Soul-eating', desc: 'Slaying a foe restores stamina and health.' },
+    midas: { name: 'Gilded', desc: 'Slain foes drop extra gold.' },
+    quake: { name: 'Earthshaking', desc: 'Slams send out a damaging shockwave.' },
+    pierce: { name: 'Piercing', desc: 'Projectiles pierce through 2 extra foes.' },
   };
 
   const WTYPES = {
@@ -81,8 +112,29 @@ const Items = (() => {
     scythe: { name: 'Scythe', cls: 'polearm', dmg: 17, spd: 0.8, reach: 1.9, crit: 0.1, scale: 1.4 },
     club: { name: 'Club', cls: 'blunt', dmg: 8, spd: 0.95, reach: 1.05, crit: 0.03, scale: 0.95 },
     cleaver: { name: 'Cleaver', cls: 'blade', dmg: 12, spd: 1.0, reach: 1.1, crit: 0.06, scale: 0.95 },
-    staff: { name: 'Staff', cls: 'polearm', dmg: 9, spd: 1.05, reach: 1.8, crit: 0.05, scale: 1.3 },
+    staff: { name: 'Staff', cls: 'magic', dmg: 10, spd: 1.0, reach: 1.3, range: 7, crit: 0.06, scale: 1.3 },
     ladle: { name: 'Ladle', cls: 'blunt', dmg: 7, spd: 1.2, reach: 1.0, crit: 0.1, scale: 0.9 },
+    // ---- new weapon types
+    bow: { name: 'Shortbow', cls: 'bow', dmg: 8, spd: 1.15, reach: 1.1, range: 8, crit: 0.1, scale: 1.0 },
+    longbow: { name: 'Longbow', cls: 'bow', dmg: 11, spd: 0.9, reach: 1.1, range: 10, crit: 0.12, scale: 1.15 },
+    crossbow: { name: 'Crossbow', cls: 'crossbow', dmg: 16, spd: 0.85, reach: 1.1, range: 10, crit: 0.08, scale: 1.0 },
+    wand: { name: 'Wand', cls: 'magic', dmg: 7, spd: 1.35, reach: 1.0, range: 7, crit: 0.08, scale: 0.8 },
+    trident: { name: 'Trident', cls: 'thrust', dmg: 14, spd: 0.95, reach: 2.0, crit: 0.07, scale: 1.3 },
+    flail: { name: 'Flail', cls: 'heavy', dmg: 18, spd: 0.75, reach: 1.45, crit: 0.06, scale: 1.1 },
+    glaive: { name: 'Glaive', cls: 'polearm', dmg: 17, spd: 0.82, reach: 2.0, crit: 0.09, scale: 1.35 },
+    // ---- named variants (reuse an icon shape, different stats)
+    claymore: { name: 'Claymore', icon: 'greatsword', cls: 'heavy', dmg: 23, spd: 0.64, reach: 1.75, crit: 0.06, scale: 1.45 },
+    scimitar: { name: 'Scimitar', icon: 'saber', cls: 'quick', dmg: 9, spd: 1.35, reach: 1.15, crit: 0.12, scale: 1.0 },
+    falchion: { name: 'Falchion', icon: 'cleaver', cls: 'blade', dmg: 14, spd: 0.95, reach: 1.2, crit: 0.07, scale: 1.05 },
+    nodachi: { name: 'Nodachi', icon: 'katana', cls: 'iai', dmg: 16, spd: 0.9, reach: 1.6, crit: 0.12, scale: 1.35 },
+    estoc: { name: 'Estoc', icon: 'rapier', cls: 'thrust', dmg: 12, spd: 1.15, reach: 1.7, crit: 0.16, scale: 1.15 },
+    kukri: { name: 'Kukri', icon: 'dagger', cls: 'quick', dmg: 8, spd: 1.45, reach: 1.0, crit: 0.18, scale: 0.85 },
+    hatchet: { name: 'Hatchet', icon: 'axe', cls: 'quick', dmg: 9, spd: 1.3, reach: 1.05, crit: 0.1, scale: 0.85 },
+    maul: { name: 'Maul', icon: 'warhammer', cls: 'heavy', dmg: 28, spd: 0.52, reach: 1.5, crit: 0.04, scale: 1.45 },
+    morningstar: { name: 'Morningstar', icon: 'mace', cls: 'blunt', dmg: 15, spd: 0.88, reach: 1.2, crit: 0.06, scale: 1.1 },
+    pike: { name: 'Pike', icon: 'spear', cls: 'thrust', dmg: 15, spd: 0.85, reach: 2.4, crit: 0.06, scale: 1.5 },
+    bardiche: { name: 'Bardiche', icon: 'halberd', cls: 'heavy', dmg: 21, spd: 0.7, reach: 1.9, crit: 0.07, scale: 1.4 },
+    reaper: { name: 'Reaper', icon: 'scythe', cls: 'heavy', dmg: 22, spd: 0.68, reach: 2.0, crit: 0.12, scale: 1.5 },
   };
 
   const MATS = [
@@ -133,6 +185,12 @@ const Items = (() => {
     { id: 'vital', name: 'Vital', w: 8, for: 'armor', s: { hp: [8, 20] } },
     { id: 'nimble', name: 'Nimble', w: 6, for: 'armor', s: { move: [0.03, 0.07] } },
     { id: 'lucky', name: 'Lucky', w: 4, for: 'any', s: { gold: [0.1, 0.3] } },
+    { id: 'ancient', name: 'Ancient', w: 3, for: 'weapon', s: { dmgPct: [0.12, 0.25], crit: [0.03, 0.06] } },
+    { id: 'savage', name: 'Savage', w: 5, for: 'weapon', s: { dmgPct: [0.06, 0.14], critDmg: [0.2, 0.45] } },
+    { id: 'runed', name: 'Runed', w: 5, for: 'weapon', s: { spdPct: [0.05, 0.1], crit: [0.02, 0.05] } },
+    { id: 'cursed', name: 'Cursed', w: 2, for: 'weapon', s: { dmgPct: [0.3, 0.45], hp: [-20, -10] } },
+    { id: 'gilded', name: 'Gilded', w: 3, for: 'any', s: { gold: [0.2, 0.4] } },
+    { id: 'warded', name: 'Warded', w: 6, for: 'armor', s: { armorPct: [0.1, 0.2], hp: [5, 12] } },
     { id: 'blessed', name: 'Blessed', w: 4, for: 'any', s: { regen: [0.4, 1.2] } },
   ];
   const SUFFIX = [
@@ -147,6 +205,10 @@ const Items = (() => {
     { id: 'bear', name: 'of the Bear', w: 8, for: 'any', s: { vit: [1, 4] } },
     { id: 'owl', name: 'of the Owl', w: 8, for: 'any', s: { spi: [1, 4] } },
     { id: 'thorns', name: 'of Thorns', w: 4, for: 'armor', s: { thorns: [3, 9] } },
+    { id: 'hunt', name: 'of the Hunt', w: 5, for: 'any', s: { crit: [0.03, 0.06], move: [0.02, 0.05] } },
+    { id: 'titan', name: 'of the Titan', w: 4, for: 'any', s: { str: [1, 3], vit: [1, 3] } },
+    { id: 'haste', name: 'of Haste', w: 4, for: 'weapon', s: { spdPct: [0.08, 0.15], move: [0.02, 0.04] } },
+    { id: 'leech', name: 'of the Leech', w: 3, for: 'weapon', s: { lifesteal: [0.02, 0.05] } },
   ];
 
   // ---------------------------------------------------------------- statics
@@ -162,6 +224,8 @@ const Items = (() => {
     meat: { kind: 'consumable', name: 'Roast Haunch', icon: { kind: 'item', id: 'meat' }, value: 14, stack: 20, use: { heal: 0.3, eat: true }, desc: 'Charred perfectly by Bogwort.' },
     pie: { kind: 'consumable', name: 'Berry Pie', icon: { kind: 'item', id: 'pie' }, value: 18, stack: 10, use: { heal: 0.35, eat: true, buff: { id: 'cozy', name: 'Cozy', dur: 60, regen: 1 } }, desc: 'Grandma Ada\'s recipe. Warm and cozy.' },
     stew: { kind: 'consumable', name: "Bogwort's Glowcap Stew", icon: { kind: 'item', id: 'stew' }, value: 40, stack: 10, rarity: 1, use: { heal: 0.5, eat: true, buff: { id: 'stew', name: 'Well Fed', dur: 120, regen: 2, hpPct: 0.1 } }, desc: 'It glows. It is delicious. Do not ask what is in it.' },
+    hearth_pie: { kind: 'consumable', name: "Ada's Hearth Pie", icon: { kind: 'item', id: 'pie' }, value: 60, stack: 10, rarity: 2, use: { heal: 0.6, eat: true, buff: { id: 'hearthpie', name: 'Hearth-Warmed', dur: 240, regen: 2, hpPct: 0.15, dmgPct: 0.05 } }, desc: "Tomas's favorite. Heals, and keeps you warm for four whole minutes." },
+    slime_jelly: { kind: 'consumable', name: 'Slime Jelly Surprise', icon: { kind: 'item', id: 'slime_gel' }, value: 30, stack: 10, rarity: 1, use: { heal: 0.25, eat: true, buff: { id: 'bouncy', name: 'Bouncy', dur: 90, move: 0.12, stamRegen: 0.4 } }, desc: "Bogwort's newest dessert. It wobbles. It is surprisingly good. +12% move speed." },
     grog: { kind: 'consumable', name: 'Goblin Grog', icon: { kind: 'item', id: 'grog' }, value: 12, stack: 10, use: { eat: true, buff: { id: 'grog', name: 'Grog Courage', dur: 45, spdPct: 0.15, dmgPct: 0.1 } }, desc: '+15% attack speed, +10% damage. The world may wobble.' },
     // materials
     iron_ore: { kind: 'material', name: 'Iron Ore', icon: { kind: 'item', id: 'iron_ore' }, value: 8, stack: 99, desc: 'Lumpy, reddish ore. A smith would want this.' },
@@ -184,6 +248,8 @@ const Items = (() => {
     cat: { kind: 'quest', name: 'Mittens', icon: { kind: 'item', id: 'cat' }, value: 0, stack: 1, rarity: 1, desc: 'A grumpy grey cat. Purrs when scratched behind the ears.' },
     lute_string: { kind: 'quest', name: 'Silver Lute String', icon: { kind: 'item', id: 'lute_string' }, value: 0, stack: 5, desc: 'Fizzwick\'s precious lute strings.' },
     cave_key: { kind: 'quest', name: 'Rotfang Den Key', icon: { kind: 'item', id: 'key' }, value: 0, stack: 1, rarity: 2, desc: 'A crude bone key, carved with a fang.' },
+    gutz_banner: { kind: 'quest', name: "Gutz's Clan Banner", icon: { kind: 'item', id: 'scroll' }, value: 0, stack: 1, rarity: 1, desc: 'Faded red cloth, stitched by a goblin mother long ago.' },
+    pib_map: { kind: 'quest', name: "Pib's Treasure Map", icon: { kind: 'item', id: 'map' }, value: 0, stack: 1, desc: 'A big red X next to the old ruins. Smells like Rotfang.' },
     totem_shard: { kind: 'quest', name: 'Totem Shard', icon: { kind: 'item', id: 'totem_shard' }, value: 0, stack: 10, desc: 'A splinter of a Rotfang war-totem.' },
   };
 
@@ -196,8 +262,33 @@ const Items = (() => {
     stormcaller: { type: 'halberd', name: 'Stormcaller', lvl: 10, rarity: 4, mat: 'silver', elem: 'storm', stats: { dmgPct: 0.4, knock: 0.6, spi: 4 }, flavor: 'Thunder follows wherever it points.' },
     hollowbane: { type: 'greatsword', name: 'Hollowbane', lvl: 12, rarity: 4, mat: 'celestial', elem: 'holy', stats: { dmgPct: 0.6, lifesteal: 0.04, vit: 4 }, flavor: 'Made for one purpose.' },
     whisperfang: { type: 'dagger', name: 'Whisperfang', lvl: 4, rarity: 3, mat: 'obsidian', elem: 'void', stats: { crit: 0.15, critDmg: 0.8 }, flavor: 'Quiet as a held breath.' },
-    pibs_pan: { type: 'club', name: "Pib's Frying Pan", lvl: 2, rarity: 2, mat: 'iron', elem: 'none', stats: { knock: 1.0, stun: 0.5, dmgPct: 0.15 }, flavor: 'CLANG.', icon: 'mace' },
+    pibs_pan: { type: 'club', name: "Pib's Frying Pan", lvl: 2, rarity: 3, mat: 'iron', elem: 'none', stats: { knock: 1.0, stun: 0.5, dmgPct: 0.2 }, flavor: 'CLANG.', icon: 'mace', proc: 'midas' },
+    // ---- quest rewards
+    rowans_longbow: { type: 'longbow', name: "Rowan's Longbow", lvl: 4, rarity: 3, mat: 'steel', elem: 'none', stats: { dmgPct: 0.25, crit: 0.08, agi: 2 }, flavor: 'Thirty years on the north wall. Never missed a wolf.', proc: 'pierce' },
+    nettles_staff: { type: 'staff', name: "Nettle's Gnarled Staff", lvl: 3, rarity: 3, mat: 'goblin', elem: 'venom', stats: { dmgPct: 0.2, spi: 3, regen: 0.8 }, flavor: 'It hums when it is hungry. It is always hungry.' },
+    dawnbreaker: { type: 'morningstar', name: 'Dawnbreaker', lvl: 5, rarity: 4, mat: 'silver', elem: 'holy', stats: { dmgPct: 0.35, vit: 3, regen: 1 }, flavor: 'The chapel\'s last knight carried it into the dark. Now it carries you.', proc: 'healkill' },
+    grimtooth_fang: { type: 'kukri', name: "Grimtooth's Fang", lvl: 4, rarity: 3, mat: 'iron', elem: 'frost', stats: { crit: 0.1, critDmg: 0.5, lifesteal: 0.03 }, flavor: 'Still cold from the alpha\'s jaw.', proc: 'freeze' },
+    skullcrusher: { type: 'maul', name: 'Skullcrusher', lvl: 6, rarity: 3, mat: 'goblin', elem: 'none', stats: { dmgPct: 0.3, knock: 1.2, stun: 0.6 }, flavor: 'Mog named it after the only thing it is good at.', proc: 'quake' },
+    // ---- world legendaries (rare drops, chests, bosses)
+    starfall: { type: 'longbow', name: 'Starfall', lvl: 8, rarity: 4, mat: 'celestial', elem: 'holy', stats: { dmgPct: 0.4, crit: 0.12 }, flavor: 'Loose an arrow at night and the sky answers.', proc: 'starfall' },
+    whisperwind: { type: 'bow', name: 'Whisperwind', lvl: 6, rarity: 4, mat: 'mithril', elem: 'storm', stats: { spdPct: 0.25, agi: 4 }, flavor: 'Strung with a thread of a storm.', proc: 'chain' },
+    emberwand: { type: 'wand', name: 'Emberwand', lvl: 5, rarity: 4, mat: 'dragonbone', elem: 'fire', stats: { dmgPct: 0.35, spi: 3 }, flavor: 'Warm to the touch. Do not put it in your pocket.', proc: 'explode' },
+    frostbite: { type: 'dagger', name: 'Frostbite', lvl: 5, rarity: 4, mat: 'mithril', elem: 'frost', stats: { spdPct: 0.2, crit: 0.1 }, flavor: 'Breath fogs around its edge, even in summer.', proc: 'freeze' },
+    thunderclap: { type: 'warhammer', name: 'Thunderclap', lvl: 8, rarity: 4, mat: 'silver', elem: 'storm', stats: { dmgPct: 0.4, knock: 0.8 }, flavor: 'Every swing sounds like the end of the world.', proc: 'thunder' },
+    soulreaver: { type: 'reaper', name: 'Soulreaver', lvl: 10, rarity: 4, mat: 'obsidian', elem: 'void', stats: { dmgPct: 0.45, lifesteal: 0.05 }, flavor: 'It remembers every soul it has taken.', proc: 'soul' },
+    wyrmfang: { type: 'pike', name: 'Wyrmfang', lvl: 12, rarity: 4, mat: 'dragonbone', elem: 'fire', stats: { dmgPct: 0.5, crit: 0.08, str: 4 }, flavor: 'Carved from the tooth of a wyrm that burned a kingdom.', proc: 'explode' },
+    goblin_scepter: { type: 'staff', name: "The Goblin King's Scepter", lvl: 7, rarity: 4, mat: 'celestial', elem: 'fire', stats: { gold: 0.5, spi: 5 }, flavor: 'Every goblin bows to it. Even Grizzlewort. Briefly.', proc: 'midas' },
+    tidecaller: { type: 'trident', name: 'Tidecaller', lvl: 7, rarity: 4, mat: 'mithril', elem: 'frost', stats: { dmgPct: 0.35, knock: 0.6 }, flavor: 'Smells of a sea no one in Emberwick has seen.', proc: 'freeze' },
+    stormbreaker: { type: 'crossbow', name: 'Stormbreaker', lvl: 9, rarity: 4, mat: 'steel', elem: 'storm', stats: { dmgPct: 0.4, crit: 0.06 }, flavor: 'The bolts arrive before the thunder does.', proc: 'chain' },
+    moonflail: { type: 'flail', name: 'Lunar Flail', lvl: 6, rarity: 4, mat: 'silver', elem: 'holy', stats: { dmgPct: 0.35, critDmg: 0.4 }, flavor: 'Swings in slow, silver arcs, like the moon itself.', proc: 'starfall' },
+    hearthglaive: { type: 'glaive', name: 'Hearthglaive', lvl: 9, rarity: 4, mat: 'celestial', elem: 'fire', stats: { dmgPct: 0.4, regen: 1.2 }, flavor: 'Forged in the Hearthflame\'s second birth.', proc: 'explode' },
   };
+  // uniques that can drop in the world (quest rewards are excluded)
+  const DROP_UNIQUES = ['whisperfang', 'starfall', 'whisperwind', 'emberwand', 'frostbite', 'thunderclap', 'soulreaver', 'wyrmfang', 'goblin_scepter', 'tidecaller', 'stormbreaker', 'moonflail', 'hearthglaive', 'moonwhisper', 'stormcaller', 'hollowbane'];
+  function rollUnique(lvl) {
+    const ok = DROP_UNIQUES.filter((id) => UNIQUES[id].lvl <= lvl + 2);
+    return ok.length ? makeUnique(U.pick(ok)) : null;
+  }
 
   // ---------------------------------------------------------------- helpers
   let _uid = 1;
@@ -254,6 +345,7 @@ const Items = (() => {
       dmg: Math.round(T.dmg * mat.mult * R.mult * (1 + ilvl * 0.07) * 10) / 10,
       spd: T.spd, reach: T.reach, crit: T.crit, critDmg: 0,
     };
+    if (T.range) stats.range = T.range;
     let elem = 'none';
     const names = [];
     const affixes = [];
@@ -275,9 +367,11 @@ const Items = (() => {
     const item = {
       uid: newUid(), kind: 'weapon', slot: 'weapon', type: typeId, cls: T.cls, mat: mat.id, name: names.join(' '),
       rarity, lvl: ilvl, elem, stats, count: 1, maxStack: 1, scale: T.scale,
-      icon: { kind: 'weapon', type: typeId, palette: weaponIconPal(mat, elem) },
+      icon: { kind: 'weapon', type: T.icon || typeId, palette: weaponIconPal(mat, elem) },
       value: Math.round((10 + stats.dmg * 3) * (1 + rarity * 0.8)),
     };
+    // rare legendary rolls get a special power
+    if (rarity >= 4 && rng() < 0.5) { item.proc = U.pick(Object.keys(PROCS).filter((k) => k !== 'pierce' || RANGED[T.cls])); item.name = PROCS[item.proc].name + ' ' + item.name; }
     return item;
   }
 
@@ -285,13 +379,14 @@ const Items = (() => {
     const u = UNIQUES[id];
     const T = WTYPES[u.type];
     const mat = MATS.find((m) => m.id === u.mat);
-    const stats = { dmg: Math.round(T.dmg * mat.mult * RARITY[u.rarity].mult * (1 + u.lvl * 0.07) * 1.15 * 10) / 10, spd: T.spd, reach: T.reach, crit: T.crit };
+    const stats = { dmg: Math.round(T.dmg * mat.mult * RARITY[u.rarity].mult * (1 + u.lvl * 0.07) * 0.95 * 10) / 10, spd: T.spd, reach: T.reach, crit: T.crit };
+    if (T.range) stats.range = T.range;
     addStats(stats, u.stats);
     if (u.elem !== 'none') stats.elemDmg = Math.round(stats.dmg * 0.4 * 10) / 10;
     return {
       uid: newUid(), id, kind: 'weapon', slot: 'weapon', type: u.type, cls: T.cls, mat: mat.id, name: u.name, unique: true,
-      rarity: u.rarity, lvl: u.lvl, elem: u.elem, stats, count: 1, maxStack: 1, scale: T.scale, flavor: u.flavor,
-      icon: { kind: 'weapon', type: u.icon || u.type, palette: weaponIconPal(mat, u.elem) },
+      rarity: u.rarity, lvl: u.lvl, elem: u.elem, stats, count: 1, maxStack: 1, scale: T.scale, flavor: u.flavor, proc: u.proc,
+      icon: { kind: 'weapon', type: u.icon || T.icon || u.type, palette: weaponIconPal(mat, u.elem) },
       value: Math.round((40 + stats.dmg * 4) * (1 + u.rarity)),
     };
   }
@@ -354,6 +449,7 @@ const Items = (() => {
 
   // random loot drop
   function rollLoot(lvl, luck = 0, rng = Math.random) {
+    if (rng() < 0.012 * (1 + luck * 2)) { const u = rollUnique(lvl); if (u) return u; }
     const r = rng();
     if (r < 0.48) return genWeapon(lvl, { luck, rng });
     if (r < 0.88) return genArmor(lvl, { luck, rng });
@@ -367,7 +463,7 @@ const Items = (() => {
     if (item.kind === 'weapon') {
       L.push(['Damage', s.dmg.toFixed(1)]);
       L.push(['Speed', (s.spd).toFixed(2)]);
-      L.push(['Reach', s.reach.toFixed(1)]);
+      if (s.range) L.push(['Range', s.range.toFixed(0)]); else L.push(['Reach', s.reach.toFixed(1)]);
       L.push(['Crit', Math.round((s.crit || 0) * 100) + '%']);
       if (s.elemDmg) L.push([ELEMENTS[item.elem].name + ' dmg', '+' + s.elemDmg.toFixed(1), ELEMENTS[item.elem].glow]);
     }
@@ -406,5 +502,5 @@ const Items = (() => {
     return { weapon: sword, chest: tunic, feet: boots };
   }
 
-  return { RARITY, ELEMENTS, MOVES, WTYPES, MATS, ASTYLES, ASLOTS, STATIC, UNIQUES, make, makeUnique, genWeapon, genArmor, genTrinket, rollLoot, statLines, sellValue, buyValue, starter, rollRarity };
+  return { RARITY, ELEMENTS, MOVES, RANGED, PROCS, WTYPES, MATS, ASTYLES, ASLOTS, STATIC, UNIQUES, DROP_UNIQUES, make, makeUnique, rollUnique, genWeapon, genArmor, genTrinket, rollLoot, statLines, sellValue, buyValue, starter, rollRarity };
 })();

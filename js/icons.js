@@ -153,7 +153,8 @@ const Icons = (() => {
   // WEAPONS  (see orientation convention at the top of the file)
   // ====================================================================
   const WEAPON_TYPES = ['sword', 'longsword', 'greatsword', 'dagger', 'katana', 'rapier', 'saber', 'axe', 'battleaxe',
-    'mace', 'warhammer', 'spear', 'halberd', 'scythe', 'club', 'cleaver', 'ladle', 'staff'];
+    'mace', 'warhammer', 'spear', 'halberd', 'scythe', 'club', 'cleaver', 'ladle', 'staff',
+    'bow', 'longbow', 'crossbow', 'wand', 'trident', 'flail', 'glaive'];
 
   const A = (a, s) => { const d = a - 9; return [(s + d) / 2, (s - d) / 2]; };
   function pa(g, a, s, grp) { const p = A(a, s); if (Number.isInteger(p[0]) && Number.isInteger(p[1])) g.put(p[0], p[1], grp); }
@@ -386,6 +387,73 @@ const Icons = (() => {
         '...........ppp..',
       ], { p: 'blade', O: 'orb' });
       g.put(12, 2, 'orbHi'); g.put(11, 3, 'orbHi');
+    },
+    // ---- ranged + extra melee (added later; same (a,s) frame conventions)
+    // Bows: the stave runs along the diagonal and bulges toward the upper-left
+    // (smaller s); the string is the straight line s = 15 on the lower-right.
+    // The engine holds bows by the stave's middle and turns them sideways.
+    bow(g, P) {
+      for (let a = -3; a <= 21; a++) {
+        const t = (a - 9) / 12;
+        const s = 15 - Math.round(4.2 * (1 - t * t));
+        pa(g, a, s, Math.abs(a - 9) <= 1 ? 'grip' : 'hilt');
+        if (Math.abs(a - 9) > 1 && Math.abs(a - 9) < 10) pa(g, a, s + 1, 'hilt');
+      }
+      for (let a = -2; a <= 20; a++) pa(g, a, 15, 'shine');
+      pa(g, -3, 15, 'blade'); pa(g, 21, 15, 'blade');
+      if (P.gem) pa(g, 9, 10, 'gem');
+    },
+    longbow(g, P) {
+      for (let a = -6; a <= 24; a++) {
+        const t = (a - 9) / 15;
+        const s = 15 - Math.round(3.4 * (1 - t * t));
+        pa(g, a, s, Math.abs(a - 9) <= 1 ? 'grip' : 'hilt');
+        if (Math.abs(a - 9) > 1 && Math.abs(a - 9) < 12) pa(g, a, s + 1, 'hilt');
+      }
+      for (let a = -5; a <= 23; a++) pa(g, a, 15, 'shine');
+      pa(g, -6, 15, 'blade'); pa(g, 24, 15, 'blade'); pa(g, 9, 11, 'blade');
+      if (P.gem) pa(g, 9, 10, 'gem');
+    },
+    crossbow(g, P) {
+      // wooden stock along the axis, steel prod (limbs) across the front, a bolt on top
+      band(g, -6, 14, 15, 16, 'hilt'); gripWrap(g, -4, 0);
+      band(g, 2, 3, 15, 17, 'hilt'); // trigger guard
+      region(g, (a, s) => a >= 11 && a <= 12 && s >= 8 && s <= 23, 'blade');
+      region(g, (a, s) => a === 10 && (s === 8 || s === 23), 'blade');
+      band(g, 13, 19, 14, 14, 'shine'); pa(g, 20, 14, 'blade'); pa(g, 21, 14, 'blade');
+      band(g, 11, 12, 15, 16, 'socket');
+      if (P.gem) pa(g, 5, 15, 'gem');
+    },
+    wand(g, P) {
+      band(g, -3, 9, 15, 16, 'hilt'); gripWrap(g, -2, 2);
+      band(g, 3, 3, 14, 17, 'socket');
+      band(g, 10, 10, 14, 17, 'socket');
+      region(g, (a, s) => (a - 12.5) * (a - 12.5) + (s - 15.5) * (s - 15.5) <= 5.2, 'orb');
+      pa(g, 12, 14, 'orbHi');
+    },
+    trident(g, P) {
+      band(g, -6, 15, 15, 16, 'hilt'); gripWrap(g, -2, 2);
+      band(g, 14, 15, 11, 20, 'socket');
+      band(g, 16, 22, 15, 15, 'blade'); band(g, 16, 19, 11, 11, 'blade'); band(g, 16, 19, 20, 20, 'blade');
+      pa(g, 20, 11, 'blade'); pa(g, 20, 20, 'blade'); pa(g, 23, 15, 'blade');
+      pa(g, 22, 14, 'shine');
+      if (P.gem) pa(g, 14, 15, 'gem');
+    },
+    flail(g, P) {
+      band(g, -6, 6, 15, 16, 'hilt'); gripWrap(g, -4, 1);
+      band(g, 6, 7, 15, 16, 'socket');
+      [[8, 6], [9, 5], [10, 5], [11, 4], [12, 4]].forEach((q) => g.put(q[0], q[1], 'socket'));
+      disc(g, 12, 3, 2.3, 'blade');
+      [[12, 0], [15, 3], [9, 3], [14, 1], [14, 5]].forEach((q) => g.put(q[0], q[1], 'blade'));
+      if (P.gem) g.put(12, 3, 'gem');
+    },
+    glaive(g, P) {
+      band(g, -6, 14, 15, 16, 'hilt'); gripWrap(g, -2, 2);
+      band(g, 13, 14, 14, 17, 'socket');
+      const off = (a) => -Math.round(Math.pow(Math.max(0, a - 14) / 9, 2) * 3);
+      band(g, 15, 22, (a) => 13 + off(a), (a) => 16 + off(a), 'blade');
+      band(g, 23, 23, (a) => 14 + off(a), (a) => 14 + off(a), 'blade');
+      if (P.gem) pa(g, 14, 15, 'gem');
     },
   };
 

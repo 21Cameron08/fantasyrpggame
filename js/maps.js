@@ -27,6 +27,25 @@ function islandEdge(m, margin, seed) {
   }
 }
 
+// turn void tiles that touch floor into wall columns: tall behind the floor, short in front
+function wallify(m, side = 'rock', tall = 2.5, short = 1) {
+  const W = m.w, H = m.h;
+  const floor = new Uint8Array(W * H);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) floor[j * W + i] = m.type(i, j) !== T.VOID ? 1 : 0;
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    if (floor[j * W + i]) continue;
+    let near = false, front = false;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      const a = i + di, b = j + dj;
+      if (a < 0 || b < 0 || a >= W || b >= H || !floor[b * W + a]) continue;
+      near = true; if (di > 0 || dj > 0) front = true;
+    }
+    if (!near) continue;
+    m.setT(i, j, T.ROCK, front ? tall : short);
+    m.sides[m.idx(i, j)] = side;
+  }
+}
+
 // ======================================================= EMBERWICK
 MAPS.emberwick = {
   id: 'emberwick', name: 'Emberwick', subtitle: 'Village of the Hearthflame', w: 46, h: 46, seed: 1101, base: T.GRASS,
@@ -74,7 +93,7 @@ MAPS.emberwick = {
     m.building(25, 13, { name: 'The Goblin Tavern', w: 7, d: 5, wallH: 40, roofH: 26, ridge: 'x', stories: 2, roofCol: ['#1e5a3a', '#2e8a4a', '#5ac46a'], wallCol: '#e8d8b0', beamCol: '#4a2e18', door: { side: 'L', at: 0.5, wide: true, to: 'tavern', spawn: 'door', color: '#8a4a24' }, chimney: { x: 0.18, y: 0.3 }, flowers: true, windowDensity: 0.45, seed: 7 });
     m.building(12, 13, { name: "Elder's Hall", w: 6, d: 4, wallH: 30, roofH: 22, ridge: 'x', roofCol: ['#2a3a7a', '#3a5ab0', '#6a8ae0'], wallCol: '#f0e4c8', door: { side: 'L', at: 0.5, wide: true }, chimney: { x: 0.8, y: 0.3 }, flowers: true, seed: 2 });
     m.building(29, 25, { name: 'Smithy', w: 4, d: 3, wall: 'stone', wallH: 22, roofH: 16, ridge: 'y', roofCol: ['#3a2a2a', '#5a3a3a', '#7a5a4a'], door: { side: 'R', at: 0.5 }, chimney: { x: 0.2, y: 0.2 }, seed: 3 });
-    m.building(5, 27, { name: 'Chapel', w: 4, d: 3, wall: 'stone', wallH: 30, roofH: 22, ridge: 'y', roofCol: ['#5a2a3a', '#8a3a4a', '#b45a6a'], roundWindow: true, stained: true, tower: true, tallWindows: true, door: { side: 'L', at: 0.5 }, seed: 4 });
+    m.building(5, 27, { name: 'Chapel', w: 4, d: 3, wall: 'stone', wallH: 30, roofH: 22, ridge: 'y', roofCol: ['#5a2a3a', '#8a3a4a', '#b45a6a'], roundWindow: true, stained: true, tower: true, tallWindows: true, door: { side: 'L', at: 0.5, to: 'crypt', spawn: 'entrance' }, seed: 4 });
     m.building(31, 31, { name: "Ada's House", w: 3, d: 3, wallH: 24, roofH: 18, ridge: 'x', roofCol: ['#7a2a24', '#b0443a', '#d8684e'], door: { side: 'L', at: 0.5 }, chimney: { x: 0.7, y: 0.2 }, flowers: true, seed: 5 });
     m.building(13, 36, { name: 'Cottage', w: 4, d: 3, wallH: 24, roofH: 18, ridge: 'x', roofCol: ['#8a6a2a', '#c49a3a', '#e8c45a'], wallCol: '#f4e8d0', door: { side: 'L', at: 0.4 }, chimney: { x: 0.2, y: 0.3 }, flowers: true, seed: 6 });
     m.building(17, 5, { name: 'Guardhouse', w: 3, d: 3, wall: 'stone', wallH: 26, roofH: 14, ridge: 'x', roofCol: ['#3a3a5a', '#5a5a7a', '#7a7a9a'], door: { side: 'R', at: 0.5 }, seed: 8 });
@@ -135,6 +154,8 @@ MAPS.emberwick = {
     m.spawn('from_forest', 22.5, 2.6, Math.PI * 0.5);
     m.spawn('door', 28.5, 19.3, Math.PI * 0.5);
     m.spawn('hearth', 22.5, 24.8, -Math.PI / 2);
+    m.spawn('chapel', 7, 31.4, Math.PI * 0.5);
+    m.prop('tomb', 4.6, 32.7, { v: 0 }); m.prop('tomb', 6.0, 33.7, { v: 1 }); m.prop('tomb', 8.7, 32.4, { v: 2 }); m.prop('tomb', 3.8, 29.2, { v: 3 }); m.prop('candles', 9.4, 29.6, { v: 1 });
     m.exit(18.6, -1, 26.4, 1.1, 'whisperwood', 'from_village', 'Whisperwood', T.COBBLE);
     m.prop('pillar', 18.4, 2.2, { v: 0 }); m.prop('pillar', 26.6, 2.2, { v: 1 });
     m.prop('sign', 25.2, 2.6, { interact: { label: 'Signpost', verb: 'Read' }, read: 'gatesign' });
@@ -146,7 +167,7 @@ MAPS.emberwick = {
     add.npc('hobb', 42.5, 14.5, { behavior: 'wander', radius: 2.5 });
     add.npc('ada', 32.5, 34.6, { behavior: 'wander', radius: 1.5 });
     add.npc('tilly', 24.5, 28.2, { behavior: 'wander', radius: 2.5, speed: 1.8 });
-    add.npc('elowen', 7.5, 30.6, { behavior: 'idle', face: Math.PI * 0.4 });
+    add.npc('elowen', 9.3, 31.1, { behavior: 'idle', face: Math.PI * 0.9 });
     add.npc('rowan', 21.3, 4.5, { behavior: 'idle', face: Math.PI * 0.5 });
     add.npc('quill', 17.6, 26.8, { behavior: 'idle', face: 0 });
     add.npc('villager1', 25, 32, { behavior: 'wander', radius: 4 });
@@ -161,7 +182,7 @@ MAPS.emberwick = {
     for (let k = 0; k < 6; k++) add.critter('butterfly', 8 + Math.random() * 30, 8 + Math.random() * 30);
   },
   reads: {
-    board: ['NOTICE BOARD', '• WANTED: Brave souls to deal with slimes. See Farmer Hobb.', '• LOST: Grey cat, answers to "Mittens". Grumpy. — Tilly', '• Wolves sighted past the north gate. — Capt. Rowan', '• Iron needed at the forge! Good pay. — Brenna'],
+    board: ['NOTICE BOARD', '• WANTED: Brave souls to deal with slimes. See Farmer Hobb.', '• LOST: Grey cat, answers to "Mittens". Grumpy. — Tilly', '• Wolves sighted past the north gate. — Capt. Rowan', '• Iron needed at the forge! Good pay. — Brenna', '• BOUNTIES: Grimtooth the Alpha, Skullcrusher Mog. See Capt. Rowan.', '• Strange sounds beneath the chapel at night. — Sister Elowen', '• Herbs, brews & curses removed. Ask for Nettle at the Whisperwood pond.'],
     tavernsign: ['THE GOBLIN TAVERN', '"Best stew in Aethermoor. Goblins welcome. Rotfangs NOT."'],
     gatesign: ['NORTH GATE', 'Follow the road through the stone gate to reach the Whisperwood.', 'Beware: wolves, slimes, and worse.'],
   },
@@ -259,7 +280,7 @@ MAPS.whisperwood = {
     // ruins
     for (const [x, y, k] of [[15, 11, 'pillar'], [21, 11, 'brokenpillar'], [15, 17, 'brokenpillar'], [21.5, 17, 'pillar'], [18, 10, 'brokenpillar'], [14, 14, 'pillar']]) m.prop(k, x, y);
     m.prop('statue', 18, 14);
-    m.prop('crystal', 20.5, 15.5); m.prop('crystalp', 16, 12.5);
+    m.prop('crystal', 20.5, 15.5, { mine: 'gem_blue' }); m.prop('crystalp', 16, 12.5, { mine: 'gem_red' }); m.prop('crystalpink', 13.2, 16.6, { mine: 'gem_green' });
     m.prop('goldchest', 18, 16.4, { id: 'ww_ruin_chest', chest: { tier: 2 } });
     // pond
     m.prop('reeds', 10, 35.5); m.prop('reeds', 18.4, 37); m.prop('reeds', 12, 42.4); m.prop('reeds', 17, 41.6);
@@ -286,6 +307,12 @@ MAPS.whisperwood = {
     // ore veins
     for (const [x, y] of [[29, 41], [38, 22], [9, 22], [44, 46], [36, 12], [58, 26], [26, 18], [40, 56], [6, 34]]) m.prop('ore', x, y, { mine: 'iron_ore' });
     m.prop('silverore', 57.5, 18, { mine: 'silver_ore' }); m.prop('silverore', 31, 23, { mine: 'silver_ore' });
+    m.prop('silverore', 23.5, 21.5, { mine: 'silver_ore' }); m.prop('silverore', 44.5, 42.5, { mine: 'silver_ore' }); m.prop('silverore', 6.5, 44.5, { mine: 'silver_ore' });
+    // Nettle the witch's hut by the pond
+    m.building(17, 42, { name: "Nettle's Hut", w: 3, d: 2, wall: 'wood', wallH: 20, roofH: 16, ridge: 'x', roofCol: ['#2a4a2a', '#3a6a3a', '#5a8a4a'], door: { side: 'L', at: 0.5 }, chimney: { x: 0.75, y: 0.3 }, seed: 21 });
+    m.circle(18.5, 45, 3.4, T.MEADOW, 0, 1.5);
+    m.path([[18.5, 44.4], [19, 47]], 0.6, T.DIRT);
+    m.prop('witchpot', 16.2, 45.0); m.prop('bones', 20.6, 44.7); m.prop('pot', 20.6, 42.4); m.prop('glowshroom', 15.8, 43.6);
     // chests
     m.prop('chest', 30.5, 25.5, { id: 'ww_ridge_chest', chest: { tier: 2 } });
     m.prop('teal', 28.4, 24.2); m.prop('pine', 32.6, 24.4); m.prop('brokenpillar', 31.6, 27.3); m.prop('glowshroom', 29, 26.8); m.prop('flowerbush', 27.5, 26.5);
@@ -305,6 +332,7 @@ MAPS.whisperwood = {
       const dens = edge < 5 ? 0.85 : n > 0.55 ? 0.5 : n > 0.45 ? 0.18 : 0.04;
       if (m.rng.next() > dens) continue;
       if (Math.abs(i - 32) < 3 && j > 58) continue;
+      if (i >= 13 && i <= 23 && j >= 40 && j <= 49) continue; // Nettle's glade
       if (m.nearProp(i + 0.5, j + 0.5, 1.1)) continue;
       const kind = m.rng.weighted([{ t: 'teal', w: 5 }, { t: 'pine', w: 4 }, { t: 'oak', w: 2 }, { t: 'birch', w: 1 }, { t: 'autumn', w: 0.6 }, { t: 'gianttree', w: 0.35 }, { t: 'deadtree', w: 0.3 }, { t: 'glowtree', w: 0.15 }]).t;
       m.prop(kind, i + 0.5 + m.rng.range(-0.25, 0.25), j + 0.5 + m.rng.range(-0.25, 0.25));
@@ -333,6 +361,14 @@ MAPS.whisperwood = {
     add.spawner({ type: 'shaman', x: 54, y: 14, r: 2, count: 1, lvl: 3 });
     add.spawner({ type: 'brute', x: 50, y: 20, r: 2, count: 1, lvl: 3 });
     add.spawner({ type: 'slime_king', x: 8, y: 48, r: 1, count: 1, lvl: 3, respawn: 600, cond: () => Quests.isActive('sq_kingslime') });
+    add.spawner({ type: 'grimtooth', x: 38, y: 8, r: 1, count: 1, lvl: 4, respawn: 120, cond: () => Quests.at('sq_grimtooth', 0) });
+    add.spawner({ type: 'wolf', x: 37, y: 9, r: 2.5, count: 2, lvl: 3, respawn: 120, cond: () => Quests.at('sq_grimtooth', 0) });
+    add.spawner({ type: 'skullcrusher', x: 58, y: 25, r: 1, count: 1, lvl: 6, respawn: 120, cond: () => Quests.at('sq_skullcrusher', 0) });
+    add.spawner({ type: 'grunt', x: 57, y: 27, r: 2.5, count: 2, lvl: 4, respawn: 120, cond: () => Quests.at('sq_skullcrusher', 0) });
+    add.npc('nettle', 18.5, 44.9, { behavior: 'idle', face: Math.PI * 0.5 });
+    add.spot('pib_dig', 23.6, 18.8, { label: 'A red X', verb: 'Dig', kind: 'dig', cond: () => Quests.at('sq_pibmap', 0) });
+    const herbs = [[25, 52], [38, 50], [12, 28], [34, 40], [42, 39], [20, 36], [46, 47], [27, 12], [10, 19], [52, 44], [30, 33]];
+    herbs.forEach(([x, y], k) => add.spot('herb_' + k, x, y, { label: 'Silverleaf', verb: 'Pick', kind: 'herb', item: 'herb', respawn: 200 }));
     // pib in cage
     add.npc('pib', 49.5, 35.4, { behavior: 'idle', face: Math.PI * 0.75, cond: () => !Game.flag('pib_freed'), caged: true });
     // interactables
@@ -386,7 +422,7 @@ MAPS.rotfang_den = {
     // decor
     m.prop('brazier', 22, 6.2, { id: 'den_altar' });
     for (const [x, y] of [[17.5, 6], [26.5, 6], [17.5, 11], [26.5, 11]]) m.prop('campfire', x, y);
-    for (const [x, y, k] of [[13, 31, 'crystal'], [16, 36, 'crystalp'], [10, 27, 'crystal'], [33, 32, 'crystalpink'], [36, 35, 'crystal'], [31, 21, 'crystalp'], [21, 41, 'crystal'], [27, 16, 'crystalpink']]) m.prop(k, x, y);
+    for (const [x, y, k] of [[13, 31, 'crystal'], [16, 36, 'crystalp'], [10, 27, 'crystal'], [33, 32, 'crystalpink'], [36, 35, 'crystal'], [31, 21, 'crystalp'], [21, 41, 'crystal'], [27, 16, 'crystalpink']]) m.prop(k, x, y, { mine: k === 'crystal' ? 'gem_blue' : k === 'crystalp' ? 'gem_red' : 'gem_green' });
     m.scatter([{ t: 'stalagmite', w: 3 }, { t: 'bones', w: 2 }, { t: 'rock', w: 2 }, { t: 'glowshroom', w: 1.5 }, { t: 'mushroom', w: 0.5 }], 2, 2, W - 2, H - 2, 50, (x, y) => Math.hypot(x - 22, y - 8) > 7 && Math.hypot(x - 22, y - 44) > 3);
     m.prop('tent', 30, 26.5, { v: 0 }); m.prop('campfire', 28.5, 23); m.prop('campfire', 14, 34);
     m.prop('totem', 12.5, 25, { id: 'totem_den', hp: 3, hits: 0, totem: true });
@@ -408,7 +444,60 @@ MAPS.rotfang_den = {
     add.spawner({ type: 'brute', x: 29, y: 22, r: 2, count: 1, lvl: 4, respawn: 240 });
     add.spawner({ type: 'grunt', x: 33, y: 34, r: 2, count: 2, lvl: 4, respawn: 180 });
     add.spawner({ type: 'wolf_dire', x: 24, y: 17, r: 2, count: 2, lvl: 4, respawn: 200 });
+    add.spot('gutz_banner', 33.6, 34.8, { label: 'Old war-banner', verb: 'Take', kind: 'banner', cond: () => Quests.at('sq_gutz', 0) });
     for (let k = 0; k < 6; k++) add.critter('butterfly', 22 + Math.random() * 3, 30 + Math.random() * 3, { col: '#6ad8ff' });
+  },
+};
+
+// ======================================================= CHAPEL CRYPT
+MAPS.crypt = {
+  id: 'crypt', name: 'The Chapel Crypt', subtitle: 'Where the first defenders sleep', w: 30, h: 32, seed: 5505, base: T.PLAZA,
+  env: { sky: false, dark: true, music: 'cave', ambience: { cave: 0.6, wind: 0.05 }, ambient: '#34345a' },
+  build(m) {
+    m.fill(T.VOID);
+    m.rect(11, 23, 19, 29, T.PLAZA);           // entrance hall
+    m.rect(14, 18, 16, 23, T.STONE);           // corridor
+    m.rect(8, 11, 22, 18, T.PLAZA);            // great hall
+    m.rect(2, 12, 6, 18, T.STONE); m.rect(6, 14, 8, 15, T.STONE);     // west ossuary
+    m.rect(24, 12, 28, 18, T.STONE); m.rect(22, 14, 24, 15, T.STONE); // east vault
+    m.rect(14, 7, 16, 11, T.STONE);            // north passage
+    m.rect(8, 1, 22, 7, T.PLAZA);              // warden's hall
+    wallify(m, 'wall', 2.5, 1);
+    m.noTuftRect(0, 0, m.w - 1, m.h - 1);
+    m.decal((ctx, P) => { const [x, y] = P(15, 4); Props.rugDecal(ctx, x, y, 3, 2, ['#2a1a3a', '#4a2a5a', '#8a6a3a']); const [x2, y2] = P(15, 14.5); Props.rugDecal(ctx, x2, y2, 2, 5, ['#2a1a3a', '#5a2a3a', '#8a6a3a']); });
+    // entrance hall
+    m.prop('statue', 12.2, 24); m.prop('statue', 18.2, 24);
+    m.prop('coffin', 12.4, 27.4, { v: 1 }); m.prop('coffin', 18, 27.4, { v: 1 });
+    for (const [x, y] of [[13.5, 25.5], [16.8, 25.5], [11.6, 29], [18.6, 29]]) m.prop('candles', x, y);
+    // great hall
+    for (const [x, y] of [[9.5, 12.5], [20.5, 12.5], [9.5, 17], [20.5, 17]]) m.prop('pillar', x, y, { v: 0 });
+    m.prop('soulbrazier', 12.5, 12.5); m.prop('soulbrazier', 17.5, 12.5);
+    m.prop('coffin', 11.5, 15.5, { v: 0 }); m.prop('coffin', 18.5, 15.5, { v: 0 });
+    for (const [x, y] of [[13, 17.4], [17, 17.4], [8.6, 14.6], [21.4, 14.6]]) m.prop('candles', x, y);
+    m.prop('bones', 14, 12); m.prop('bones', 16.5, 16.8);
+    // west ossuary (Mittens hides here)
+    m.prop('coffin', 3, 16, { v: 1 }); m.prop('bones', 4.5, 12.6); m.prop('bones', 5.5, 17.6); m.prop('candles', 2.6, 12.6);
+    m.prop('chest', 5.4, 13, { id: 'crypt_chest1', chest: { tier: 2 } });
+    // east vault
+    m.prop('goldchest', 27, 13, { id: 'crypt_chest2', chest: { tier: 3 } });
+    m.prop('crystalp', 27.2, 17.2, { mine: 'gem_red' }); m.prop('coffin', 25, 15.8, { v: 0 }); m.prop('candles', 24.6, 12.6); m.prop('candles', 27.8, 15);
+    // warden's hall
+    m.prop('soulbrazier', 10.5, 2.5); m.prop('soulbrazier', 19.5, 2.5);
+    m.prop('statue', 15, 1.8);
+    for (const [x, y] of [[9.5, 5.5], [20.5, 5.5]]) m.prop('coffin', x, y, { v: 1 });
+    for (const [x, y] of [[12.5, 6.6], [17.5, 6.6], [8.6, 1.6], [21.4, 1.6]]) m.prop('candles', x, y);
+    m.spawn('entrance', 15, 28.4, -Math.PI * 0.75);
+    m.exit(13, 30.2, 17, 32.5, 'emberwick', 'chapel', 'Emberwick', T.PLAZA);
+  },
+  populate(m, add) {
+    add.spawner({ type: 'skeleton', x: 15, y: 15, r: 4, count: 4, lvl: 3, respawn: 150 });
+    add.spawner({ type: 'skeleton', x: 4, y: 15, r: 1.5, count: 2, lvl: 3, respawn: 150 });
+    add.spawner({ type: 'skeleton_archer', x: 26, y: 15, r: 1.5, count: 2, lvl: 3, respawn: 150 });
+    add.spawner({ type: 'wisp', x: 15, y: 21, r: 1.5, count: 2, lvl: 3, respawn: 120 });
+    add.spawner({ type: 'wisp', x: 15, y: 9, r: 1, count: 1, lvl: 3, respawn: 120 });
+    add.spawner({ type: 'skeleton_archer', x: 15, y: 26, r: 2, count: 1, lvl: 2, respawn: 150 });
+    add.spawner({ type: 'warden', x: 15, y: 3.6, r: 0.5, count: 1, lvl: 4, respawn: 99999, cond: () => !Game.flag('slain_warden') });
+    add.spot('mittens2', 3.4, 13.4, { label: 'Mittens', verb: 'Pick up', kind: 'cat', cond: () => Quests.at('sq_mittens2', 0) });
   },
 };
 

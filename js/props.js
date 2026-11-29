@@ -735,6 +735,51 @@ const Props = (() => {
     ctx.fillStyle = '#ff7a1a'; ctx.fillRect(6, 17, 8, 1); ctx.fillStyle = '#ffd34a'; ctx.fillRect(8, 17, 3, 1);
     return finish(c, 10, 16);
   }
+  // ----------------------------------------------------- crypt / graveyard
+  function coffinSprite(v) {
+    const c = Px.canvas(44, 30), ctx = c.ctx;
+    const ox = 22, oy = 12;
+    const P = (x, y, z) => [ox + (x - y) * 16, oy + (x + y) * 8 - z];
+    const st = v % 2 ? ['#4a4660', '#6a6688', '#8a86a8', '#aaa6c8'] : ['#4a3a2a', '#6a4e34', '#8a6a44', '#a88a5a'];
+    const w = 0.45, d = 1.0;
+    Px.fillPoly(ctx, [P(-w, d, 9), P(w, d, 9), P(w, d, 0), P(-w, d, 0)], st[2]);
+    Px.fillPoly(ctx, [P(w, -d, 9), P(w, d, 9), P(w, d, 0), P(w, -d, 0)], st[1]);
+    Px.fillPoly(ctx, [P(-w - 0.05, -d - 0.05, 10), P(w + 0.05, -d - 0.05, 10), P(w + 0.05, d + 0.05, 10), P(-w - 0.05, d + 0.05, 10)], st[3]);
+    // carved cross / skull on the lid
+    const a = P(0, -0.6, 10), b = P(0, 0.6, 10); Px.line(ctx, a[0], a[1], b[0], b[1], st[0]);
+    const e = P(-0.25, -0.25, 10), f = P(0.25, -0.25, 10); Px.line(ctx, e[0], e[1], f[0], f[1], st[0]);
+    for (let z = 2; z < 9; z += 3) { const q = P(-w, d, z), r = P(w, d, z); Px.line(ctx, q[0], q[1], r[0], r[1], st[1]); }
+    return finish(c, ox, oy);
+  }
+  function candlesSprite(v) {
+    const c = Px.canvas(16, 14), ctx = c.ctx;
+    const rng = new U.RNG('cand' + v);
+    Px.ellipse(ctx, 8, 11, 6, 2.5, '#d8d0bc'); // wax puddle
+    for (let k = 0; k < 3; k++) {
+      const x = 4 + k * 3 + rng.int(0, 1), h = rng.int(4, 8);
+      ctx.fillStyle = '#f4ecd8'; ctx.fillRect(x, 11 - h, 2, h);
+      ctx.fillStyle = '#c8bea8'; ctx.fillRect(x + 1, 11 - h, 1, h);
+      ctx.fillStyle = '#3a2a1a'; ctx.fillRect(x, 10 - h, 1, 1);
+    }
+    return finish(c, 8, 11);
+  }
+  function tombSprite(v) {
+    const rng = new U.RNG('tomb' + v);
+    const c = Px.canvas(16, 22), ctx = c.ctx;
+    const pal = ['#4a4660', '#6a6688', '#8a86a8', '#aaa6c8'];
+    if (v % 3 === 0) { // celtic-ish cross
+      ctx.fillStyle = pal[1]; ctx.fillRect(6, 2, 4, 18); ctx.fillRect(2, 6, 12, 4);
+      ctx.fillStyle = pal[2]; ctx.fillRect(6, 2, 2, 18); ctx.fillRect(2, 6, 12, 2);
+    } else {
+      Px.ellipse(ctx, 8, 7, 6, 5, pal[1]); ctx.fillStyle = pal[1]; ctx.fillRect(2, 7, 12, 13);
+      Px.ellipse(ctx, 7, 6, 4, 3.5, pal[2]); ctx.fillStyle = pal[2]; ctx.fillRect(3, 7, 5, 12);
+      ctx.fillStyle = pal[0]; ctx.fillRect(5, 9, 6, 1); ctx.fillRect(5, 11, 4, 1); ctx.fillRect(5, 13, 5, 1);
+    }
+    for (let k = 0; k < 6; k++) { ctx.fillStyle = rng.chance(0.5) ? '#4f9660' : '#387a52'; ctx.fillRect(rng.int(2, 12), rng.int(12, 19), 2, 1); }
+    ctx.fillStyle = '#5a4a3a'; ctx.fillRect(1, 19, 14, 2);
+    return finish(c, 8, 20);
+  }
+
   // ----------------------------------------------------- interior furniture
   function tableSprite(kind) {
     const c = Px.canvas(40, 30), ctx = c.ctx;
@@ -1149,6 +1194,11 @@ const Props = (() => {
     bed: { b: () => bedSprite(), col: { w: 0.9, d: 1.8 }, box: { w: 0.9, d: 1.8 } },
     chandelier: { b: () => chandelierSprite(), box: { w: 0.1, d: 0.1, z0: 56, h: 2 }, light: { z: 56, r: 110, color: '#ffc45a', a: 0.9, flicker: 0.05 }, hang: 58 },
     trophy: { b: () => trophySprite(), box: { w: 0.2, d: 0.1 }, wall: 26 },
+    coffin: { b: (v) => coffinSprite(v), col: { w: 0.9, d: 2 }, box: { w: 0.9, d: 2 }, shadow: { rx: 16, ry: 6 }, variants: 2 },
+    candles: { b: (v) => candlesSprite(v), box: { w: 0.4, d: 0.4 }, variants: 3, light: { z: 8, r: 40, color: '#ffc45a', a: 0.75, flicker: 0.12 }, fire: { z: 8, size: 0.22 } },
+    soulbrazier: { b: () => brazierSprite(), col: { w: 1, d: 1 }, box: { w: 1, d: 1 }, light: { z: 22, r: 100, color: '#4aa8ff', a: 1, flicker: 0.12 }, fire: { z: 20, size: 1.2, cols: ['#1a3a9a', '#2a7ad0', '#6ad8ff', '#e8fbff'] } },
+    tomb: { b: (v) => tombSprite(v), col: { r: 0.25 }, box: { w: 0.5, d: 0.3 }, shadow: { rx: 7, ry: 3 }, variants: 4 },
+    witchpot: { b: () => cauldronSprite(), col: { r: 0.35 }, box: { w: 0.6, d: 0.6 }, light: { z: 2, r: 40, color: '#7ae04a', a: 0.7, flicker: 0.2 }, steam: true },
   };
 
   function get(type, v = 0) {

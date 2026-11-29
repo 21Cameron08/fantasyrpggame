@@ -117,7 +117,7 @@ const Quests = (() => {
         { text: 'Bring Mittens home to Tilly', obj: [{ type: 'talk', target: 'tilly', label: 'Talk to Tilly' }] },
       ],
       rewards: { xp: 70, gold: 5, items: ['@lucky_charm'], take: { cat: 1 } },
-      tree: { col: 4, row: 1 },
+      tree: { col: 4, row: 2 },
     },
     sq_wolves: {
       type: 'side', title: 'The Howling', giver: 'rowan', level: 2,
@@ -127,7 +127,7 @@ const Quests = (() => {
         { text: 'Report to Captain Rowan', obj: [{ type: 'talk', target: 'rowan', label: 'Talk to Captain Rowan' }] },
       ],
       rewards: { xp: 140, gold: 60, items: ['@armor'] },
-      tree: { col: 2, row: 1 },
+      tree: { col: 2, row: 2 },
     },
     sq_totems: {
       type: 'side', title: 'Break the Totems', giver: 'gutz', level: 3, prereq: ['mq1'],
@@ -137,7 +137,7 @@ const Quests = (() => {
         { text: 'Tell Big Gutz', obj: [{ type: 'talk', target: 'gutz', label: 'Talk to Big Gutz' }] },
       ],
       rewards: { xp: 130, gold: 40, items: ['@goblin_armor'] },
-      tree: { col: 3, row: 1 },
+      tree: { col: 3, row: 2 },
     },
     sq_strings: {
       type: 'side', title: 'Strings Attached', giver: 'fizzwick', level: 2, prereq: ['mq1'],
@@ -147,7 +147,7 @@ const Quests = (() => {
         { text: 'Return the strings to Fizzwick', obj: [{ type: 'talk', target: 'fizzwick', label: 'Talk to Fizzwick' }] },
       ],
       rewards: { xp: 110, gold: 45, items: ['grog', 'grog'], take: { lute_string: 3 } },
-      tree: { col: 3, row: 2 },
+      tree: { col: 3, row: 4 },
     },
     sq_letter: {
       type: 'side', title: 'Words for the Chapel', giver: 'quill', level: 1,
@@ -156,7 +156,130 @@ const Quests = (() => {
         { text: 'Deliver the letter to Sister Elowen', obj: [{ type: 'talk', target: 'elowen', label: 'Talk to Sister Elowen' }] },
       ],
       rewards: { xp: 40, gold: 15, items: ['potion_green', 'potion_red'], take: { letter: 1 } },
-      tree: { col: 4, row: 2 },
+      tree: { col: 4, row: 4 },
+    },
+    // ------------------------------------------------------------ MORE SIDE QUESTS
+    sq_crypt: {
+      type: 'side', title: 'The Restless Dead', giver: 'elowen', level: 3, prereq: ['mq1'],
+      desc: "Sister Elowen hears scratching beneath the chapel floor at night. The old crypt, resting place of Emberwick's first defenders, has awoken.",
+      stages: [
+        { text: 'Enter the crypt beneath the chapel', obj: [{ type: 'enter', target: 'crypt', label: 'Enter the Chapel Crypt (chapel door)' }] },
+        { text: 'Lay the restless dead back to rest', obj: [{ type: 'kill', target: 'undead', count: 8, label: 'Undead laid to rest' }] },
+        { text: "Defeat the Restless Warden in the deepest hall", obj: [{ type: 'kill', target: 'warden', count: 1, label: 'Defeat the Restless Warden' }] },
+        { text: 'Return to Sister Elowen', obj: [{ type: 'talk', target: 'elowen', label: 'Talk to Sister Elowen' }] },
+      ],
+      rewards: { xp: 320, gold: 90, items: ['dawnbreaker'] },
+      tree: { col: 5, row: 0 },
+    },
+    sq_witch: {
+      type: 'side', title: 'The Witch of the Wood', giver: 'nettle', level: 2,
+      desc: 'Old Nettle lives alone by the Whisperwood pond. She needs ingredients for a brew, and she pays in magic.',
+      stages: [
+        { text: 'Gather ingredients for Nettle', obj: [{ type: 'collect', target: 'herb', count: 5, label: 'Silverleaf Herbs' }, { type: 'collect', target: 'glowcap', count: 3, label: 'Glowcaps' }] },
+        { text: 'Bring them to Nettle', obj: [{ type: 'talk', target: 'nettle', label: 'Talk to Nettle (Whisperwood pond)' }] },
+      ],
+      rewards: { xp: 130, gold: 20, items: ['nettles_staff', 'potion_green'], take: { herb: 5, glowcap: 3 } },
+      tree: { col: 5, row: 1 },
+    },
+    sq_masterwork: {
+      type: 'side', title: "Brenna's Masterwork", giver: 'brenna', level: 4, prereq: ['sq_ore'],
+      desc: 'Brenna wants to forge the finest weapon of her life, and she wants you to wield it. She needs silver and a flawless gem.',
+      stages: [
+        { text: 'Gather rare materials', obj: [{ type: 'collect', target: 'silver_ore', count: 3, label: 'Silver Ore' }, { type: 'collect', target: 'gem_any', count: 1, label: 'A flawless gem (crystals, chests)' }] },
+        { text: 'Bring them to Brenna', obj: [{ type: 'talk', target: 'brenna', label: 'Talk to Brenna' }] },
+      ],
+      rewards: { xp: 260, gold: 0, items: [], take: { silver_ore: 3 } },
+      tree: { col: 2, row: 1 },
+    },
+    sq_archery: {
+      type: 'side', title: 'Archery Lessons', giver: 'rowan', level: 2, prereq: ['sq_wolves'],
+      desc: 'Captain Rowan thinks every hero should know how to shoot. He lends you a training bow.',
+      stages: [
+        { text: 'Defeat foes with a bow or crossbow equipped', obj: [{ type: 'kill', target: 'bowkill', count: 6, label: 'Foes felled with a bow' }] },
+        { text: 'Report to Captain Rowan', obj: [{ type: 'talk', target: 'rowan', label: 'Talk to Captain Rowan' }] },
+      ],
+      rewards: { xp: 150, gold: 40, items: ['rowans_longbow'] },
+      tree: { col: 2, row: 3 },
+    },
+    sq_grimtooth: {
+      type: 'side', title: 'Wanted: Grimtooth', giver: 'rowan', level: 4, prereq: ['sq_wolves'],
+      desc: 'The pack you thinned had a leader: Grimtooth, a white alpha with eyes like embers. He hunts in the north of the Whisperwood. 150 gold bounty.',
+      stages: [
+        { text: 'Hunt down Grimtooth the Alpha', obj: [{ type: 'kill', target: 'grimtooth', count: 1, label: 'Defeat Grimtooth (north Whisperwood)' }] },
+        { text: 'Claim the bounty from Captain Rowan', obj: [{ type: 'talk', target: 'rowan', label: 'Talk to Captain Rowan' }] },
+      ],
+      rewards: { xp: 240, gold: 150, items: ['grimtooth_fang'] },
+      tree: { col: 2, row: 4 },
+    },
+    sq_skullcrusher: {
+      type: 'side', title: 'Wanted: Skullcrusher Mog', giver: 'rowan', level: 5, prereq: ['sq_grimtooth'],
+      desc: 'A Rotfang brute called Skullcrusher Mog ambushes travelers on the eastern trail. 250 gold bounty.',
+      stages: [
+        { text: 'Defeat Skullcrusher Mog in the eastern Whisperwood', obj: [{ type: 'kill', target: 'skullcrusher', count: 1, label: 'Defeat Skullcrusher Mog (east Whisperwood)' }] },
+        { text: 'Claim the bounty from Captain Rowan', obj: [{ type: 'talk', target: 'rowan', label: 'Talk to Captain Rowan' }] },
+      ],
+      rewards: { xp: 320, gold: 250, items: ['skullcrusher'] },
+      tree: { col: 2, row: 5 },
+    },
+    sq_jelly: {
+      type: 'side', title: 'Slime Jelly Surprise', giver: 'bogwort', level: 2, prereq: ['sq_stew'],
+      desc: 'Bogwort has an idea for a dessert. It involves slime. He insists it is a good idea.',
+      stages: [
+        { text: 'Collect slime gel', obj: [{ type: 'collect', target: 'slime_gel', count: 5, label: 'Slime Gel' }] },
+        { text: 'Bring the gel to Bogwort', obj: [{ type: 'talk', target: 'bogwort', label: 'Talk to Bogwort' }] },
+      ],
+      rewards: { xp: 100, gold: 20, items: ['slime_jelly', 'slime_jelly', 'slime_jelly'], take: { slime_gel: 5 } },
+      tree: { col: 3, row: 1 },
+    },
+    sq_gutz: {
+      type: 'side', title: 'Old Clan Colors', giver: 'gutz', level: 5, prereq: ['sq_totems'],
+      desc: "Before he left the Rotfangs, Big Gutz hid his family's old war-banner in the Den. He wants it back, to burn it or keep it. He hasn't decided.",
+      stages: [
+        { text: "Find Gutz's banner in the Rotfang Den", obj: [{ type: 'interact', target: 'gutz_banner', label: 'Find the old war-banner (Rotfang Den)' }] },
+        { text: 'Bring it to Big Gutz', obj: [{ type: 'talk', target: 'gutz', label: 'Talk to Big Gutz' }] },
+      ],
+      rewards: { xp: 200, gold: 60, items: ['@goblin_set'], take: { gutz_banner: 1 } },
+      tree: { col: 3, row: 3 },
+    },
+    sq_audience: {
+      type: 'side', title: 'An Audience for Fizzwick', giver: 'fizzwick', level: 2, prereq: ['sq_strings'],
+      desc: 'With his strings back, Fizzwick wants to play his new ballad to a full house. He needs you to spread the word.',
+      stages: [
+        { text: 'Invite villagers to the performance', obj: [{ type: 'interact', target: 'invite_villager1', label: 'Invite Mira' }, { type: 'interact', target: 'invite_villager2', label: 'Invite Old Fennick' }, { type: 'interact', target: 'invite_hobb', label: 'Invite Farmer Hobb' }] },
+        { text: 'Tell Fizzwick the good news', obj: [{ type: 'talk', target: 'fizzwick', label: 'Talk to Fizzwick' }] },
+      ],
+      rewards: { xp: 120, gold: 30, items: ['@bard_amulet', 'grog'] },
+      tree: { col: 3, row: 5 },
+    },
+    sq_mittens2: {
+      type: 'side', title: 'Mittens Strikes Again', giver: 'tilly', level: 3, prereq: ['sq_cat'],
+      desc: 'Mittens heard mice under the chapel and slipped into the crypt. Tilly is NOT allowed down there. You are.',
+      stages: [
+        { text: 'Find Mittens in the Chapel Crypt', obj: [{ type: 'interact', target: 'mittens2', label: 'Find Mittens (Chapel Crypt)' }] },
+        { text: 'Bring Mittens home to Tilly', obj: [{ type: 'talk', target: 'tilly', label: 'Talk to Tilly' }] },
+      ],
+      rewards: { xp: 110, gold: 10, items: ['pie', '@lucky_ring'], take: { cat: 1 } },
+      tree: { col: 4, row: 3 },
+    },
+    sq_pibmap: {
+      type: 'side', title: "Pib's Treasure Map", giver: 'pib', level: 3, prereq: ['mq2'],
+      desc: 'Pib swiped a crumpled map from the Rotfang camp. A big red X sits beside the old ruins in the Whisperwood.',
+      stages: [
+        { text: 'Dig at the X near the ruins', obj: [{ type: 'interact', target: 'pib_dig', label: 'Dig at the X (Whisperwood ruins)' }] },
+        { text: 'Tell Pib what you found', obj: [{ type: 'talk', target: 'pib', label: 'Talk to Pib' }] },
+      ],
+      rewards: { xp: 140, gold: 40, items: ['gem_red'], take: { pib_map: 1 } },
+      tree: { col: 4, row: 5 },
+    },
+    sq_recipe: {
+      type: 'side', title: 'A Taste of Home', giver: 'ada', level: 2, prereq: ['sq_ring'],
+      desc: "With her ring back on her finger, Widow Ada wants to bake Tomas's favorite: Hearth Pie. Her pantry is bare.",
+      stages: [
+        { text: 'Gather ingredients for the pie', obj: [{ type: 'collect', target: 'apple', count: 3, label: 'Red Apples (Quill or the tavern)' }, { type: 'collect', target: 'cheese', count: 1, label: 'Wheel of Cheese' }, { type: 'collect', target: 'herb', count: 2, label: 'Silverleaf Herbs' }] },
+        { text: 'Bring them to Ada', obj: [{ type: 'talk', target: 'ada', label: 'Talk to Widow Ada' }] },
+      ],
+      rewards: { xp: 110, gold: 0, items: ['hearth_pie', 'hearth_pie', 'hearth_pie'], take: { apple: 3, cheese: 1, herb: 2 } },
+      tree: { col: 4, row: 1 },
     },
   };
   for (const id in DEFS) DEFS[id].id = id;
@@ -213,7 +336,7 @@ const Quests = (() => {
     for (let k = 0; k < 24; k++) FX.star(P.x + U.rand(-1, 1), P.y + U.rand(-1, 1), U.rand(4, 40), U.pick(['#ffe066', '#ffffff', '#5ee86a']), U.rand(0.5, 1), 3);
     setTimeout(() => {
       if (R.gold) Game.addGold(R.gold, true);
-      for (const it of R.items || []) Game.giveItem(rewardItem(it), true);
+      for (const it of R.items || []) { const r = rewardItem(it); for (const x of Array.isArray(r) ? r : [r]) Game.giveItem(x, true); }
       if (R.xp) Game.addXP(R.xp);
     }, 300);
     if (pd().tracked === id) pd().tracked = nextTracked();
@@ -228,6 +351,9 @@ const Quests = (() => {
     if (spec === '@lucky_charm') { const r = Items.genTrinket(L, { slot: 'amulet', rarity: 1 }); r.name = "Tilly's Lucky Charm"; r.stats.gold = (r.stats.gold || 0) + 0.15; return r; }
     if (spec === '@armor') return Items.genArmor(L + 1, { rarity: 2 });
     if (spec === '@goblin_armor') return Items.genArmor(L + 1, { rarity: 2, style: 'goblin', slot: U.pick(['head', 'chest', 'hands']) });
+    if (spec === '@goblin_set') return ['head', 'chest'].map((sl) => { const a = Items.genArmor(L + 1, { rarity: 3, style: 'goblin', slot: sl }); a.name = "Gutz's Clan " + (sl === 'head' ? 'Goggles' : 'Vest'); return a; });
+    if (spec === '@bard_amulet') { const r = Items.genTrinket(L, { slot: 'amulet', rarity: 3 }); r.name = "Fizzwick's Lucky Pick"; r.stats.spi = (r.stats.spi || 0) + 3; r.stats.regen = (r.stats.regen || 0) + 0.8; return r; }
+    if (spec === '@lucky_ring') { const r = Items.genTrinket(L, { slot: 'ring', rarity: 2 }); r.name = "Mittens' Bell"; r.stats.move = (r.stats.move || 0) + 0.04; r.stats.gold = (r.stats.gold || 0) + 0.1; return r; }
     return Items.make(spec);
   }
   function nextTracked() {
@@ -249,7 +375,7 @@ const Quests = (() => {
         const need = o.count || 1;
         if (s.prog[k] >= need) return;
         if (o.type === 'kill' && type === 'kill') {
-          if (o.target === data.type || (o.target === 'camp' && data.camp) || (o.target === 'slime' && data.type.startsWith('slime') && data.type !== 'slime_king') || (o.target === 'wolf' && data.type.startsWith('wolf'))) { s.prog[k]++; changed = true; }
+          if (o.target === data.type || (o.target === 'camp' && data.camp) || (o.target === 'slime' && data.type.startsWith('slime') && data.type !== 'slime_king') || (o.target === 'wolf' && data.type.startsWith('wolf')) || (o.target === 'undead' && data.undead) || (o.target === 'bowkill' && data.bow)) { s.prog[k]++; changed = true; }
         } else if (o.type === 'interact' && type === 'interact' && o.target === data) { s.prog[k]++; changed = true; }
         else if (o.type === 'enter' && type === 'enter' && o.target === data) { s.prog[k] = 1; changed = true; }
         else if (o.type === 'flag' && type === 'flag' && o.target === data) { s.prog[k] = 1; changed = true; }
@@ -296,11 +422,17 @@ const Quests = (() => {
     return m;
   }
 
+  function objDone(id, target) {
+    const s = st(id); if (!s || s.state !== 'active') return false;
+    const stg = DEFS[id].stages[s.stage];
+    const k = stg.obj.findIndex((o) => o.target === target);
+    return k >= 0 && s.prog[k] >= (stg.obj[k].count || 1);
+  }
   function objectives(id) {
     const s = st(id); if (!s || s.state !== 'active') return [];
     const stg = DEFS[id].stages[s.stage];
     return stg.obj.map((o, k) => ({ label: o.label, prog: s.prog[k], count: o.count || 1, type: o.type, target: o.target, done: s.prog[k] >= (o.count || 1) }));
   }
 
-  return { DEFS, status, isActive, isDone, at, stage, start, advance, complete, emit, markerFor, objectives, refreshCollect };
+  return { DEFS, status, isActive, isDone, at, stage, start, advance, complete, emit, markerFor, objectives, objDone, refreshCollect };
 })();

@@ -187,7 +187,7 @@ const UI = (() => {
     }
   }
   const digitPressed = new Set();
-  window.addEventListener('keydown', (e) => { if (/^Digit[1-4]$/.test(e.code)) digitPressed.add(+e.code.slice(5)); });
+  window.addEventListener('keydown', (e) => { if (/^Digit[1-9]$/.test(e.code)) digitPressed.add(+e.code.slice(5)); });
   function keyDigit(n) { if (digitPressed.has(n)) { digitPressed.delete(n); return true; } return false; }
 
   // ------------------------------------------------------------ toasts/banners
@@ -420,7 +420,7 @@ const UI = (() => {
       if (cmp) { const o = cl.find((x) => x[0] === k); const dv = num(v) - (o ? num(o[1]) : 0); if (Math.abs(dv) > 0.001) diff = `<em class="${dv > 0 ? 'up' : 'down'}">${dv > 0 ? '▲' : '▼'}${Math.abs(dv) < 10 ? Math.abs(dv).toFixed(dv % 1 ? 1 : 0) : Math.round(Math.abs(dv))}</em>`; }
       return `<div class="sl"><span>${esc(k)}</span><b style="${c ? 'color:' + c : ''}">${esc(v)}</b>${diff}</div>`;
     }).join('');
-    const typeName = it.kind === 'weapon' ? Items.WTYPES[it.type].name + ' · ' + ({ blade: 'Blade', quick: 'Quick', heavy: 'Heavy', thrust: 'Thrust', polearm: 'Polearm', blunt: 'Blunt', iai: 'Iai' }[it.cls] || '') : it.kind === 'armor' ? Items.ASLOTS[it.slot].name : it.kind === 'trinket' ? (it.slot === 'ring' ? 'Ring' : 'Amulet') : it.kind === 'consumable' ? 'Consumable' : it.kind === 'quest' ? 'Quest Item' : 'Material';
+    const typeName = it.kind === 'weapon' ? Items.WTYPES[it.type].name + ' · ' + ({ blade: 'Blade', quick: 'Quick', heavy: 'Heavy', thrust: 'Thrust', polearm: 'Polearm', blunt: 'Blunt', iai: 'Iai', bow: 'Ranged', crossbow: 'Ranged', magic: 'Magic' }[it.cls] || '') : it.kind === 'armor' ? Items.ASLOTS[it.slot].name : it.kind === 'trinket' ? (it.slot === 'ring' ? 'Ring' : 'Amulet') : it.kind === 'consumable' ? 'Consumable' : it.kind === 'quest' ? 'Quest Item' : 'Material';
     let actions = '';
     if (mode === 'inv') {
       if (isEq) actions += `<button data-unequip="1">Unequip</button>`;
@@ -430,9 +430,10 @@ const UI = (() => {
     }
     if (mode === 'buy') actions = `<button class="pri" data-buy="1">Buy · ● ${Items.buyValue(it)}</button>`;
     if (mode === 'sell') actions = it.kind === 'quest' ? '<div class="hint">Quest items cannot be sold</div>' : `<button class="pri" data-sell="1">Sell · ● ${Items.sellValue(it)}</button>${it.count > 1 ? `<button data-sellall="1">Sell all · ● ${Items.sellValue(it) * it.count}</button>` : ''}`;
+    const procLine = it.proc && Items.PROCS[it.proc] ? `<div class="proc">✦ <b>${esc(Items.PROCS[it.proc].name)}</b> — ${esc(Items.PROCS[it.proc].desc)}</div>` : '';
     const elem = it.elem && it.elem !== 'none' ? `<div class="elem" style="color:${Items.ELEMENTS[it.elem].glow}">◈ ${Items.ELEMENTS[it.elem].name} — ${{ fire: 'burns foes over time', frost: 'slows foes', storm: 'chance to chain lightning', venom: 'poisons foes', void: 'drains life', holy: 'chance to smite for double' }[it.elem]}</div>` : '';
     return `<div class="det"><div class="dh"><div class="cell big r${it.rarity || 0}"><img src="${icon(it.icon)}"></div><div><div class="dn" style="color:${R.col}">${esc(it.name)}</div><div class="dt">${R.name} ${esc(typeName)}${it.lvl ? ' · Lv ' + it.lvl : ''}</div></div></div>
-      ${rows ? `<div class="stats">${rows}</div>` : ''}${elem}
+      ${rows ? `<div class="stats">${rows}</div>` : ''}${elem}${procLine}
       ${it.desc ? `<div class="desc">${esc(it.desc)}</div>` : ''}${it.flavor ? `<div class="flavor">"${esc(it.flavor)}"</div>` : ''}
       ${cmp ? `<div class="cmpnote">Compared to: <span style="color:${rcol(cmp)}">${esc(cmp.name)}</span></div>` : ''}
       <div class="val">Value ● ${Items.sellValue(it)}</div><div class="acts">${actions}</div></div>`;
@@ -576,7 +577,7 @@ const UI = (() => {
       const x = d.tree.col * 150 + 20, y = d.tree.row * 78 + 40;
       return `<div class="tn ${d.type} ${s}" style="left:${x}px;top:${y}px" data-quest="${id}" data-tid="${id}"><span class="qb">${questBadge(id)}</span><div><b>${s === 'locked' && d.locked ? '???' : esc(d.title)}</b><small>${d.type === 'main' ? 'Main' : 'Side'} · Lv ${d.level || 1}${d.type === 'side' && d.prereq && Quests.DEFS[d.prereq[0]].type === 'main' && Quests.status(id) === 'locked' ? ' · after Ch.1' : ''}</small></div></div>`;
     }).join('');
-    const heads = `<div class="th" style="left:20px">Main Story</div><div class="th" style="left:170px">Farmer Hobb</div><div class="th" style="left:320px">Forge & Gate</div><div class="th" style="left:470px">Goblin Tavern</div><div class="th" style="left:620px">Villagers</div>`;
+    const heads = `<div class="th" style="left:20px">Main Story</div><div class="th" style="left:170px">Farmer Hobb</div><div class="th" style="left:320px">Forge & Gate</div><div class="th" style="left:470px">Goblin Tavern</div><div class="th" style="left:620px">Villagers</div><div class="th" style="left:770px">Chapel & Wilds</div>`;
     return `<div class="tree"><div class="tw"><svg id="treesvg"></svg>${heads}${nodes}</div></div>`;
   }
   function drawTreeLines() {
@@ -600,6 +601,7 @@ const UI = (() => {
     { id: 'emberwick', n: 'Emberwick', x: 0.32, y: 0.62, d: 'Village of the Hearthflame' },
     { id: 'whisperwood', n: 'Whisperwood', x: 0.42, y: 0.4, d: 'Ancient glowing forest' },
     { id: 'rotfang_den', n: 'Rotfang Den', x: 0.6, y: 0.28, d: 'Lair of the Rotfang clan' },
+    { id: 'crypt', n: 'Chapel Crypt', x: 0.22, y: 0.76, d: 'Beneath the chapel of Emberwick' },
     { id: 'ashen', n: 'The Ashen Gate', x: 0.78, y: 0.5, d: 'Sealed for generations', locked: true },
     { id: 'peaks', n: 'Crystal Peaks', x: 0.62, y: 0.12, d: '???', locked: true },
     { id: 'sunken', n: 'Sunken Kingdom', x: 0.15, y: 0.3, d: '???', locked: true },
@@ -622,7 +624,7 @@ const UI = (() => {
       // landmasses
       const isle = (x, y, rx, ry, col) => { Px.ellipse(ctx, x, y + 4, rx, ry, '#3a2e50'); Px.ellipse(ctx, x, y, rx, ry, col); Px.ellipse(ctx, x - rx * 0.2, y - ry * 0.25, rx * 0.6, ry * 0.5, U.shade(col, 0.15)); };
       isle(W * 0.38, H * 0.5, 80, 46, '#3a7a4a'); isle(W * 0.72, H * 0.42, 56, 34, '#6a5a6a'); isle(W * 0.15, H * 0.32, 30, 18, '#3a6a7a'); isle(W * 0.62, H * 0.13, 34, 14, '#7a8ab0'); isle(W * 0.9, H * 0.2, 24, 16, '#4a3a4a');
-      for (let i = 0; i < WORLD.length - 1; i++) { const a = WORLD[i], b = WORLD[i + 1]; if (i > 2) break; ctx.strokeStyle = '#e8d8a0'; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(a.x * W, a.y * H); ctx.lineTo(b.x * W, b.y * H); ctx.stroke(); }
+      for (let i = 0; i < WORLD.length - 1; i++) { const a = WORLD[i], b = WORLD[i + 1]; if (i > 1) break; ctx.strokeStyle = '#e8d8a0'; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(a.x * W, a.y * H); ctx.lineTo(b.x * W, b.y * H); ctx.stroke(); }
       ctx.setLineDash([]);
       for (const w of WORLD) {
         const x = w.x * W, y = w.y * H;

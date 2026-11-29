@@ -107,6 +107,15 @@ const NPCS = (() => {
             opt('Maybe later.', [say("Hmph. The stew waits for no one. Except it does. Stews are patient.")]),
           ]),
         ];
+        if (Q().status('sq_jelly') === 'available') return [
+          say("You! Stew hero! Bogwort has had… an IDEA."),
+          say("Dessert. But wobbly. Made from SLIME. Do not make that face, everybody makes that face."),
+          ask("Five globs of slime gel. Slimes drop it when they go splat.", [
+            opt("…Fine. Five slime gels.", [say("You will thank me. Everyone will thank me. History will thank me."), act(() => Q().start('sq_jelly'))]),
+            opt('Absolutely not.', [say("Coward. Delicious, wobbly coward.")]),
+          ]),
+        ];
+        if (Q().at('sq_jelly', 1)) return [say("THE GEL! Look how it jiggles!"), say("Bogwort's Slime Jelly Surprise! The surprise is that it is good! Makes your feet bouncy. Science."), act(() => Q().advance('sq_jelly'))];
         if (Q().at('sq_stew', 1)) return [
           say("GLOWCAPS! Look at them! Plump! Blue! Glowing!"),
           say("Here — three bowls, fresh from the cauldron. Heals the body, warms the soul. Do not eat all at once. Or do. I'm a cook, not your mother."),
@@ -136,6 +145,14 @@ const NPCS = (() => {
             opt('No thanks.', [say("♪ The hero walked away… and the bard was sad all day… ♪")]),
           ]),
         ];
+        if (Q().status('sq_audience') === 'available') return [
+          say("Strings? Check. Ballad? Check. Audience? …Mostly Snik. Snik doesn't count. Snik is paid to be here."),
+          ask("Could you invite a few villagers? Mira, Old Fennick and Farmer Hobb. Tell them Fizzwick plays TONIGHT!", [
+            opt("I'll spread the word.", [say("Tell them there will be rhymes! And possibly a key change!"), act(() => Q().start('sq_audience'))]),
+            opt('Maybe later.', []),
+          ]),
+        ];
+        if (Q().at('sq_audience', 1)) return [say("All three are coming?! Even Old Fennick? He hates music! And joy!"), say("You're the best manager a bard ever had. Here — my lucky pick. Every song I've played with it has been… acceptable!"), act(() => { Q().advance('sq_audience'); for (let k = 0; k < 8; k++) FX.note(Game.player.x + U.rand(-0.5, 0.5), Game.player.y, 26); })];
         if (Q().at('sq_strings', 1)) return [
           say("MY STRINGS! Oh, my beautiful silver strings!"),
           say("♪ The wanderer came from far away, and saved the bard's guitar— er, lute, I mean, it's a lute— ♪"),
@@ -160,6 +177,15 @@ const NPCS = (() => {
             opt('Not now.', [say("Gutz waits. Gutz is good at waiting.")]),
           ]),
         ];
+        if (Q().status('sq_gutz') === 'available' && Game.pd.level >= 4) return [
+          say("…Sword person. Gutz needs to tell you something."),
+          say("When Gutz left the Rotfangs, Gutz hid his family banner in the Den. Behind the big treasure. Old red cloth. Gutz's mother sewed it."),
+          ask("Gutz cannot go back. They would kill Gutz. Will you bring it?", [
+            opt("I'll get your banner.", [say("Thank you. Gutz has not said thank you in a long time. It feels strange. Good strange."), act(() => Q().start('sq_gutz'))]),
+            opt('Not yet.', [say("Gutz understands.")]),
+          ]),
+        ];
+        if (Q().at('sq_gutz', 1)) return [say("…That is it. Mother's stitches. Still there."), say("Gutz will not burn it. Gutz will hang it in the tavern. Next to the boar."), say("Take this. Gutz's old clan armor. Gutz does not need it anymore. Gutz has family now."), act(() => Q().advance('sq_gutz'))];
         if (Q().at('sq_totems', 1)) return [say("Three totems. Smashed. Forest is calmer. Gutz can feel it."), say("Here. Goblinwork. Gutz made it himself. Do not ask about the goggles."), act(() => Q().advance('sq_totems'))];
         return [say(U.pick(["Welcome to Goblin Tavern. Wipe your feet.", "Gutz guards door. Nobody gets past Gutz. Except customers.", "Gutz likes you. You are not Rotfang."]))];
       },
@@ -171,6 +197,15 @@ const NPCS = (() => {
       barks: ['Did you SEE that?!', 'I was not scared. Much.', 'Glowcaps! Glowcaps everywhere!'],
       talk() {
         if (Q().at('mq2', 2) || (Game.map.id === 'whisperwood' && Q().isActive('mq2'))) return [say("Go tell Aunt Grizz! I'll be right behind you! Very fast! Goblin fast!")];
+        if (Q().status('sq_pibmap') === 'available') return [
+          say("Psst. PSST. Hero. Look what I swiped from the Rotfang camp while I was in the cage!"),
+          say("A MAP! With a big red X! Next to the old ruins in the Whisperwood! That means TREASURE. Everybody knows that."),
+          ask("Aunt Grizz says I'm grounded. Will you dig it up? We split it! You get… most of it.", [
+            opt("Let's find your treasure.", [act(() => { Game.giveItem(Items.make('pib_map')); Q().start('sq_pibmap'); }), say("YES! Look for the X near the stone pillars!")]),
+            opt('Maybe later, Pib.', [say("Aww.")]),
+          ]),
+        ];
+        if (Q().at('sq_pibmap', 1)) return [say("You found it?! A real treasure?! I KNEW IT!"), say("You keep the pan. It's a hero pan now. I just want this shiny red rock. For my collection. Of one rock."), act(() => Q().advance('sq_pibmap'))];
         return [say(U.pick(["You saved me! I'm gonna be a hero too someday. Like you! But shorter.", "Aunt Grizz says I'm grounded until I'm forty.", "The Rotfangs kept saying 'the shadow pays in gold'. Weird, right?"]))];
       },
     },
@@ -180,6 +215,32 @@ const NPCS = (() => {
       portrait: { species: 'human', skin: '#e0a880', hair: { style: 'bun', color: '#d0502a' }, clothes: '#6a4a3a', clothesTrim: '#4a3a3a', expression: 'neutral', accessory: 'freckles', bg: '#6a2a1a' },
       barks: ['*CLANG*', 'Good steel is honest steel.', 'Hot iron waits for no one.'],
       talk() {
+        if (Q().at('sq_masterwork', 1)) {
+          const forge = (type, label) => opt(label, [act(() => {
+            const it = Items.genWeapon(Game.pd.level + 2, { type, rarity: 4, mat: Game.pd.level >= 9 ? 'mithril' : 'silver' });
+            it.proc = U.pick(['thunder', 'freeze', 'explode', 'healkill', 'chain']);
+            it.name = "Brenna's Masterwork " + Items.WTYPES[type].name;
+            it.flavor = 'Folded a hundred times. Signed with a tiny hammer on the hilt.';
+            for (const g of ['gem_red', 'gem_blue', 'gem_green']) if (Game.countItem(g) > 0) { Game.removeItemById(g, 1); break; }
+            Game.giveItem(it);
+            FX.flash('#ffd34a', 0.3); GameAudio.play('hitMetal'); GameAudio.play('itemRare');
+            Q().advance('sq_masterwork');
+          }), say("There. The finest thing I've ever made. Don't you dare let it rust.")]);
+          return [
+            say("Silver… and a flawless gem. You actually found them."),
+            ask("Right. My masterwork. What do you fight with? Tell me true, I'll only make this once.", [
+              forge('longsword', 'A longsword.'), forge('greatsword', 'A greatsword.'), forge('katana', 'A katana.'), forge('glaive', 'A glaive.'), forge('longbow', 'A longbow.'), forge('crossbow', 'A crossbow.'), forge('staff', 'A staff.'),
+            ]),
+          ];
+        }
+        if (Q().status('sq_masterwork') === 'available' && Game.pd.level >= 3) return [
+          say("You know, after all that iron you brought me, I've been thinking."),
+          say("Every smith dreams of one perfect weapon. A masterwork. I want to make mine — for you."),
+          ask("Bring me three chunks of silver ore and one flawless gem. Silver glints white in the Whisperwood rocks; gems grow in cave crystals.", [
+            opt("Deal. Silver and a gem.", [say("Smash crystals and they'll give up their gems. Mind your fingers."), act(() => Q().start('sq_masterwork'))]),
+            opt("Let me see your wares.", [shop('brenna')]),
+          ]),
+        ];
         if (Q().at('sq_ore', 1)) return [say("Five chunks of good iron! Now we're talking."), say("Here — I made this while waiting. Steel, folded twice, balanced for your style. Don't make me regret it."), act(() => Q().advance('sq_ore'))];
         const lines = [];
         if (Q().status('sq_ore') === 'available') return [
@@ -202,6 +263,7 @@ const NPCS = (() => {
       portrait: { species: 'human', skin: '#d89a70', hair: { style: 'short', color: '#8a6a3a' }, beard: 'full', beardColor: '#8a6a3a', hat: 'cap', hatColor: '#e0b844', clothes: '#5a8a3a', expression: 'neutral', age: 'adult', bg: '#5a7a2a' },
       barks: ['Darn slimes.', 'Rain\'s coming. Feel it in my knees.', 'Best cabbages in three villages.'],
       talk() {
+        if (Quests.at('sq_audience', 0) && !Quests.objDone('sq_audience', 'invite_hobb')) return [NPCS.me("Fizzwick is playing his new ballad at the Goblin Tavern tonight. You should come!"), NPCS.say("A show? At the tavern? The missus would love that. We'll be there, cabbages and all!"), NPCS.act(() => Quests.emit('interact', 'invite_hobb'))];
         if (Q().status('sq_slimes') === 'available') return [
           say("You there! You any good with that sword? I've got a slime problem."),
           say("They ooze out of the Whisperwood at night and slurp up my cabbages. Whole! Leaves and all!"),
@@ -236,6 +298,15 @@ const NPCS = (() => {
             opt('I\'m sorry, I can\'t right now.', [say("Of course, dear. Of course.")]),
           ]),
         ];
+        if (Q().status('sq_recipe') === 'available') return [
+          say("Hello again, dear! I've been feeling so much better since you brought my ring home."),
+          say("I'd like to bake Tomas's favorite. Hearth Pie. But my pantry is bare as a winter branch."),
+          ask("Three red apples, a wheel of cheese and two sprigs of Silverleaf from the wood. Could you?", [
+            opt("I'll fetch them.", [say("Quill sells apples and cheese, and so does the tavern. Silverleaf grows in the Whisperwood."), act(() => Q().start('sq_recipe'))]),
+            opt('Not right now.', [say("Whenever you like, dear.")]),
+          ]),
+        ];
+        if (Q().at('sq_recipe', 1)) return [say("Oh, wonderful! Give me a moment…"), say("…There. Three Hearth Pies, still steaming. Tomas always said one slice could warm you for a whole winter's night."), act(() => Q().advance('sq_recipe'))];
         if (Q().at('sq_ring', 1)) return [say("My ring! Oh — oh my. 'A & T, forever.' You found it."), say("Here. Two berry pies, still warm. And this old silver ring of mine. It brought me luck. Now it'll bring you some."), act(() => Q().advance('sq_ring'))];
         return [say(U.pick(["Would you like a pie, dear? Oh — I'm out. Come back tomorrow.", "My Tomas helped the goblins, you know. Best thing he ever did.", "You remind me of my grandson. He had a sword too. A wooden one."]))];
       },
@@ -255,6 +326,14 @@ const NPCS = (() => {
           ]),
         ];
         if (Q().at('sq_cat', 1)) return [say("MITTENS!!! You found her! She's all muddy! Bad kitty! Good kitty!"), say("Here — my lucky charm. It works, I promise. I found a whole copper once!"), act(() => { Q().advance('sq_cat'); FX.heart(Game.player.x, Game.player.y, 30); })];
+        if (Q().status('sq_mittens2') === 'available' && Q().isDone('sq_cat')) return [
+          say("Hero person! It happened AGAIN! Mittens heard mice under the chapel and she squeezed through a crack!"),
+          ask("I'm not allowed in the crypt because of the GHOSTS. Can you get her? Please please please?", [
+            opt("I'll get her back.", [say("She'll be in a corner being grumpy. That's her favorite thing."), act(() => Q().start('sq_mittens2'))]),
+            opt('Sorry, kid.', [say("*sniff*")]),
+          ]),
+        ];
+        if (Q().at('sq_mittens2', 1)) return [say("MITTENS! You smell like old bones! Gross! I love you!"), say("Here — her old collar bell. She doesn't like it anyway. It jingles when she's sneaking."), act(() => { Q().advance('sq_mittens2'); FX.heart(Game.player.x, Game.player.y, 30); })];
         if (Q().isDone('sq_cat')) return [say("Mittens says thank you. She said it in cat. It sounded like 'mrrp'.")];
         return [say("Mittens is still out there…")];
       },
@@ -265,6 +344,20 @@ const NPCS = (() => {
       portrait: { species: 'human', skin: '#a8704a', hat: 'veil', hatColor: '#ffffff', clothes: '#f4ecd8', clothesTrim: '#ffd34a', expression: 'happy', bg: '#5a5a8a' },
       barks: ['Peace be with you.', 'The flame remembers.', 'Rest here, if you are weary.'],
       talk() {
+        if (Q().status('sq_crypt') === 'available' && Game.pd.level >= 2) return [
+          say("Child… may I ask something of you? Something I would not ask of anyone without a sword."),
+          say("Beneath this chapel lies the crypt of Emberwick's first defenders. For two hundred years they have slept in peace."),
+          say("Now, at night, I hear scratching beneath the floor. Bones on stone. And a voice — the Warden, who guarded them in life, calling them to arms."),
+          ask("The Hollowing has reached them, I fear. Will you go down and lay them to rest?", [
+            opt("I'll put them back to sleep.", [say("The chapel door leads down. Take light in your heart, and holy steel if you have it. The dead fear the Hearthflame's blessing."), act(() => Q().start('sq_crypt'))]),
+            opt('Not yet.', [say("Then I will keep praying. And keep the door barred.")]),
+          ]),
+        ];
+        if (Q().at('sq_crypt', 3)) return [
+          say("The scratching has stopped. For the first time in weeks, the chapel is… quiet."),
+          say("The Warden carried this into the crypt two hundred years ago. Dawnbreaker. He would want a defender to carry it now."),
+          act(() => Q().advance('sq_crypt')),
+        ];
         if (Q().isActive('sq_letter')) return [say("A letter? From Quill? How unexpected…"), say("…oh. Oh my. He writes poetry now. Terrible poetry."), say("Thank you, child. Take these — and my blessing."), act(() => Q().advance('sq_letter'))];
         return [ask("Welcome to the chapel, child. Are you hurt?", [
           opt("Please heal me.", [act(() => { Game.pd.hp = Game.stats.maxHp; Game.pd.st = Game.stats.maxSt; Game.cure(); GameAudio.play('heal'); Game.toast('Fully healed', '#5ee86a'); for (let k = 0; k < 20; k++) FX.star(Game.player.x + U.rand(-0.6, 0.6), Game.player.y + U.rand(-0.6, 0.6), U.rand(4, 30), '#ffe066', 0.8, 2); }), say("There. The flame's warmth goes with you.")]),
@@ -287,6 +380,30 @@ const NPCS = (() => {
             opt('Not today, Captain.', [say("Hmph. The wolves won't wait forever.")]),
           ]),
         ];
+        if (Q().at('sq_archery', 1)) return [say("Six with the bow! You've got the eye for it."), say("Here — my old longbow. Thirty years on the north wall. Treat her well."), act(() => Q().advance('sq_archery'))];
+        if (Q().at('sq_grimtooth', 1)) return [say("Grimtooth… dead? That white devil killed four of our hunting dogs."), say("Your bounty, as promised. And keep his fang. You earned it."), act(() => Q().advance('sq_grimtooth'))];
+        if (Q().at('sq_skullcrusher', 1)) return [say("Mog's down? The eastern trail is open again!"), say("Two hundred and fifty gold. And his hammer — the guard doesn't want it. Too heavy for anyone sane."), act(() => Q().advance('sq_skullcrusher'))];
+        if (Q().status('sq_archery') === 'available') return [
+          say("You fight well up close. But a hero who can't shoot is a hero who gets shot."),
+          ask("Take this training bow and drop six foes with it. Tap to loose arrows; hold to charge a piercing shot.", [
+            opt("Teach me.", [act(() => { const b = Items.genWeapon(Game.pd.level, { type: 'bow', mat: 'iron', rarity: 1 }); b.name = 'Training Shortbow'; Game.giveItem(b); Q().start('sq_archery'); }), say("Equip it from your bag. Lead your target, breathe out, loose.")]),
+            opt('Maybe later.', []),
+          ]),
+        ];
+        if (Q().status('sq_grimtooth') === 'available' && Game.pd.level >= 3) return [
+          say("There's a bounty, if you want real work. The wolves you killed? They had a leader."),
+          ask("Grimtooth. A white alpha, big as a pony, eyes like coals. He hunts the far north of the Whisperwood. 150 gold.", [
+            opt("I'll bring him down.", [say("He's fast and he lunges hard. Dash sideways when he crouches."), act(() => Q().start('sq_grimtooth'))]),
+            opt('Not yet.', []),
+          ]),
+        ];
+        if (Q().status('sq_skullcrusher') === 'available' && Game.pd.level >= 4) return [
+          say("Another bounty for you. A Rotfang brute — Skullcrusher Mog — is ambushing travelers on the eastern trail."),
+          ask("He hits like a falling tree. 250 gold if you put him down.", [
+            opt("Consider it done.", [say("Don't trade blows with him. Hit, dash, hit again."), act(() => Q().start('sq_skullcrusher'))]),
+            opt('Not today.', []),
+          ]),
+        ];
         if (Q().at('sq_wolves', 1)) return [say("Five wolves. Clean work. The guard thanks you — and so do I."), say("Take this armor. Better on you than gathering dust in the barracks."), act(() => Q().advance('sq_wolves'))];
         return [say(U.pick(["The Whisperwood is north of here. Slimes and wolves near the edge — worse things deeper in.", "Rotfang Den's in the far east of the forest. Don't go there unprepared.", "The gate stays open by day. By night… well, it stays open. We're short on guards."]))];
       },
@@ -307,19 +424,45 @@ const NPCS = (() => {
         return [ask("Potions, tonics, trinkets! What catches your eye?", [opt("Let's trade.", [shop('quill')]), opt("Goodbye.", [])])];
       },
     },
+    nettle: {
+      name: 'Old Nettle', title: 'Witch of the Wood', voice: 0.75,
+      look: { skin: '#c8d8a0', hair: '#d0d0d8', hairStyle: 'long', top: '#4a2a5a', topTrim: '#7ae04a', legs: '#2a1a3a', boots: '#1a1022', helm: 'wizard', helmCol: '#3a2a4a', helmTrim: '#7ae04a', cape: '#2a3a2a' },
+      portrait: { species: 'human', skin: '#c8d8a0', hair: { style: 'long', color: '#d8d8e0' }, hat: 'witch', hatColor: '#3a2a4a', clothes: '#4a2a5a', clothesTrim: '#7ae04a', expression: 'happy', age: 'old', accessory: 'monocle', eyes: '#7ae04a', bg: '#2a4a2a' },
+      barks: ['Eye of newt… no, that\'s a mushroom.', 'Hehehe.', 'The forest whispers. I whisper back.'],
+      talk() {
+        if (Q().status('sq_witch') === 'available') return [
+          say("Hehehe. A visitor! Don't mind the cauldron, it only bites on Tuesdays."),
+          say("I'm Nettle. Witch, herbalist, and the only one in this wood who isn't a slime. Mostly."),
+          ask("I'm brewing something special and I'm short on ingredients. Five Silverleaf herbs and three glowcaps. Bring them, and I'll teach you real magic.", [
+            opt("Herbs and glowcaps. On it.", [say("Silverleaf grows in little white-flowered tufts all over the wood. Glowcaps glow. Obviously."), act(() => Q().start('sq_witch'))]),
+            opt("What do you sell?", [shop('nettle')]),
+          ]),
+        ];
+        if (Q().at('sq_witch', 1)) return [
+          say("Ooh, fresh Silverleaf! And plump glowcaps! You've got a witch's eye, dearie."),
+          say("Here — my old staff. Point it, and say something rude. Hold it to gather power, and the whole forest will hear you."),
+          act(() => Q().advance('sq_witch')),
+        ];
+        return [ask(U.pick(["Back for more magic, dearie?", "Hehehe. What'll it be?", "The cauldron says hello. Don't say hello back."]), [
+          opt("Show me your wares.", [shop('nettle')]),
+          opt("Tell me about magic.", [say("Staves and wands throw bolts of your weapon's element. Hold your attack to gather a nova that blasts everything around you."), say("And the dead? They hate magic. Hate it. Hehehe.")]),
+          opt('Goodbye.', [say("Mind the toads.")]),
+        ])];
+      },
+    },
     villager1: {
       name: 'Mira', title: 'Villager', voice: 1.2,
       look: { skin: '#f0c8a0', hair: '#8a3a2a', hairStyle: 'long', top: '#3a9a7a', legs: '#5a4a3a' },
       portrait: { species: 'human', skin: '#f0c8a0', hair: { style: 'long', color: '#8a3a2a' }, clothes: '#3a9a7a', expression: 'happy', bg: '#3a6a5a' },
       barks: ['Lovely day!', 'Have you tried the stew?', 'The cherry trees are blooming!'],
-      talk() { return [say(U.pick(["The goblins? Oh, they're dears. Bogwort taught me to make dumplings.", "Watch out for the slimes past the north gate. They're sticky.", "Some nights you can see the floating isles glow."]))]; },
+      talk() { if (Quests.at('sq_audience', 0) && !Quests.objDone('sq_audience', 'invite_villager1')) return [NPCS.me("Fizzwick is playing his new ballad at the Goblin Tavern tonight. You should come!"), NPCS.say("Fizzwick? Oh, I adore his songs! Even the one about the soup. I'll be there!"), NPCS.act(() => Quests.emit('interact', 'invite_villager1'))]; return [say(U.pick(["The goblins? Oh, they're dears. Bogwort taught me to make dumplings.", "Watch out for the slimes past the north gate. They're sticky.", "Some nights you can see the floating isles glow."]))]; },
     },
     villager2: {
       name: 'Old Fennick', title: 'Villager', voice: 0.7,
       look: { skin: '#d8a880', hair: '#a8a8b0', hairStyle: 'bald', top: '#8a6a4a', legs: '#4a3a2a', beard: '#d0d0d8' },
       portrait: { species: 'human', skin: '#d8a880', hair: { style: 'bald', color: '#a8a8b0' }, beard: 'long', beardColor: '#d0d0d8', clothes: '#8a6a4a', expression: 'neutral', age: 'old', bg: '#5a4a3a' },
       barks: ['Back in my day…', 'Hmph.', 'Kids these days and their swords.'],
-      talk() { return [say(U.pick(["In my day the Hearthflame burned so tall you could see it from the hills.", "There's old ruins in the forest. Older than the village. Older than me, even!", "Don't trust a Rotfang. Do trust a Mossbottom. Simple rule."]))]; },
+      talk() { if (Quests.at('sq_audience', 0) && !Quests.objDone('sq_audience', 'invite_villager2')) return [NPCS.me("Fizzwick is playing his new ballad at the Goblin Tavern tonight. You should come!"), NPCS.say("Music? Hmph. …Will there be free grog? …Fine. I'll come. But I won't enjoy it."), NPCS.act(() => Quests.emit('interact', 'invite_villager2'))]; return [say(U.pick(["In my day the Hearthflame burned so tall you could see it from the hills.", "There's old ruins in the forest. Older than the village. Older than me, even!", "Don't trust a Rotfang. Do trust a Mossbottom. Simple rule."]))]; },
     },
   };
 
@@ -336,14 +479,19 @@ const Shops = (() => {
     const items = [];
     if (id === 'brenna') {
       const rng = new U.RNG('shop' + Game.pd.day + id);
-      const types = ['sword', 'longsword', 'greatsword', 'dagger', 'axe', 'mace', 'spear', 'katana', 'warhammer', 'rapier', 'halberd', 'battleaxe', 'saber', 'scythe'];
-      for (let i = 0; i < 6; i++) items.push(Items.genWeapon(L, { rng: () => rng.next(), type: types[Math.floor(rng.next() * types.length)], rarity: rng.next() < 0.25 ? 2 : rng.next() < 0.6 ? 1 : 0 }));
+      const types = ['sword', 'longsword', 'greatsword', 'dagger', 'axe', 'mace', 'spear', 'katana', 'warhammer', 'rapier', 'halberd', 'battleaxe', 'saber', 'scythe', 'trident', 'flail', 'glaive', 'claymore', 'scimitar', 'falchion', 'nodachi', 'estoc', 'kukri', 'maul', 'morningstar', 'pike', 'crossbow'];
+      for (let i = 0; i < 8; i++) items.push(Items.genWeapon(L, { rng: () => rng.next(), type: types[Math.floor(rng.next() * types.length)], rarity: rng.next() < 0.25 ? 2 : rng.next() < 0.6 ? 1 : 0 }));
       for (let i = 0; i < 5; i++) items.push(Items.genArmor(L, { rng: () => rng.next(), rarity: rng.next() < 0.2 ? 2 : rng.next() < 0.6 ? 1 : 0 }));
       items.push(Items.genArmor(L, { slot: 'shield', rng: () => rng.next(), rarity: 1 }));
     } else if (id === 'quill') {
       ['potion_red', 'potion_red', 'potion_big_red', 'potion_blue', 'potion_green', 'potion_gold', 'apple', 'cheese'].forEach((k) => items.push(Items.make(k, 1)));
       const rng = new U.RNG('shopq' + Game.pd.day);
       for (let i = 0; i < 3; i++) items.push(Items.genTrinket(L, { rng: () => rng.next(), rarity: rng.next() < 0.3 ? 2 : 1 }));
+      items.push(Items.genWeapon(L, { type: 'bow', rng: () => rng.next(), rarity: 1 }), Items.genWeapon(L, { type: 'longbow', rng: () => rng.next(), rarity: rng.next() < 0.3 ? 2 : 0 }));
+    } else if (id === 'nettle') {
+      ['potion_green', 'potion_green', 'potion_blue', 'potion_red', 'potion_gold'].forEach((k) => items.push(Items.make(k, 1)));
+      const rng = new U.RNG('shopn' + Game.pd.day);
+      for (let i = 0; i < 4; i++) items.push(Items.genWeapon(L, { type: i % 2 ? 'wand' : 'staff', rng: () => rng.next(), rarity: rng.next() < 0.3 ? 2 : 1 }));
     } else if (id === 'tavern') {
       ['stew', 'grog', 'bread', 'meat', 'pie', 'cheese', 'apple', 'potion_red'].forEach((k) => items.push(Items.make(k, 1)));
     }
@@ -354,6 +502,6 @@ const Shops = (() => {
     if (!stock[id] || stock[id].day !== Game.pd.day) gen(id);
     return stock[id].items;
   }
-  const names = { brenna: "Brenna's Forge", quill: "Quill's Curiosities", tavern: 'The Goblin Tavern' };
+  const names = { brenna: "Brenna's Forge", quill: "Quill's Curiosities", tavern: 'The Goblin Tavern', nettle: "Nettle's Hut" };
   return { get, names };
 })();

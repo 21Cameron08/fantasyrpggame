@@ -30,15 +30,20 @@ Progress auto-saves to your browser's local storage. You can also save from the 
 - **Emberwick**, a village floating on an island in the clouds. It has the Hearthflame shrine, a blacksmith, a chapel on a hill, a river and bridge, farms, a market, and **The Goblin Tavern**. The tavern is run by the friendly Mossbottom goblins: Mama Grizzlewort, Bogwort the chef, Snik the waiter, Fizzwick the bard and Big Gutz the bouncer.
 - **The Whisperwood**, a large forest with glowing mushrooms, ancient ruins, a pond, a rocky ridge, the Rotfang raider camp, ore veins, treasure chests and war-totems.
 - **The Rotfang Den**, a crystal-lit cave that ends in a boss fight against **Chief Grubnak Rotfang**.
+- **The Chapel Crypt**, an undead dungeon beneath the chapel: skeletons, wisps, blue soul-fire, and the **Restless Warden** mini-boss.
+- **Nettle the witch** lives in a hut by the Whisperwood pond and sells staves and wands.
 - **Main story:** 4 chapters. Future chapters appear locked in the quest tree.
-- **10 side quests:** slimes, the Slime King, ore for the forge, glowcap stew, a lost ring, a lost cat, wolves, totems, a bard's stolen lute strings, and a love letter.
+- **22 side quests**, including bounty hunts (Grimtooth the Alpha, Skullcrusher Mog), Brenna's Masterwork (choose your own legendary), archery lessons, a treasure map, a haunted crypt, and a goblin dessert made of slime.
+- **Quest waypoint:** a gold arrow points to your current objective, even across maps.
 - **Combat:**
   - 7 weapon move-sets (blade, quick, heavy, thrust, polearm, blunt and iai), each with a 3-hit combo and its own finisher.
   - Slash trails, ground slams with shockwaves, charged spins and dash attacks.
   - Brief hit-freeze on impact, critical hits, knockback, status effects and elemental weapons.
 - **Skills:** Whirlwind, Blade Rush and Hearthflame Burst, unlocked as you level up.
 - **Loot:**
-  - Weapons are generated from 18 types × 10 materials × 5 rarities, with prefixes, suffixes and elements (fire, frost, storm, venom, void, holy).
+  - Weapons are generated from 37 types × 10 materials × 5 rarities, with prefixes, suffixes and elements (fire, frost, storm, venom, void, holy).
+  - Ranged and magic: shortbows, longbows, crossbows, staves and wands. Hold attack for a piercing power shot or a magic nova.
+  - 25+ hand-made legendaries with special powers: freezing hits, chain lightning, falling stars, exploding kills and more.
   - Armor comes in 6 slots × 10 styles. Equipped armor changes how your character looks.
   - There are also rings and amulets, plus hand-made legendaries.
 - **Character growth:** levels, 4 attributes, an inventory with stat comparison, shops, consumables and buffs.
